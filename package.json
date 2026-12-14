@@ -1,0 +1,31 @@
+{
+  "name": "quran-reels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated Quran khatma reels: one ayah per video, rendered and published daily.",
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "validate": "node scripts/validate.mjs",
+    "check:font": "node scripts/check-font.mjs",
+    "check:audio": "node scripts/check-audio.mjs",
+    "backgrounds": "node scripts/analyze-backgrounds.mjs",
+    "plan": "node scripts/plan.mjs",
+    "preview": "remotion studio src/index.ts",
+    "sample": "node scripts/sample.mjs",
+    "daily": "node scripts/run-daily.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "fontkit": "2.0.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}

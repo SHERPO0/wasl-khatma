@@ -1,0 +1,117 @@
+{
+  "brand": {
+    "name": "وصل — wasl",
+    "logo": "brand/logo.png",
+    "basmala": "brand/basmala.png",
+    "watermark": "wasl"
+  },
+  "reciter": {
+    "id": "minshawi-murattal",
+    "nameOnScreen": "الشيخ المِنشاوي",
+    "audioUrlPattern": "https://everyayah.com/data/Minshawy_Murattal_128kbps/{SSS}{AAA}.mp3",
+    "timing": {
+      "provider": "auto",
+      "quranAlignFile": "data/timing/minshawi-murattal.json"
+    }
+  },
+  "reciterPresets": {
+    "minshawi-murattal": {
+      "nameOnScreen": "الشيخ المِنشاوي",
+      "audioUrlPattern": "https://everyayah.com/data/Minshawy_Murattal_128kbps/{SSS}{AAA}.mp3",
+      "audioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Minshawy_Murattal_128kbps/{SSS}{AAA}.mp3"
+      ]
+    },
+    "minshawi-mujawwad": {
+      "nameOnScreen": "الشيخ المِنشاوي",
+      "audioUrlPattern": "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/{SSS}{AAA}.mp3",
+      "note": "مجوّد: أطول بكتير وأكثر تأثيرًا، بس آيات كتير هتعدّي 3 دقايق (حد YouTube Shorts)",
+      "audioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Minshawy_Mujawwad_192kbps/{SSS}{AAA}.mp3"
+      ]
+    },
+    "husary-murattal": {
+      "nameOnScreen": "الشيخ الحُصري",
+      "audioUrlPattern": "https://everyayah.com/data/Husary_128kbps/{SSS}{AAA}.mp3",
+      "audioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Husary_128kbps/{SSS}{AAA}.mp3"
+      ]
+    },
+    "abdulbasit-murattal": {
+      "nameOnScreen": "الشيخ عبد الباسط عبد الصمد",
+      "audioUrlPattern": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/{SSS}{AAA}.mp3",
+      "audioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Abdul_Basit_Murattal_192kbps/{SSS}{AAA}.mp3"
+      ]
+    }
+  },
+  "khatma": {
+    "startDate": "2027-01-01",
+    "durationDays": 365,
+    "basmalahAtSurahStart": true,
+    "startFromAyah": 1
+  },
+  "schedule": {
+    "timezone": "Africa/Cairo",
+    "windowStart": "06:00",
+    "windowEnd": "23:30",
+    "renderLeadDays": 0
+  },
+  "platforms": {
+    "instagram": {
+      "enabled": true,
+      "dailyCap": 50
+    },
+    "facebook": {
+      "enabled": true,
+      "dailyCap": 25
+    },
+    "tiktok": {
+      "enabled": true,
+      "dailyCap": 15
+    },
+    "youtube": {
+      "enabled": true,
+      "dailyCap": 10,
+      "shortsMaxSeconds": 180
+    }
+  },
+  "publisher": {
+    "provider": "upload-post",
+    "profile": "quran-khatma",
+    "facebookPageId": "",
+    "dryRun": true
+  },
+  "captions": {
+    "hashtags": [
+      "#قرآن",
+      "#القرآن_الكريم",
+      "#ختمة",
+      "#تلاوة"
+    ],
+    "footer": ""
+  },
+  "visual": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "font": {
+      "quranFamily": "WaslNaskh",
+      "quranFile": "fonts/AMoshref-NaskhV2-Regular.otf",
+      "uiFamily": "WaslNaskh",
+      "uiFile": "fonts/AMoshref-NaskhV2-Regular.otf",
+      "fallbackQuranFile": "fonts/UthmanicHafs-v-3.0.ttf",
+      "fallbackRange": "U+06E5-06E6"
+    },
+    "showWaqfMarks": true,
+    "showAyahNumber": true,
+    "showProgress": true,
+    "maxWordsPerScreen": 7,
+    "maxLettersPerScreen": 34,
+    "tailSeconds": 0.6,
+    "theme": "wasl",
+    "waslInk": "paper",
+    "posters": false,
+    "waslBackground": "mist"
+  }
+}

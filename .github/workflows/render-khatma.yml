@@ -1,0 +1,98 @@
+name: Render full khatma
+
+# Renders all 6236 ayat in 60 parallel parts and publishes them as downloadable zips on a GitHub Release.
+# Re-running with parts = "missing" only renders what is not uploaded yet, so it heals itself after any failure.
+on:
+  schedule:
+    - cron: '30 2 * * *'   # daily self-heal: renders any part that is still missing (does nothing once complete)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        default: 'khatma-minshawi-v1'
+      parts:
+        description: '"missing", "all", or a list like 1,2,3'
+        default: 'missing'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-khatma
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || 'khatma-minshawi-v1' }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build and verify the Quran text
+        run: npm run build:data && npm run validate
+      - name: Verify the recitation exists for the whole mushaf
+        run: npm run check:audio
+      - name: Make sure the release exists
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "ختمة وصل — بصوت الشيخ المنشاوي" --notes "بيترندر دلوقتي…"
+      - id: m
+        run: node scripts/parts.mjs --select "${{ inputs.parts || 'missing' }}" --tag "$TAG" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: prepare
+    if: needs.prepare.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip > /dev/null
+      - run: npm ci
+      - name: Decrypt brand font
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+        run: |
+          if [ -n "$FONT_KEY" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/AMoshref-NaskhV2-Regular.otf.enc -out public/fonts/AMoshref-NaskhV2-Regular.otf -pass env:FONT_KEY
+            echo "REQUIRE_BRAND_FONT=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::FONT_KEY not set, rendering with the KFGQPC mushaf font"
+          fi
+      - run: npx remotion browser ensure
+      - run: npm run build:data
+      - name: Render part ${{ matrix.part }}
+        run: node scripts/render-part.mjs ${{ matrix.part }}
+      - name: Upload to the release
+        run: |
+          cd out/parts
+          NAME=$(ls)
+          zip -0 -q -r "$NAME.zip" "$NAME"
+          gh release upload "$TAG" "$NAME.zip" --clobber -R "$GITHUB_REPOSITORY"
+
+  publish-index:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build:data
+      - name: Update the release page with download links
+        run: |
+          node scripts/release-notes.mjs "$GITHUB_REPOSITORY" "$TAG" > notes.md
+          gh release edit "$TAG" --notes-file notes.md -R "$GITHUB_REPOSITORY"

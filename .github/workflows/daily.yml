@@ -1,0 +1,93 @@
+name: Daily khatma
+
+on:
+  schedule:
+    - cron: '15 22 * * *'   # 00:15 Cairo (winter) / 01:15 (summer) — renders and schedules that day's ayat
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: 'Date to run (YYYY-MM-DD), empty = today in Cairo'
+        required: false
+      dry_run:
+        description: 'Dry run (render only, publish nothing)'
+        type: boolean
+        default: false
+      max_jobs:
+        description: 'Limit number of videos (for testing)'
+        required: false
+
+concurrency:
+  group: khatma
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core > /dev/null
+
+      - run: npm ci
+
+      - name: Cache audio and baked backgrounds
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            public/cache
+          key: khatma-${{ github.run_id }}
+          restore-keys: khatma-
+
+      - name: Decrypt brand font
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+        run: |
+          if [ -n "$FONT_KEY" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/AMoshref-NaskhV2-Regular.otf.enc -out public/fonts/AMoshref-NaskhV2-Regular.otf -pass env:FONT_KEY
+            echo "REQUIRE_BRAND_FONT=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::FONT_KEY not set, rendering with the KFGQPC mushaf font"
+          fi
+      - name: Chrome for rendering
+        run: npx remotion browser ensure
+
+      - name: Build and verify Quran data
+        run: npm run build:data && npm run validate
+
+      - name: Render and schedule today's ayat
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_DATE: ${{ inputs.run_date }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          MAX_JOBS: ${{ inputs.max_jobs }}
+          KEEP_OUTPUT: ${{ inputs.dry_run && '1' || '' }}
+        run: npm run daily
+
+      - name: Keep dry-run videos for review
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-videos
+          path: out/**/*.mp4
+          retention-days: 7
+
+      - name: Save progress
+        if: always()
+        run: |
+          git config user.name "khatma-bot"
+          git config user.email "khatma-bot@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet || (git commit -m "progress: $(date -u +%F)" && git push)

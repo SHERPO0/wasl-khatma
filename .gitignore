@@ -1,0 +1,9 @@
+node_modules/
+out/
+.cache/
+public/audio/
+.env
+
+# brand font is licensed, only its encrypted copy is committed
+public/fonts/AMoshref-NaskhV2-Regular.otf
+data/build/ayahs.json
