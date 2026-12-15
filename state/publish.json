@@ -1,7 +1,7 @@
 {
   "platforms": {
     "instagram": {
-      "next": 19,
+      "next": 23,
       "scheduled": [
         {
           "key": "2:1-2:4",
@@ -12,12 +12,18 @@
         {
           "key": "2:5-2:7",
           "dueAt": "2026-12-15T15:57:00.000Z",
-          "postId": "6b20f03380293ebbbd42474e"
+          "postId": "6b20f03380293ebbbd42474e",
+          "ok": true
         },
         {
           "key": "2:8-2:12",
           "dueAt": "2026-12-15T18:59:00.000Z",
           "postId": "6b20f03680293ebbbd424bd7"
+        },
+        {
+          "key": "2:13-2:16",
+          "dueAt": "2026-12-16T04:00:00.000Z",
+          "postId": "6b216c79060ce7107172934c"
         }
       ],
       "dayStart": {
@@ -26,7 +32,7 @@
       }
     },
     "tiktok": {
-      "next": 23,
+      "next": 27,
       "scheduled": [
         {
           "key": "1:1-1:7",
@@ -55,6 +61,11 @@
           "key": "2:13-2:16",
           "dueAt": "2026-12-15T19:27:00.000Z",
           "postId": "6b20f039a5cb3e7f610fce5a"
+        },
+        {
+          "key": "2:17-2:20",
+          "dueAt": "2026-12-16T04:01:00.000Z",
+          "postId": "6b216c7b666984ea225fedfd"
         }
       ],
       "dayStart": {
