@@ -4,7 +4,7 @@ name: Publish khatma (Buffer)
 # using the finished videos from the khatma release. Progress lives in state/publish.json.
 on:
   schedule:
-    - cron: '20 */2 * * *'
+    - cron: '41 */3 * * *'   # backup only; the Heartbeat workflow is the real clock
   workflow_dispatch:
     inputs:
       mode:

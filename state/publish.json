@@ -3,10 +3,6 @@
     "instagram": {
       "next": 7,
       "scheduled": [],
-      "paused": {
-        "until": "2026-12-17T07:00:00.000Z",
-        "reason": "waiting for Sherpo to confirm Al-Fatiha is on Instagram and the Buffer channel is reconnected"
-      },
       "dayStart": null
     },
     "tiktok": {

@@ -1,0 +1,30 @@
+# Heartbeat — the clock of the khatma.
+# GitHub's own cron is best-effort (it can be late by an hour or skip runs entirely), so publishing does not rely on it.
+# This job stays alive ~5.5 h, starts the publisher every 1 h 50 min, then starts a fresh copy of itself.
+# The cron below only revives the chain if it ever breaks. Public repo: Actions minutes are free.
+name: Heartbeat
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 */6 * * *'
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+permissions:
+  actions: write
+  contents: read
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Start the publisher every 1 h 50 min, then hand over to a new heartbeat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3; do
+            gh workflow run publish.yml -R "$GITHUB_REPOSITORY" -f mode=run || echo "dispatch failed, next beat will retry"
+            [ "$i" -lt 3 ] && sleep 6600
+          done
+          sleep 5400
+          gh workflow run heartbeat.yml -R "$GITHUB_REPOSITORY"
