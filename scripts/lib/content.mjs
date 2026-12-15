@@ -1,6 +1,7 @@
 // Per-ayah render props and per-platform captions.
 import fs from 'node:fs';
 import { toArabicDigits } from './quran.mjs';
+import { buildPassages } from './passages.mjs';
 
 const PALETTE_IDS = ['dawn', 'mist', 'lilac', 'verdant', 'dusk', 'storm', 'night'];
 const LIGHT = ['dawn', 'mist', 'lilac', 'verdant'];
@@ -37,6 +38,15 @@ export function backgroundFor(ayah) {
   };
 }
 
+let passageStarts;
+function isPassageStart(ayah, cfg) {
+  if (!passageStarts) {
+    const all = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
+    passageStarts = new Set(buildPassages(all, cfg.passages || {}).map((p) => p.from));
+  }
+  return passageStarts.has(ayah.index);
+}
+
 export function buildProps(ayah, timing, audioFile, cfg, totalAyahs) {
   const theme = cfg.visual.theme || 'mist';
   const { background, paletteId } = theme === 'wasl' && cfg.visual.waslBackground === 'paper'
@@ -45,6 +55,8 @@ export function buildProps(ayah, timing, audioFile, cfg, totalAyahs) {
   return {
     ayah: { key: ayah.key, surah: ayah.surah, ayah: ayah.ayah, surahName: ayah.surahName, page: ayah.page, juz: ayah.juz, index: ayah.index, display: ayah.display, phrases: ayah.phrases },
     timeline: timing.timeline,
+    words: timing.words,
+    hook: cfg.visual.hook !== false && isPassageStart(ayah, cfg),
     basmalah: timing.basmalah,
     end: timing.end,
     audio: audioFile,

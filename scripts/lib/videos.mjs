@@ -8,7 +8,7 @@ import { buildParts } from './parts.mjs';
 const pad = (n) => String(n).padStart(3, '0');
 let parts;
 
-export async function videoFor(ayah, ayahs, cfg, { tag = process.env.RELEASE_TAG || 'khatma-minshawi-v1', cache = '.cache/parts' } = {}) {
+export async function videoFor(ayah, ayahs, cfg, { tag = process.env.RELEASE_TAG || 'khatma-minshawi-v2', cache = '.cache/parts' } = {}) {
   parts ??= buildParts(ayahs);
   const part = parts.find((p) => p.indices.includes(ayah.index));
   const file = path.join(cache, part.name, `${pad(ayah.surah)}-${pad(ayah.ayah)}.mp4`);

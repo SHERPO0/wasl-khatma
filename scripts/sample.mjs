@@ -13,7 +13,8 @@ import { letterCount } from './lib/quran.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
-const keys = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const atArg = process.argv.includes('--at') ? process.argv[process.argv.indexOf('--at') + 1] : null;
+const keys = process.argv.slice(2).filter((a) => !a.startsWith('--') && a !== atArg);
 const stillsOnly = process.argv.includes('--stills');
 const poster = process.argv.includes('--poster');
 fs.mkdirSync('out/samples', { recursive: true });
@@ -40,7 +41,8 @@ for (const key of keys) {
   const marks = timing.timeline.map((s) => Math.round((s.to - 0.15) * fps));
   if (timing.basmalah) marks.unshift(Math.round(timing.basmalah.to * 0.6 * fps));
   if (poster) await renderPoster(props, `${base}-poster.png`);
-  for (const [i, f] of marks.slice(0, 4).entries()) await stillAyah(props, `${base}-still${i + 1}.jpg`, f);
+  const picks = atArg ? atArg.split(',').map((x) => Math.round(Number(x) * fps)) : marks.slice(0, 4);
+  for (const [i, f] of picks.entries()) await stillAyah(props, `${base}-still${i + 1}.jpg`, f);
   if (!stillsOnly) await renderAyah(props, `${base}.mp4`);
   await (await import("./lib/render.mjs")).closeBrowser();
   console.log(`✔ ${key} (${timing.source}, ${timing.timeline.length} screens, ${audio.duration.toFixed(1)}s, palette ${props.paletteId})`);

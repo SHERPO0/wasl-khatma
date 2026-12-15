@@ -62,6 +62,7 @@ export function buildTimeline(ayah, audio, cfg, { bounds } = {}) {
   const offset = audio.ayahOffset;
   const align = cfg.reciter.timing?.provider !== 'proportional' ? loadAlign(cfg.reciter.timing?.quranAlignFile) : null;
   let words = align ? wordsFromAlign(align.get(ayah.key), ayah.words.length) : null;
+  if (!words && process.env.REQUIRE_WORD_TIMING === '1') throw new Error(`${ayah.key}: no word timing (quran-align file ${cfg.reciter.timing?.quranAlignFile} missing or incomplete)`);
   if (!words) words = wordsProportional(ayah, bounds || speechBounds(audio.ayahFile, audio.ayahDuration));
 
   // snap estimated phrase starts to the reciter's real pauses (only for estimated timing)
@@ -89,9 +90,18 @@ export function buildTimeline(ayah, audio, cfg, { bounds } = {}) {
   }
   timeline[0].from = Math.min(timeline[0].from, offset + 0.05);
   validate(timeline, audio, ayah);
+  // per-word times on the clip, for word-by-word writing in sync with the recitation
+  let last = 0;
+  const wordTimes = words.times.map(([a, b]) => {
+    const s = Math.min(audio.duration - 0.05, Math.max(last, offset + a));
+    const e = Math.min(audio.duration, Math.max(s + 0.12, offset + b));
+    last = s;
+    return [Math.round(s * 1000) / 1000, Math.round(e * 1000) / 1000];
+  });
   return {
     source: words.source,
     timeline,
+    words: wordTimes,
     basmalah: audio.basmalahEnd > 0 ? { from: 0, to: audio.basmalahEnd } : null,
     end: audio.duration,
   };

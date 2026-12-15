@@ -25,13 +25,17 @@ export const Background: React.FC<{ bg: BackgroundSpec; palette: Palette; object
   );
 };
 
-// Film grain: six pre-made noise tiles (public/fx) cycled 5 times a second — cheap to render, alive on screen.
+// Film grain: six noise tiles, a new tile and a new random offset every 2 frames (15 fps, like real film grain).
+// Soft-light blend keeps it clean: texture you feel more than see.
 export const Grain: React.FC<{ opacity?: number }> = ({ opacity = 0.1 }) => {
   const frame = useCurrentFrame();
-  const i = (Math.floor(frame / 6) % 6) + 1;
+  const step = Math.floor(frame / 2);
+  const rnd = (n: number) => { const x = Math.sin(step * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const i = (step % 6) + 1;
+  const dx = (rnd(1) - 0.5) * 120, dy = (rnd(2) - 0.5) * 200;
   return (
-    <AbsoluteFill style={{ mixBlendMode: 'overlay', opacity, pointerEvents: 'none' }}>
-      <Img src={staticFile(`fx/grain-${i}.png`)} style={{ width: '100%', height: '100%' }} />
+    <AbsoluteFill style={{ mixBlendMode: 'soft-light', opacity: opacity * 2.2, pointerEvents: 'none', overflow: 'hidden' }}>
+      <Img src={staticFile(`fx/grain-${i}.png`)} style={{ position: 'absolute', left: '-8%', top: '-8%', width: '116%', height: '116%', transform: `translate(${dx}px, ${dy}px)${rnd(3) > 0.5 ? ' scaleX(-1)' : ''}` }} />
     </AbsoluteFill>
   );
 };

@@ -9,7 +9,7 @@ on:
     inputs:
       tag:
         description: 'Release tag'
-        default: 'khatma-minshawi-v1'
+        default: 'khatma-minshawi-v2'
       parts:
         description: '"missing", "all", or a list like 1,2,3'
         default: 'missing'
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: ${{ inputs.tag || 'khatma-minshawi-v1' }}
+  TAG: ${{ inputs.tag || 'khatma-minshawi-v2' }}
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
             echo "::error::FONT_KEY secret is missing: add it in Settings > Secrets and variables > Actions"; exit 1
           fi
       - name: Build and verify the Quran text
-        run: npm run build:data && npm run validate
+        run: npm run build:data && npm run validate && bash scripts/fetch-timing.sh
       - name: Verify the recitation exists for the whole mushaf
         run: npm run check:audio
       - name: Make sure the release exists
@@ -87,10 +87,11 @@ jobs:
             echo "::warning::FONT_KEY not set, rendering with the KFGQPC mushaf font"
           fi
       - run: npx remotion browser ensure
-      - run: npm run build:data
+      - run: npm run build:data && bash scripts/fetch-timing.sh
       - name: Render part ${{ matrix.part }}
         env:
           PART_LIMIT: ${{ inputs.limit }}
+          REQUIRE_WORD_TIMING: "1"
         run: node scripts/render-part.mjs ${{ matrix.part }}
       - name: Upload to the release
         run: |

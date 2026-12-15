@@ -7,6 +7,8 @@ import { WaslTheme } from './themes/Wasl';
 export type AyahProps = {
   ayah: { key: string; surah: number; ayah: number; surahName: string; page: number; juz: number; index: number; display: string[]; phrases: number[][] };
   timeline: { phrase: number; from: number; to: number }[];
+  words?: [number, number][];
+  hook?: boolean;
   basmalah: { from: number; to: number } | null;
   end: number;
   audio: string | null;

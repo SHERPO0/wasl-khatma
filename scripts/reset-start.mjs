@@ -46,7 +46,8 @@ for (const [platform, st] of Object.entries(state.platforms)) {
   st.scheduled = keep;
 }
 
-// 3) one video of the whole passage
+// 3) one video of the whole passage (--to 0: only clear the queue)
+if (to === 0) { for (const st of Object.values(state.platforms)) st.dayStart = undefined; fs.writeFileSync(STATE, JSON.stringify(state, null, 2)); console.log('queue cleared'); process.exit(0); }
 const list = ayahs.slice(0, to);
 const files = [];
 for (const a of list) files.push((await videoFor(a, ayahs, cfg)).file);

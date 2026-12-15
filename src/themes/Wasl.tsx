@@ -13,7 +13,7 @@ export const WASL_INKS = {
   night: { bg: '#141312', ink: '#EEEAE4', soft: 'rgba(238,234,228,0.55)', seal: 0.16, grain: 0.1 },
 };
 
-type Line = { text: string; from: number; to: number; page: number };
+type Line = { text: string; from: number; to: number; page: number; idx?: number[] };
 
 const stripTashkeel = (s: string) => s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ]/g, '');
 
@@ -58,7 +58,10 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
   const areaBottom = plate
     ? Math.min(horizonY - (portrait ? 210 : 130), height - sz.bottom - 260)
     : scenic ? scenicRef - (portrait ? 70 : 60) : height - sz.bottom - (portrait ? 110 : 90) - (portrait ? 170 : 150);
-  const areaH = areaBottom - areaTop;
+  // surah + reciter are pinned just above the wasl mark (same place in every clip)
+  const logoTop = height - sz.bottom - (portrait ? 30 : 10) - 56;
+  const labelsTop = logoTop - (portrait ? 150 : 128);
+  const areaH = Math.min(areaBottom, labelsTop - (portrait ? 70 : 50)) - areaTop;
 
   const layout = useMemo(() => {
     const ctx = document.createElement('canvas').getContext('2d')!;
@@ -92,6 +95,7 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
       from: props.timeline[k]?.from ?? 0,
       to: props.timeline[k]?.to ?? props.end,
       page: Math.floor(k / perPage),
+      idx: props.ayah.phrases[k],
     }));
     return { size, lineH, perPage, lines, pages: Math.ceil(lines.length / perPage) };
     // fontsReady: re-measure once the real font is loaded
@@ -106,10 +110,7 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
   const blockH = Math.min(layout.perPage, lines.length) * lineH;
   const blockTop = areaTop + (areaH - blockH) / 2;
   const pageTop = blockTop + (blockH - pageLines.length * lineH) / 2;
-  const logoTop = height - sz.bottom - (portrait ? 30 : 10) - 56;
-  const refTop = plate
-    ? Math.min(blockTop + blockH + (portrait ? 46 : 36), horizonY - (portrait ? 140 : 95), logoTop - 140)
-    : scenic ? scenicRef : Math.min(blockTop + blockH + (portrait ? 50 : 40), logoTop - (still ? 90 : 140));
+  const refTop = still && !plate ? Math.min(blockTop + blockH + (portrait ? 50 : 40), logoTop - 90) : labelsTop;
 
   // ---- header: basmala (not for at-Tawbah, not when the ayah is the basmala itself)
   const showBasmalaHeader = props.ayah.surah !== 9 && props.ayah.key !== '1:1';
@@ -124,11 +125,14 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
   // ayah text leaves gently at the very end; the scene stays (no dip to black)
   const textOut = still || !plate ? 0 : interpolate(frame, [durationInFrames - Math.round(props.options.tailSeconds * fps), durationInFrames - 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const surahPlain = stripTashkeel(props.ayah.surahName);
+  const HOOK = 1.1;
+  const hk = still || !props.hook ? 1 : interpolate(t, [0, HOOK], [0, 1], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
+  const sweep = still || !props.hook ? -1 : interpolate(t, [0.05, 1.25], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) });
 
   return (
     <AbsoluteFill style={{ backgroundColor: ink.bg }}>
       {plate && (
-        <AbsoluteFill style={{ transform: `scale(${plateScale})`, transformOrigin: `50% ${(bg.horizon as number) * 100}%` }}>
+        <AbsoluteFill style={{ transform: `scale(${plateScale + (1 - hk) * 0.09})`, transformOrigin: `50% ${(bg.horizon as number) * 100}%`, filter: hk < 1 ? `blur(${(1 - hk) * 9}px) brightness(${1 + (1 - hk) * 0.22})` : undefined }}>
           <Img src={staticFile((bg as { src: string }).src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: portrait ? 'center' : 'center 70%' }} />
         </AbsoluteFill>
       )}
@@ -143,28 +147,46 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
           }} />
         )}
 
-        {/* ayah: lines write themselves right-to-left as the reciter reaches them */}
+        {/* ayah: every word writes itself right-to-left exactly while the sheikh recites it (quran-align word timings) */}
         <div style={{ opacity: (1 - pageOut) * (1 - textOut), filter: `blur(${pageOut * 5 + textOut * 4}px)`, transform: `translateY(${-pageOut * 14}px)` }}>
           {pageLines.map((l, k) => {
-            const dur = Math.min(1.4, Math.max(0.6, (l.to - l.from) * 0.5));
-            const p = still ? 1 : interpolate(t, [l.from - 0.05, l.from + dur], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) });
-            if (p <= 0) return null;
-            const edge = p * 130 - 15; // feathered reveal from the right, 15% soft edge
-            const mask = `linear-gradient(to left, #000 ${edge}%, transparent ${edge + 15}%)`;
+            const words = l.text.split(' ');
+            const timed = !still && props.words && l.idx && l.idx.length === words.length;
+            const lineStyle: React.CSSProperties = {
+              position: 'absolute', left: 0, right: 0, top: pageTop + k * lineH, height: lineH,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontFamily: qf, fontSize: size, color: ink.ink, whiteSpace: 'pre', lineHeight: 1, textShadow: textHalo,
+            };
+            if (!timed) {
+              const dur = Math.min(1.4, Math.max(0.6, (l.to - l.from) * 0.5));
+              const p = still ? 1 : interpolate(t, [l.from - 0.05, l.from + dur], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) });
+              if (p <= 0) return null;
+              const edge = p * 130 - 15;
+              const mask = `linear-gradient(to left, #000 ${edge}%, transparent ${edge + 15}%)`;
+              return <div key={`${current}-${k}`} dir="rtl" style={{ ...lineStyle, WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined }}>{l.text}</div>;
+            }
             return (
-              <div key={`${current}-${k}`} dir="rtl" style={{
-                position: 'absolute', left: 0, right: 0, top: pageTop + k * lineH, height: lineH,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontFamily: qf, fontSize: size, color: ink.ink, whiteSpace: 'nowrap', lineHeight: 1, textShadow: textHalo,
-                WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined,
-                opacity: 0.35 + 0.65 * Math.min(1, p * 1.6), transform: `translateY(${(1 - p) * 6}px)`,
-              }}>{l.text}</div>
+              <div key={`${current}-${k}`} dir="rtl" style={lineStyle}>
+                {words.map((w, j) => {
+                  const [a, b] = props.words![l.idx![j]];
+                  // the word is drawn across the time it is recited: letter after letter, right to left
+                  const p = interpolate(t, [a - 0.03, Math.max(a + 0.2, b)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+                  const edge = p * 128 - 22; // soft 22% pen edge
+                  const mask = `linear-gradient(to left, #000 ${edge}%, transparent ${edge + 22}%)`;
+                  return (
+                    <React.Fragment key={j}>
+                      {j > 0 ? ' ' : ''}
+                      <span style={{ display: 'inline-block', visibility: p <= 0 ? 'hidden' : 'visible', WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined }}>{w}</span>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
             );
           })}
         </div>
 
         {/* reference + reciter, the original "يوسف : ﴿١٠١﴾" signature */}
-        <div dir="rtl" style={{ position: 'absolute', top: refTop, left: 0, right: 0, textAlign: 'center', fontFamily: props.fonts.uiFamily, color: labelColor, textShadow: labelShadow, opacity: still || plate ? 1 : interpolate(t, [0.4, 1.2], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+        <div dir="rtl" style={{ position: 'absolute', top: refTop, left: 0, right: 0, textAlign: 'center', fontFamily: props.fonts.uiFamily, color: labelColor, textShadow: labelShadow, opacity: still || plate ? 1 : interpolate(t, [0.4, 1.2], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), height: 140 }}>
           <div style={{ fontSize: 40 }}>
             {surahPlain}{' '}<span style={{ fontFamily: qf, fontSize: 52 }}>{`۝${toArabicDigits(props.ayah.ayah)}`}</span>
           </div>
@@ -178,6 +200,12 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
         <div style={{ position: 'absolute', bottom: sz.bottom - 6, left: width * 0.3, right: width * 0.3, height: 2, background: ink.soft, opacity: 0.25 }}>
           <div style={{ width: `${((props.ayah.index + 1) / props.totalAyahs) * 100}%`, height: '100%', background: ink.ink, marginLeft: 'auto' }} />
         </div>
+      )}
+      {props.hook && !still && hk < 1 && (
+        <>
+          <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255,250,240,0.9), rgba(255,250,240,0) 70%)', mixBlendMode: 'screen', opacity: (1 - hk) * 0.55, pointerEvents: 'none' }} />
+          <AbsoluteFill style={{ background: `linear-gradient(115deg, rgba(255,255,255,0) ${sweep * 160 - 60}%, rgba(255,248,232,0.38) ${sweep * 160 - 40}%, rgba(255,255,255,0) ${sweep * 160 - 20}%)`, mixBlendMode: 'screen', pointerEvents: 'none' }} />
+        </>
       )}
       <Grain opacity={ink.grain} />
       {!plate && <AbsoluteFill style={{ backgroundColor: scenic ? '#000' : ink.bg, opacity: still ? 0 : Math.max(interpolate(frame, [0, 8], [1, 0], { extrapolateRight: 'clamp' }), endFade) }} />}

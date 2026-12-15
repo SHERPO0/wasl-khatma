@@ -48,7 +48,9 @@ jobs:
           FONT_KEY: ${{ secrets.FONT_KEY }}
         run: |
           [ -n "$FONT_KEY" ] && openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/AMoshref-NaskhV2-Regular.otf.enc -out public/fonts/AMoshref-NaskhV2-Regular.otf -pass env:FONT_KEY || true
-      - run: npm run build:data
+      - run: npm run build:data && bash scripts/fetch-timing.sh
+      - name: Release tag
+        run: echo "RELEASE_TAG=khatma-minshawi-v2" >> "$GITHUB_ENV"; echo "REQUIRE_WORD_TIMING=1" >> "$GITHUB_ENV"
       - name: Publish
         run: |
           MODE="${{ inputs.mode || 'run' }}"
