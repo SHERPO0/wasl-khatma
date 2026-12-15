@@ -1,26 +1,31 @@
 {
   "platforms": {
     "instagram": {
-      "next": 7,
-      "scheduled": [
-        {
-          "key": "1:1-1:7",
-          "dueAt": "2026-12-15T04:45:00Z",
-          "postId": "6b20be8068aa17b86599bf01"
-        }
-      ],
-      "dayStart": {
-        "date": "2026-12-15",
-        "next": 7
+      "next": 0,
+      "scheduled": [],
+      "paused": {
+        "until": "2026-12-15T10:58:20.521Z",
+        "reason": "It looks like Buffer has lost the authorization to post to Facebook. No need to worry, though!"
       }
     },
     "tiktok": {
-      "next": 7,
+      "next": 14,
       "scheduled": [
         {
           "key": "1:1-1:7",
           "dueAt": "2026-12-15T04:45:00Z",
-          "postId": "6b20be81f0389ed5ed42ec65"
+          "postId": "6b20be81f0389ed5ed42ec65",
+          "ok": true
+        },
+        {
+          "key": "2:1-2:4",
+          "dueAt": "2026-12-15T09:15:00.000Z",
+          "postId": "6b20c8f056bbeac778087da0"
+        },
+        {
+          "key": "2:5-2:7",
+          "dueAt": "2026-12-15T13:34:00.000Z",
+          "postId": "6b20c8f2eb329bc9ebc5a87e"
         }
       ],
       "dayStart": {
@@ -34,7 +39,8 @@
         {
           "key": "1:1-1:7",
           "dueAt": "2026-12-15T04:45:00Z",
-          "postId": "6b20be81f0389ed5ed42ec67"
+          "postId": "6b20be81f0389ed5ed42ec67",
+          "ok": true
         }
       ],
       "dayStart": {
