@@ -13,6 +13,13 @@ on:
       parts:
         description: '"missing", "all", or a list like 1,2,3'
         default: 'missing'
+      limit:
+        description: 'Test only: render the first N ayat of each part'
+        default: ''
+      allow_fallback_font:
+        description: 'Test only: allow rendering without the brand font'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,6 +42,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Brand font key present
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+        run: |
+          if [ -z "$FONT_KEY" ] && [ "${{ inputs.allow_fallback_font }}" != "true" ]; then
+            echo "::error::FONT_KEY secret is missing: add it in Settings > Secrets and variables > Actions"; exit 1
+          fi
       - name: Build and verify the Quran text
         run: npm run build:data && npm run validate
       - name: Verify the recitation exists for the whole mushaf
@@ -75,6 +89,8 @@ jobs:
       - run: npx remotion browser ensure
       - run: npm run build:data
       - name: Render part ${{ matrix.part }}
+        env:
+          PART_LIMIT: ${{ inputs.limit }}
         run: node scripts/render-part.mjs ${{ matrix.part }}
       - name: Upload to the release
         run: |
@@ -94,5 +110,6 @@ jobs:
       - run: npm ci && npm run build:data
       - name: Update the release page with download links
         run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || exit 0
           node scripts/release-notes.mjs "$GITHUB_REPOSITORY" "$TAG" > notes.md
           gh release edit "$TAG" --notes-file notes.md -R "$GITHUB_REPOSITORY"
