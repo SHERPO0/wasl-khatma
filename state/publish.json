@@ -1,16 +1,46 @@
 {
   "platforms": {
     "instagram": {
-      "next": 14,
-      "scheduled": []
+      "next": 7,
+      "scheduled": [
+        {
+          "key": "1:1-1:7",
+          "dueAt": "2026-12-15T04:00:00Z",
+          "postId": "6b20b671f00666398ba4b26e"
+        }
+      ],
+      "dayStart": {
+        "date": "2026-12-15",
+        "next": 7
+      }
     },
     "tiktok": {
-      "next": 14,
-      "scheduled": []
+      "next": 7,
+      "scheduled": [
+        {
+          "key": "1:1-1:7",
+          "dueAt": "2026-12-15T04:00:00Z",
+          "postId": "6b20b6718f61f5c2da4d3d3e"
+        }
+      ],
+      "dayStart": {
+        "date": "2026-12-15",
+        "next": 7
+      }
     },
     "youtube": {
-      "next": 19,
-      "scheduled": []
+      "next": 7,
+      "scheduled": [
+        {
+          "key": "1:1-1:7",
+          "dueAt": "2026-12-15T04:00:00Z",
+          "postId": "6b20b6728f61f5c2da4d3d3f"
+        }
+      ],
+      "dayStart": {
+        "date": "2026-12-15",
+        "next": 7
+      }
     }
   }
 }
