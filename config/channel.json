@@ -159,7 +159,7 @@
       "quran"
     ],
     "maxCaptionChars": 2100,
-    "hold": true
+    "hold": false
   },
   "captions": {
     "hashtags": [
