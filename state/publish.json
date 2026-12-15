@@ -1,12 +1,31 @@
 {
   "platforms": {
     "instagram": {
-      "next": 7,
-      "scheduled": [],
-      "dayStart": null
+      "next": 19,
+      "scheduled": [
+        {
+          "key": "2:1-2:4",
+          "dueAt": "2026-12-15T11:32:00.000Z",
+          "postId": "6b20f03080293ebbbd424734"
+        },
+        {
+          "key": "2:5-2:7",
+          "dueAt": "2026-12-15T15:57:00.000Z",
+          "postId": "6b20f03380293ebbbd42474e"
+        },
+        {
+          "key": "2:8-2:12",
+          "dueAt": "2026-12-15T18:59:00.000Z",
+          "postId": "6b20f03680293ebbbd424bd7"
+        }
+      ],
+      "dayStart": {
+        "date": "2026-12-15",
+        "next": 7
+      }
     },
     "tiktok": {
-      "next": 14,
+      "next": 23,
       "scheduled": [
         {
           "key": "1:1-1:7",
@@ -23,6 +42,16 @@
           "key": "2:5-2:7",
           "dueAt": "2026-12-15T13:34:00.000Z",
           "postId": "6b20c8f2eb329bc9ebc5a87e"
+        },
+        {
+          "key": "2:8-2:12",
+          "dueAt": "2026-12-15T17:04:00.000Z",
+          "postId": "6b20f035ef0a7640d3d82883"
+        },
+        {
+          "key": "2:13-2:16",
+          "dueAt": "2026-12-15T19:27:00.000Z",
+          "postId": "6b20f039a5cb3e7f610fce5a"
         }
       ],
       "dayStart": {
