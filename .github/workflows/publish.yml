@@ -41,7 +41,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - name: System packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg unzip > /dev/null
+        # resilient to a broken third-party apt source on the runner image (e.g. packages.microsoft.com returning 403)
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq || sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/*microsoft* || true
+            sudo apt-get install -y -qq ffmpeg unzip > /dev/null && break
+            sleep 15
+          done
+          command -v ffmpeg
       - run: npm ci
       - name: Decrypt brand font (only needed if a video must be rendered on the spot)
         env:
