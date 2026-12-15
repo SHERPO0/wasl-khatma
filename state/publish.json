@@ -1,12 +1,13 @@
 {
   "platforms": {
     "instagram": {
-      "next": 0,
+      "next": 7,
       "scheduled": [],
       "paused": {
-        "until": "2026-12-15T10:58:20.521Z",
-        "reason": "It looks like Buffer has lost the authorization to post to Facebook. No need to worry, though!"
-      }
+        "until": "2026-12-17T07:00:00.000Z",
+        "reason": "waiting for Sherpo to confirm Al-Fatiha is on Instagram and the Buffer channel is reconnected"
+      },
+      "dayStart": null
     },
     "tiktok": {
       "next": 14,
