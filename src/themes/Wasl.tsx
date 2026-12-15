@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { PALETTES, SAFE_ZONES, toArabicDigits } from '../theme';
-import { justifyLine } from '../kashida';
+import { justifyLine, shapeLine } from '../kashida';
 import { Background, FogDrift, Grain, Vignette } from '../components/Layers';
 import type { AyahProps } from '../Ayah';
 
@@ -13,7 +13,7 @@ export const WASL_INKS = {
   night: { bg: '#141312', ink: '#EEEAE4', soft: 'rgba(238,234,228,0.55)', seal: 0.16, grain: 0.1 },
 };
 
-type Line = { text: string; from: number; to: number; page: number; idx?: number[] };
+type Line = { text: string; from: number; to: number; page: number; idx?: number[]; ws?: number };
 
 const stripTashkeel = (s: string) => s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ]/g, '');
 
@@ -88,15 +88,21 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
     const size = Math.max(52, Math.min(portrait ? 92 : 96, Math.floor((textWidth / widest) * 100)));
     const lineH = size * 1.95;
     const perPage = Math.max(1, Math.floor(areaH / lineH));
-    const blockW = Math.min(textWidth, Math.max(...phrases.map((w) => measureAt(w.join(' '), size))));
     const measure = (s: string) => measureAt(s, size);
-    const lines: Line[] = phrases.map((w, k) => ({
-      text: justifyLine(w, blockW, measure),
-      from: props.timeline[k]?.from ?? 0,
-      to: props.timeline[k]?.to ?? props.end,
-      page: Math.floor(k / perPage),
-      idx: props.ayah.phrases[k],
-    }));
+    // each page is its own justified block: its lines meet the edge of its longest line (a touch wider,
+    // so that line too carries a kashida) — like the lines of a written page
+    const natural = phrases.map((w) => measure(w.join(' ')));
+    const pageTarget = (pg: number) => Math.min(textWidth, Math.max(...natural.filter((_, k) => Math.floor(k / perPage) === pg)) * 1.06);
+    const lines: Line[] = phrases.map((w, k) => {
+      const sh = shapeLine(w, pageTarget(Math.floor(k / perPage)), measure);
+      return {
+        text: sh.text, ws: sh.wordSpacing,
+        from: props.timeline[k]?.from ?? 0,
+        to: props.timeline[k]?.to ?? props.end,
+        page: Math.floor(k / perPage),
+        idx: props.ayah.phrases[k],
+      };
+    });
     return { size, lineH, perPage, lines, pages: Math.ceil(lines.length / perPage) };
     // fontsReady: re-measure once the real font is loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -155,7 +161,7 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
             const lineStyle: React.CSSProperties = {
               position: 'absolute', left: 0, right: 0, top: pageTop + k * lineH, height: lineH,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: qf, fontSize: size, color: ink.ink, whiteSpace: 'pre', lineHeight: 1, textShadow: textHalo,
+              fontFamily: qf, fontSize: size, color: ink.ink, whiteSpace: 'pre', lineHeight: 1, textShadow: textHalo, wordSpacing: l.ws || 0,
             };
             if (!timed) {
               const dur = Math.min(1.4, Math.max(0.6, (l.to - l.from) * 0.5));
@@ -171,12 +177,17 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
                   const [a, b] = props.words![l.idx![j]];
                   // the word is drawn across the time it is recited: letter after letter, right to left
                   const p = interpolate(t, [a - 0.03, Math.max(a + 0.2, b)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-                  const edge = p * 128 - 22; // soft 22% pen edge
-                  const mask = `linear-gradient(to left, #000 ${edge}%, transparent ${edge + 22}%)`;
+                  // padding is ~0.35em on each side: map the pen from the glyphs' right edge to their left edge
+                  const edge = 12 + p * 88 - 14; // soft pen edge
+                  const mask = `linear-gradient(to left, #000 ${Math.max(0, edge)}%, transparent ${edge + 14}%)`;
                   return (
                     <React.Fragment key={j}>
                       {j > 0 ? ' ' : ''}
-                      <span style={{ display: 'inline-block', visibility: p <= 0 ? 'hidden' : 'visible', WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined }}>{w}</span>
+                      <span style={{
+                        // the box is padded well past the glyphs so harakat above/below and letter tails are never cut by the mask
+                        display: 'inline-block', padding: '0.75em 0.35em', margin: '-0.75em -0.35em',
+                        visibility: p <= 0 ? 'hidden' : 'visible', WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined,
+                      }}>{w}</span>
                     </React.Fragment>
                   );
                 })}
