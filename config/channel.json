@@ -137,8 +137,7 @@
         "16:05",
         "20:35"
       ],
-      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel. So each YouTube Short is a run of consecutive ayat (≤178 s, joined losslessly from the per-ayah clips), sized by letter mass so the khatma still ends in a year. Fixed times keep any 24h window at 2: 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha.",
-      "chunked": true,
+      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel, so each YouTube Short joins consecutive passages (whole passages only, ≤178 s, lossless join), sized so the khatma still ends in a year. 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha.",
       "chunkMaxSeconds": 178
     },
     "facebook": {
@@ -160,8 +159,7 @@
       "quran"
     ],
     "maxCaptionChars": 2100,
-    "hold": true,
-    "holdNote": "While true, the 2-hourly job schedules nothing new (switching to whole passages by waqf/thematic sections)."
+    "hold": false
   },
   "captions": {
     "hashtags": [
@@ -194,5 +192,11 @@
     "waslInk": "paper",
     "posters": false,
     "waslBackground": "mist"
+  },
+  "passages": {
+    "minSec": 45,
+    "maxSec": 90,
+    "secPerLetter": 0.35,
+    "note": "Each post is a whole passage: rukūʿ thematic sections split only at ayah ends into ~60–90 s parts; short neighbours joined. Al-Fatiha opens alone."
   }
 }

@@ -8,12 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = verify key and channels · test = post the next ayah once per channel · run = normal top-up · status = what Buffer says about scheduled posts'
+        description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, test, run, status, reset]
+        options: [check, run, status, reset]
         default: check
       test_count:
-        description: 'test: ayat per channel · reset: how many ayat the opening video covers'
+        description: 'reset: how many ayat the opening video covers'
         default: '1'
       at:
         description: 'reset: when the opening video goes out (ISO UTC)'
@@ -56,7 +56,6 @@ jobs:
             check) node scripts/publish.mjs --check ;;
             status) node scripts/publish.mjs --status ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
-            test)  node scripts/publish.mjs --test "${{ inputs.test_count || '1' }}" ;;
             *)     node scripts/publish.mjs ;;
           esac
       - name: Save progress
