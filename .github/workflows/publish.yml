@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = verify key and channels · test = post the next ayah once per channel · run = normal top-up'
+        description: 'check = verify key and channels · test = post the next ayah once per channel · run = normal top-up · status = what Buffer says about scheduled posts'
         type: choice
-        options: [check, test, run]
+        options: [check, test, run, status]
         default: check
       test_count:
         description: 'test mode: ayat per channel'
@@ -51,6 +51,7 @@ jobs:
           MODE="${{ inputs.mode || 'run' }}"
           case "$MODE" in
             check) node scripts/publish.mjs --check ;;
+            status) node scripts/publish.mjs --status ;;
             test)  node scripts/publish.mjs --test "${{ inputs.test_count || '1' }}" ;;
             *)     node scripts/publish.mjs ;;
           esac
