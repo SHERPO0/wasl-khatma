@@ -73,3 +73,23 @@ export function captions(ayah, cfg) {
   if (ytTitle.length > 95) ytTitle = `${head.slice(0, 60)}… | سورة ${surahPlain} ${toArabicDigits(ayah.ayah)}`;
   return { full, ytTitle: `${ytTitle} #shorts`.slice(0, 100), ytDescription: full, tags: ['قرآن', 'القرآن الكريم', 'ختمة', surahPlain] };
 }
+
+// Captions for a run of consecutive ayat (YouTube: several ayat per Short).
+export function chunkCaptions(list, cfg) {
+  if (list.length === 1) return captions(list[0], cfg);
+  const first = list[0], last = list[list.length - 1];
+  const name = (a) => stripTashkeel(a.surahName);
+  const same = first.surah === last.surah;
+  const range = same
+    ? `سورة ${name(first)} ${toArabicDigits(first.ayah)}–${toArabicDigits(last.ayah)}`
+    : `سورة ${name(first)} ${toArabicDigits(first.ayah)} – سورة ${name(last)} ${toArabicDigits(last.ayah)}`;
+  const body = list.map((a) => `${a.display.join(' ')} ﴿${toArabicDigits(a.ayah)}﴾`).join(' ');
+  const surahs = [...new Set(list.map(name))];
+  const tags = [...cfg.captions.hashtags, ...surahs.slice(0, 1).map((s) => `#سورة_${s.replace(/\s+/g, '_')}`)].join(' ');
+  const meta = `${range}\nالجزء ${toArabicDigits(first.juz)} · ${cfg.reciter.nameOnScreen.replace(/\.$/, '')}`;
+  const full = `${body}\n\n${meta}\n\n${tags}`;
+  const head = stripTashkeel(first.words.slice(0, 6).join(' '));
+  let ytTitle = `${head} | ${range}`;
+  if (ytTitle.length > 92) ytTitle = `${range} | ${head}`.slice(0, 92);
+  return { full, ytTitle: `${ytTitle} #shorts`.slice(0, 100), ytDescription: full, tags: ['قرآن', 'ختمة', ...surahs] };
+}

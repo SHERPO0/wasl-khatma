@@ -137,7 +137,9 @@
         "16:05",
         "20:35"
       ],
-      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel (paid + verified email: 100). Fixed daily times keep any 24h window at 2: 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha."
+      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel. So each YouTube Short is a run of consecutive ayat (≤178 s, joined losslessly from the per-ayah clips), sized by letter mass so the khatma still ends in a year. Fixed times keep any 24h window at 2: 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha.",
+      "chunked": true,
+      "chunkMaxSeconds": 178
     },
     "facebook": {
       "enabled": false,

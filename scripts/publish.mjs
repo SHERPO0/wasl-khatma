@@ -7,7 +7,10 @@
 import fs from 'node:fs';
 import { loadConfig } from './lib/config.mjs';
 import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
-import { captions } from './lib/content.mjs';
+import { captions, chunkCaptions } from './lib/content.mjs';
+import { letterCount } from './lib/quran.mjs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
@@ -75,6 +78,7 @@ if (args.includes('--status')) {
 
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { platforms: {} };
 const now = Date.now();
+const localDate = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: cfg.schedule.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 const minutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 const start = new Date(`${cfg.khatma.startDate}T00:00:00Z`).getTime();
@@ -148,11 +152,41 @@ function metadataFor(platform, ayah, cap, seconds) {
   return { [key]: out };
 }
 
-function clip(text) {
-  const max = cfg.publisher.maxCaptionChars || 2100;
+function clip(text, limit) {
+  const max = limit || cfg.publisher.maxCaptionChars || 2100;
   if (text.length <= max) return text;
   const tail = text.slice(text.lastIndexOf('\n\n'));
   return text.slice(0, max - tail.length - 2) + '…﴾' + tail;
+}
+
+// YouTube (2 posts/day on Buffer free): each Short is a run of consecutive ayat, sized so the khatma still ends on time.
+const letters = ayahs.map((a) => Math.max(1, letterCount(a.words.join(' '))));
+const MAX_SHORT_S = Number(cfg.platforms.youtube?.chunkMaxSeconds) || 170;
+function chunkPlan(from, dueIso) {
+  const remainingLetters = letters.slice(from).reduce((a, b) => a + b, 0);
+  const postsLeft = Math.max(1, Math.floor((end - new Date(dueIso).getTime()) / DAY) * (cfg.platforms.youtube?.dailyCap || 2) + 1);
+  const budget = remainingLetters / postsLeft;
+  const out = [];
+  let sum = 0;
+  for (let i = from; i < TOTAL; i++) {
+    if (out.length && sum + letters[i] / 2 > budget) break; // stop nearer the budget
+    out.push(i); sum += letters[i];
+  }
+  return out;
+}
+async function buildChunk(from, dueIso) {
+  let idx = chunkPlan(from, dueIso);
+  const clips = [];
+  for (const i of idx) { const { file } = await videoFor(ayahs[i], ayahs, cfg); clips.push({ i, file, s: durationOf(file) }); }
+  while (clips.length > 1 && clips.reduce((a, c) => a + c.s, 0) > MAX_SHORT_S) clips.pop(); // Shorts must stay under 3 minutes
+  const seconds = clips.reduce((a, c) => a + c.s, 0);
+  if (clips.length === 1) return { indices: [clips[0].i], file: clips[0].file, seconds };
+  fs.mkdirSync('.cache/chunks', { recursive: true });
+  const list = path.resolve(`.cache/chunks/${ayahs[clips[0].i].key.replace(':', '-')}.txt`);
+  const file = list.replace(/\.txt$/, '.mp4');
+  fs.writeFileSync(list, clips.map((c) => `file '${path.resolve(c.file)}'`).join('\n'));
+  execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', file]);
+  return { indices: clips.map((c) => c.i), file, seconds: durationOf(file) };
 }
 
 // which ayat to schedule, per platform
@@ -173,12 +207,20 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
   const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.map((s) => new Date(s.dueAt).getTime() + 60000));
+  const used = {};
   const todaySlots = daySlots(today, st.dayStart.next, p.dailyCap, platform);
   const slots = [...todaySlots, ...daySlots(tomorrow, st.dayStart.next + todaySlots.length, p.dailyCap, platform)]
-    .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; });
+    .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; })
+    .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
+      const d = localDate(iso);
+      used[d] ??= st.scheduled.filter((x) => localDate(x.dueAt) === d).length;
+      if (used[d] >= p.dailyCap) return false;
+      used[d]++; return true;
+    });
   let idx = st.next;
   for (const dueAt of slots) {
     if (free <= 0 || idx >= TOTAL) break;
+    if (platform === 'youtube' && cfg.platforms.youtube?.chunked) { jobs.push({ platform, channel, index: TOTAL + jobs.length, dueAt, chunk: true }); free--; continue; }
     jobs.push({ platform, channel, index: idx++, dueAt });
     free--;
   }
@@ -194,6 +236,34 @@ const blocked = new Set();
 jobs.sort((a, b) => a.index - b.index || a.dueAt.localeCompare(b.dueAt));
 for (const job of jobs) {
   if (blocked.has(job.platform)) continue;
+  if (job.chunk) {
+    const st = state.platforms[job.platform];
+    const label = () => `${ayahs[st.next]?.key}…`;
+    try {
+      if (st.next >= TOTAL) continue;
+      if (limits[job.channel.id]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached`); blocked.add(job.platform); continue; }
+      if (dry) { const plan = chunkPlan(st.next, job.dueAt); console.log(`  would schedule ${ayahs[plan[0]].key}–${ayahs[plan.at(-1)].key} (${plan.length} ayat) on youtube at ${job.dueAt}`); st.next = plan.at(-1) + 1; continue; }
+      const c = await buildChunk(st.next, job.dueAt);
+      const list = c.indices.map((i) => ayahs[i]);
+      const cap = chunkCaptions(list, cfg);
+      const id = await uploadVideo(c.file, org.id);
+      const post = await createPost({
+        channelId: job.channel.id, text: clip(cap.full, 4800), schedulingType: 'automatic', mode: 'customScheduled', dueAt: job.dueAt,
+        assets: [{ video: { id } }], metadata: metadataFor('youtube', list[0], cap, c.seconds), needsApproval: false, source: 'wasl-khatma',
+      });
+      const key = `${list[0].key}-${list.at(-1).key}`;
+      st.next = c.indices.at(-1) + 1;
+      st.scheduled.push({ key, dueAt: job.dueAt, postId: post.id });
+      fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+      done.push(`youtube ${key} → ${job.dueAt}`);
+      console.log(`  ✔ youtube ${key} (${list.length} ayat, ${c.seconds.toFixed(0)}s) at ${job.dueAt}`);
+    } catch (e) {
+      console.error(`  ✖ youtube ${label()}: ${e.message}`);
+      failed.push(`youtube ${label()}: ${String(e.message).slice(0, 160)}`);
+      blocked.add(job.platform);
+    }
+    continue;
+  }
   const ayah = ayahs[job.index];
   try {
     if (limits[job.channel.id]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached`); blocked.add(job.platform); continue; }
