@@ -111,3 +111,27 @@ export async function createPost(input) {
   if (!r?.post) throw new Error(`createPost refused: ${r?.message || JSON.stringify(r)}`);
   return r.post;
 }
+
+/** Deletes a scheduled post. The mutation's argument shape is read from the live schema once. */
+let delInfo;
+export async function deletePost(id) {
+  if (!delInfo) {
+    const REF = 'kind name ofType { kind name ofType { kind name } }';
+    const muts = (await gql(`{ __schema { mutationType { fields { name args { name type { ${REF} } } type { ${REF} } } } } }`)).__schema.mutationType.fields;
+    const del = muts.find((f) => /^deletePost$/i.test(f.name)) || muts.find((f) => /delete.*post|remove.*post/i.test(f.name));
+    const named = (t) => { while (t.ofType) t = t.ofType; return t; };
+    const a = del.args[0], t = named(a.type), ret = named(del.type);
+    let idKey = null;
+    if (t.kind === 'INPUT_OBJECT') { const f = await inputFields(t.name); idKey = Object.keys(f).find((x) => /^(id|postId)$/i.test(x)); }
+    const sel = ret.kind === 'SCALAR' || ret.kind === 'ENUM' ? '' : ret.kind === 'UNION' || ret.kind === 'INTERFACE' ? '{ __typename ... on MutationError { message } }' : '{ __typename }';
+    delInfo = { name: del.name, arg: a.name, type: `${t.name}${a.type.kind === 'NON_NULL' ? '!' : ''}`, idKey, sel };
+  }
+  const v = delInfo.idKey ? { [delInfo.idKey]: id } : id;
+  return gql(`mutation($v: ${delInfo.type}) { ${delInfo.name}(${delInfo.arg}: $v) ${delInfo.sel} }`, { v });
+}
+
+/** Status of one post: { id, status: scheduled|sent|error|…, error: { message } } or null. */
+export async function postStatus(id) {
+  try { return (await gql('query($input: PostInput!) { post(input: $input) { id status error { message } } }', { input: { id } })).post; }
+  catch { return null; }
+}

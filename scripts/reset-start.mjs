@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { loadConfig } from './lib/config.mjs';
 import { chunkCaptions } from './lib/content.mjs';
-import { account, gql, inputFields, uploadVideo, createPost } from './lib/buffer.mjs';
+import { account, gql, inputFields, uploadVideo, createPost, deletePost } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 
 const cfg = loadConfig();
@@ -16,23 +16,6 @@ const at = arg('--at');
 const STATE = 'state/publish.json';
 const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
 const { org, channels } = await account();
-
-// 1) find Buffer's delete mutation in the live schema
-const REF = 'kind name ofType { kind name ofType { kind name } }';
-const named = (t) => { while (t.ofType) t = t.ofType; return t; };
-const muts = (await gql(`{ __schema { mutationType { fields { name args { name type { ${REF} } } type { ${REF} } } } } }`)).__schema.mutationType.fields;
-const del = muts.find((f) => /^deletePost$/i.test(f.name)) || muts.find((f) => /delete.*post|remove.*post/i.test(f.name));
-console.log('delete mutation:', del?.name, JSON.stringify(del?.args?.map((a) => a.name)));
-async function deletePost(id) {
-  const a = del.args[0];
-  const t = named(a.type);
-  let value = id;
-  if (t.kind === 'INPUT_OBJECT') { const f = await inputFields(t.name); const k = Object.keys(f).find((x) => /^(id|postId)$/i.test(x)); value = { [k]: id }; }
-  const ret = named(del.type);
-  const sel = ret.kind === 'SCALAR' || ret.kind === 'ENUM' ? '' : ret.kind === 'UNION' || ret.kind === 'INTERFACE' ? '{ __typename ... on MutationError { message } }' : '{ __typename }';
-  const typeStr = `${t.name}${a.type.kind === 'NON_NULL' ? '!' : ''}`;
-  return gql(`mutation($v: ${typeStr}) { ${del.name}(${a.name}: $v) ${sel} }`, { v: value });
-}
 
 // 2) remove every queued post that has not gone out yet
 const now = Date.now();

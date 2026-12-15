@@ -10,7 +10,7 @@ import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost } from './lib/buffer.mjs';
+import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 
@@ -207,12 +207,45 @@ async function buildMedia(platform, from, dueIso) {
   return { key, indices, file, seconds: durationOf(file) };
 }
 
+// ── Self-heal: check posts that should have gone out ─────────────────────────────────────────────────
+// A post that failed at send time (lost authorization, rejected video…) rewinds its platform to that passage,
+// removes the posts queued after it (order is sacred) and, for an authorization problem, pauses the platform
+// for 6 hours (then it tries again by itself; reconnecting the channel in Buffer fixes it for good).
+const failed = [];
+const paused = new Set();
+if (!dry && !process.env.MOCK_BUFFER) {
+  for (const [platform, st] of Object.entries(state.platforms)) {
+    if (st.paused && new Date(st.paused.until).getTime() > now) { paused.add(platform); console.warn(`${platform}: paused until ${st.paused.until} (${st.paused.reason})`); continue; }
+    delete st.paused;
+    const due = st.scheduled.filter((x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+    for (const x of due) {
+      const p = await postStatus(x.postId);
+      if (!p) continue;
+      if (p.status === 'sent') { x.ok = true; continue; }
+      if (p.status !== 'error') continue;
+      const msg = p.error?.message || 'unknown error';
+      console.error(`  ✖ ${platform} ${x.key} failed at send time: ${msg}`);
+      for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { await deletePost(later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
+      st.scheduled = st.scheduled.filter((y) => y.dueAt < x.dueAt);
+      st.next = ayahs.findIndex((a) => a.key === x.key.split('-')[0]);
+      st.dayStart = undefined;
+      failed.push(`${platform} ${x.key}: ${msg.slice(0, 140)}`);
+      if (/authori|reconnect|permission|token|expired/i.test(msg)) {
+        st.paused = { until: new Date(now + 6 * 3600000).toISOString(), reason: msg.slice(0, 120) };
+        paused.add(platform);
+      }
+      break;
+    }
+  }
+  fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+}
+
 // ── Which slots to fill ─────────────────────────────────────────────────────────────────────────────
 const jobs = [];
 const today = todayIn(cfg.schedule.timezone);
 const tomorrow = todayIn(cfg.schedule.timezone, 1);
 for (const [platform, p] of Object.entries(cfg.platforms)) {
-  if (!p.enabled) continue;
+  if (!p.enabled || paused.has(platform)) continue;
   const channel = channels.find((c) => c.service === SERVICE[platform] && !c.isDisconnected);
   if (!channel) { console.warn(`no connected Buffer channel for ${platform}, skipped`); continue; }
   const st = (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] });
@@ -220,7 +253,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next };
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
-  const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
+  const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
   const left = passagesLeft(st.dayStart.next);
   const youtube = platform === 'youtube';
   const used = {};
@@ -237,12 +270,12 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
 }
 jobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 console.log(`${dry ? '[dry run] ' : ''}${jobs.length} posts to schedule · ${passages.length} passages in the khatma`);
-if (!jobs.length) process.exit(0);
+if (!jobs.length) { if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
 
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
 const limits = dry ? {} : await dailyLimits([...new Set(jobs.map((j) => j.channel.id))]);
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
-const done = [], failed = [];
+const done = [];
 const blocked = new Set();
 for (const job of jobs) {
   const st = state.platforms[job.platform];
