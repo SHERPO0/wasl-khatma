@@ -131,8 +131,13 @@
     },
     "youtube": {
       "enabled": true,
-      "dailyCap": 17,
-      "shortsMaxSeconds": 180
+      "dailyCap": 2,
+      "shortsMaxSeconds": 180,
+      "times": [
+        "16:05",
+        "20:35"
+      ],
+      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel (paid + verified email: 100). Fixed daily times keep any 24h window at 2: 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha."
     },
     "facebook": {
       "enabled": false,

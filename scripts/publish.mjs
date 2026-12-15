@@ -89,6 +89,8 @@ function daySlots(dateStr, nextAtStart, cap, platform) {
   if (remaining <= 0) return [];
   const daysLeft = Math.max(1, Math.round((end - day) / DAY));
   const count = Math.min(cap, Math.ceil(remaining / daysLeft), remaining);
+  const fixed = cfg.platforms[platform]?.times;
+  if (fixed?.length) return fixed.slice(0, count).map((t) => zonedToUtcIso(dateStr, t, cfg.schedule.timezone));
   const w0 = minutes(cfg.schedule.windowStart), w1 = minutes(cfg.schedule.windowEnd);
   const curve = cfg.schedule.engagement?.[platform] || {};
   const weight = (m) => curve[String(Math.floor(m / 60))] ?? 1;
