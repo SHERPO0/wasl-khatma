@@ -10,11 +10,14 @@ on:
       mode:
         description: 'check = verify key and channels · test = post the next ayah once per channel · run = normal top-up · status = what Buffer says about scheduled posts'
         type: choice
-        options: [check, test, run, status]
+        options: [check, test, run, status, reset]
         default: check
       test_count:
-        description: 'test mode: ayat per channel'
+        description: 'test: ayat per channel · reset: how many ayat the opening video covers'
         default: '1'
+      at:
+        description: 'reset: when the opening video goes out (ISO UTC)'
+        default: ''
 
 permissions:
   contents: write
@@ -52,6 +55,7 @@ jobs:
           case "$MODE" in
             check) node scripts/publish.mjs --check ;;
             status) node scripts/publish.mjs --status ;;
+            reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
             test)  node scripts/publish.mjs --test "${{ inputs.test_count || '1' }}" ;;
             *)     node scripts/publish.mjs ;;
           esac

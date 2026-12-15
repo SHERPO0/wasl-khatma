@@ -80,7 +80,8 @@ export function chunkCaptions(list, cfg) {
   const first = list[0], last = list[list.length - 1];
   const name = (a) => stripTashkeel(a.surahName);
   const same = first.surah === last.surah;
-  const range = same
+  const whole = same && first.ayah === 1 && last.ayah === last.surahAyahCount;
+  const range = whole ? `سورة ${name(first)} كاملة` : same
     ? `سورة ${name(first)} ${toArabicDigits(first.ayah)}–${toArabicDigits(last.ayah)}`
     : `سورة ${name(first)} ${toArabicDigits(first.ayah)} – سورة ${name(last)} ${toArabicDigits(last.ayah)}`;
   const body = list.map((a) => `${a.display.join(' ')} ﴿${toArabicDigits(a.ayah)}﴾`).join(' ');

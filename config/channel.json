@@ -159,7 +159,9 @@
       "المنشاوي",
       "quran"
     ],
-    "maxCaptionChars": 2100
+    "maxCaptionChars": 2100,
+    "hold": true,
+    "holdNote": "While true, the 2-hourly job schedules nothing new (switching to whole passages by waqf/thematic sections)."
   },
   "captions": {
     "hashtags": [

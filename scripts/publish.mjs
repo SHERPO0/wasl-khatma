@@ -76,6 +76,8 @@ if (args.includes('--status')) {
   process.exit(0);
 }
 
+if (cfg.publisher.hold && !testN) { console.log('publisher on hold (config publisher.hold) — nothing scheduled'); process.exit(0); }
+
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { platforms: {} };
 const now = Date.now();
 const localDate = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: cfg.schedule.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
