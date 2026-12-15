@@ -46,7 +46,7 @@
     }
   },
   "khatma": {
-    "startDate": "2027-01-01",
+    "startDate": "2026-12-15",
     "durationDays": 365,
     "basmalahAtSurahStart": true,
     "startFromAyah": 1
@@ -54,8 +54,71 @@
   "schedule": {
     "timezone": "Africa/Cairo",
     "windowStart": "06:00",
-    "windowEnd": "23:30",
-    "renderLeadDays": 0
+    "windowEnd": "23:45",
+    "renderLeadDays": 0,
+    "engagementNote": "Relative audience activity per local hour (Africa/Cairo), 06..23. Posts of each day are placed so each slot carries an equal share of the day's activity: denser in peaks, sparser in lulls. Built from Buffer 2026 (9.6M IG / 7.1M TikTok posts), Sprout & Metricool studies, and MENA patterns: post-Fajr/morning scroll, lunch, after Maghrib, and the Egyptian prime time after Isha until midnight. Tune per platform from each app's own analytics after a few weeks.",
+    "engagement": {
+      "instagram": {
+        "6": 1.2,
+        "7": 1.3,
+        "8": 1.2,
+        "9": 1.0,
+        "10": 0.8,
+        "11": 0.9,
+        "12": 1.1,
+        "13": 1.0,
+        "14": 0.8,
+        "15": 0.8,
+        "16": 0.9,
+        "17": 1.1,
+        "18": 1.2,
+        "19": 1.3,
+        "20": 1.5,
+        "21": 1.6,
+        "22": 1.5,
+        "23": 1.2
+      },
+      "tiktok": {
+        "6": 0.7,
+        "7": 0.8,
+        "8": 0.8,
+        "9": 0.7,
+        "10": 0.7,
+        "11": 0.8,
+        "12": 0.9,
+        "13": 1.0,
+        "14": 0.9,
+        "15": 0.9,
+        "16": 1.0,
+        "17": 1.1,
+        "18": 1.3,
+        "19": 1.5,
+        "20": 1.7,
+        "21": 1.8,
+        "22": 1.8,
+        "23": 1.5
+      },
+      "youtube": {
+        "6": 0.7,
+        "7": 0.8,
+        "8": 0.8,
+        "9": 0.7,
+        "10": 0.7,
+        "11": 0.8,
+        "12": 0.9,
+        "13": 0.9,
+        "14": 1.0,
+        "15": 1.1,
+        "16": 1.4,
+        "17": 1.5,
+        "18": 1.5,
+        "19": 1.5,
+        "20": 1.5,
+        "21": 1.4,
+        "22": 1.2,
+        "23": 1.0
+      }
+    }
   },
   "platforms": {
     "instagram": {
@@ -78,8 +141,18 @@
   },
   "publisher": {
     "provider": "buffer",
-    "dryRun": true,
-    "note": "Buffer free plan: Instagram + TikTok + YouTube. Facebook gets the reels through Instagram's own 'share to Facebook' setting."
+    "dryRun": false,
+    "note": "Buffer free plan: Instagram + TikTok + YouTube. Facebook gets the reels through Instagram's own 'share to Facebook' setting.",
+    "coverAtSeconds": 3,
+    "youtubeTags": [
+      "قرآن",
+      "القرآن الكريم",
+      "ختمة",
+      "تلاوة",
+      "المنشاوي",
+      "quran"
+    ],
+    "maxCaptionChars": 2100
   },
   "captions": {
     "hashtags": [

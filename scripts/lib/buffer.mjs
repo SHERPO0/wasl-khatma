@@ -46,6 +46,29 @@ export async function enums(names) {
   return out;
 }
 
+const TYPE_REF = 'kind name ofType { kind name ofType { kind name ofType { kind name } } }';
+const unwrap = (t) => { let required = false; while (t?.ofType) { if (t.kind === 'NON_NULL') required = true; if (t.kind === 'LIST') break; t = t.ofType; } return { ...t, required }; };
+
+/** Fields of an input type, with their named type, enum values and whether they are required. */
+export async function inputFields(typeName) {
+  const d = await gql(`query($n: String!) { __type(name: $n) { inputFields { name type { ${TYPE_REF} } } } }`, { n: typeName });
+  const fields = d.__type?.inputFields || [];
+  const out = {};
+  for (const f of fields) {
+    let t = f.type, required = t.kind === 'NON_NULL', list = false;
+    while (t.ofType) { if (t.kind === 'LIST') list = true; t = t.ofType; }
+    out[f.name] = { type: t.name, kind: t.kind, required, list };
+    if (t.kind === 'ENUM') out[f.name].values = (await enums([t.name]))[t.name];
+  }
+  return out;
+}
+
+/** Fields on the root Query type whose names match a pattern (to find post lookups). */
+export async function queryFields(re) {
+  const d = await gql(`query { __schema { queryType { fields { name args { name type { ${TYPE_REF} } } type { ${TYPE_REF} } } } } }`);
+  return d.__schema.queryType.fields.filter((f) => re.test(f.name)).map((f) => ({ name: f.name, args: f.args.map((a) => `${a.name}: ${unwrap(a.type).name}`), returns: unwrap(f.type).name }));
+}
+
 export async function dailyLimits(channelIds, date) {
   try {
     const d = await gql('query($input: DailyPostingLimitsInput!) { dailyPostingLimits(input: $input) { channelId isAtLimit limit scheduled sent } }', { input: { channelIds, date } });
