@@ -60,10 +60,6 @@
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 50
-    },
-    "facebook": {
-      "enabled": true,
       "dailyCap": 25
     },
     "tiktok": {
@@ -72,15 +68,18 @@
     },
     "youtube": {
       "enabled": true,
-      "dailyCap": 10,
+      "dailyCap": 17,
       "shortsMaxSeconds": 180
+    },
+    "facebook": {
+      "enabled": false,
+      "dailyCap": 25
     }
   },
   "publisher": {
-    "provider": "upload-post",
-    "profile": "quran-khatma",
-    "facebookPageId": "",
-    "dryRun": true
+    "provider": "buffer",
+    "dryRun": true,
+    "note": "Buffer free plan: Instagram + TikTok + YouTube. Facebook gets the reels through Instagram's own 'share to Facebook' setting."
   },
   "captions": {
     "hashtags": [

@@ -1,0 +1,90 @@
+// Buffer API client (free plan: 1 key, 3 channels, 10 scheduled posts per channel).
+// Docs: https://developers.buffer.com — GraphQL at https://api.buffer.com, uploads via tus at uploads.buffer.com.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const API = 'https://api.buffer.com';
+const UPLOADS = 'https://uploads.buffer.com/uploads';
+
+function key() {
+  const k = process.env.BUFFER_API_KEY;
+  if (!k) throw new Error('BUFFER_API_KEY is not set');
+  return k;
+}
+
+export async function gql(query, variables = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key()}` },
+      body: JSON.stringify({ query, variables }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 4000 * attempt)); continue; }
+    if (!res.ok || body.errors) throw new Error(`Buffer ${res.status}: ${JSON.stringify(body.errors || body).slice(0, 600)}`);
+    return body.data;
+  }
+}
+
+export async function account() {
+  const a = await gql('query { account { id email organizations { id name } } }');
+  const org = a.account.organizations[0];
+  if (!org) throw new Error('Buffer account has no organization');
+  const c = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name service type isLocked isDisconnected timezone } }', { input: { organizationId: org.id } });
+  return { org, channels: c.channels };
+}
+
+/** Enum values we rely on, read from the live schema so a Buffer rename never breaks silently. */
+export async function enums(names) {
+  const out = {};
+  for (const n of names) {
+    try {
+      const d = await gql('query($n: String!) { __type(name: $n) { enumValues { name } } }', { n });
+      out[n] = (d.__type?.enumValues || []).map((e) => e.name);
+    } catch (e) { out[n] = `unavailable: ${e.message.slice(0, 120)}`; }
+  }
+  return out;
+}
+
+export async function dailyLimits(channelIds, date) {
+  try {
+    const d = await gql('query($input: DailyPostingLimitsInput!) { dailyPostingLimits(input: $input) { channelId isAtLimit limit scheduled sent } }', { input: { channelIds, date } });
+    return Object.fromEntries(d.dailyPostingLimits.map((x) => [x.channelId, x]));
+  } catch (e) { console.warn('dailyPostingLimits unavailable:', e.message.slice(0, 160)); return {}; }
+}
+
+/** Single-request tus upload (files up to 100 MB). Returns the asset id. */
+export async function uploadVideo(file, organizationId) {
+  const size = fs.statSync(file).size;
+  if (size > 100 * 1024 * 1024) throw new Error(`${path.basename(file)} is over 100 MB`);
+  const b64 = (s) => Buffer.from(s).toString('base64');
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(UPLOADS, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${key()}`,
+        'Tus-Resumable': '1.0.0',
+        'Content-Type': 'application/offset+octet-stream',
+        'Upload-Length': String(size),
+        'Upload-Metadata': `filename ${b64(path.basename(file))},organizationId ${b64(organizationId)}`,
+      },
+      body: fs.readFileSync(file),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 201 && body.id) return body.id;
+    if (attempt < 3) { await new Promise((r) => setTimeout(r, 5000 * attempt)); continue; }
+    throw new Error(`Buffer upload ${res.status}: ${JSON.stringify(body).slice(0, 400)}`);
+  }
+}
+
+export async function createPost(input) {
+  const d = await gql(`mutation($input: CreatePostInput!) {
+    createPost(input: $input) {
+      ... on PostActionSuccess { post { id dueAt } }
+      ... on MutationError { message }
+    }
+  }`, { input });
+  const r = d.createPost;
+  if (!r?.post) throw new Error(`createPost refused: ${r?.message || JSON.stringify(r)}`);
+  return r.post;
+}

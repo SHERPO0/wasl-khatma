@@ -1,8 +1,6 @@
-name: Daily khatma
+name: Daily khatma (legacy Upload-Post, manual only)
 
 on:
-  schedule:
-    - cron: '15 22 * * *'   # 00:15 Cairo (winter) / 01:15 (summer) — renders and schedules that day's ayat
   workflow_dispatch:
     inputs:
       run_date:
