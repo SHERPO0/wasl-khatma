@@ -178,7 +178,7 @@ function unitPlan(platform, from, dueIso) {
   const out = [first];
   let sum = first.estSeconds;
   for (let i = pi + 1; i < passages.length; i++) {
-    if (sum + passages[i].estSeconds / 2 > budget) break;
+    if (sum + passages[i].estSeconds / 2 > budget || sum + passages[i].estSeconds > MAX_SHORT_S * 1.08) break; // estimates run ~10% long
     out.push(passages[i]); sum += passages[i].estSeconds;
   }
   return out;
@@ -220,7 +220,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next };
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
-  const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.map((s) => new Date(s.dueAt).getTime() + 60000));
+  const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
   const left = passagesLeft(st.dayStart.next);
   const youtube = platform === 'youtube';
   const used = {};
