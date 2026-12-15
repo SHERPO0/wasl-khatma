@@ -2,70 +2,15 @@
   "platforms": {
     "instagram": {
       "next": 14,
-      "scheduled": [
-        {
-          "key": "1:1-1:7",
-          "dueAt": "2026-12-15T04:00:00Z",
-          "postId": "6b20acf2f00666398ba1f03f"
-        },
-        {
-          "key": "2:1-2:4",
-          "dueAt": "2026-12-15T07:19:00.000Z",
-          "postId": "6b20af6dcc9637228446e06c"
-        },
-        {
-          "key": "2:5-2:7",
-          "dueAt": "2026-12-15T11:32:00.000Z",
-          "postId": "6b20af6fac21d036a8d3eb56"
-        }
-      ],
-      "dayStart": {
-        "date": "2026-12-15",
-        "next": 7
-      }
+      "scheduled": []
     },
     "tiktok": {
       "next": 14,
-      "scheduled": [
-        {
-          "key": "1:1-1:7",
-          "dueAt": "2026-12-15T04:00:00Z",
-          "postId": "6b20acf248a3319c5512da78"
-        },
-        {
-          "key": "2:1-2:4",
-          "dueAt": "2026-12-15T09:15:00.000Z",
-          "postId": "6b20af6dac21d036a8d3e80c"
-        },
-        {
-          "key": "2:5-2:7",
-          "dueAt": "2026-12-15T13:34:00.000Z",
-          "postId": "6b20af70de170f7913c6ebd4"
-        }
-      ],
-      "dayStart": {
-        "date": "2026-12-15",
-        "next": 7
-      }
+      "scheduled": []
     },
     "youtube": {
       "next": 19,
-      "scheduled": [
-        {
-          "key": "1:1-1:7",
-          "dueAt": "2026-12-15T04:00:00Z",
-          "postId": "6b20acf2de170f7913c5f4f1"
-        },
-        {
-          "key": "2:1-2:12",
-          "dueAt": "2026-12-15T14:05:00.000Z",
-          "postId": "6b20af73f00666398ba2df2d"
-        }
-      ],
-      "dayStart": {
-        "date": "2026-12-15",
-        "next": 7
-      }
+      "scheduled": []
     }
   }
 }
