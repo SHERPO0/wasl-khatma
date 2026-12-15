@@ -26,11 +26,15 @@ export function paletteFor(ayah) {
 
 export function backgroundFor(ayah) {
   const lib = loadLibrary();
-  if (!lib.length) return { background: { type: 'procedural', seed: hash(ayah.key) % 100000 }, paletteId: paletteFor(ayah) };
-  // footage: one clip per surah-run of ~10 ayat, so consecutive posts feel like a series but never identical
-  const clip = lib[hash(`${ayah.surah}-${Math.floor(ayah.ayah / 10)}`) % lib.length];
-  const paletteId = clip.palette || (clip.tone === 'dark' ? DARK[hash(ayah.key) % DARK.length] : LIGHT[hash(ayah.key) % LIGHT.length]);
-  return { background: { type: clip.type || 'video', src: `backgrounds/${clip.file}`, startFrom: 0 }, paletteId };
+  const paletteId = paletteFor(ayah);
+  const plates = lib.filter((x) => x.palette === paletteId);
+  if (!plates.length) return { background: { type: 'procedural', seed: hash(ayah.key) % 100000 }, paletteId };
+  // one painting per run of 20 ayat: consecutive ayat share the scene (calm, continuous), long surahs still vary
+  const plate = plates[(Math.floor((ayah.ayah - 1) / 20) + hash(`s${ayah.surah}`)) % plates.length];
+  return {
+    background: { type: plate.type || 'image', src: `backgrounds/${plate.file}`, horizon: plate.horizon ?? 0.75, tone: plate.tone || 'light' },
+    paletteId,
+  };
 }
 
 export function buildProps(ayah, timing, audioFile, cfg, totalAyahs) {

@@ -1,0 +1,137 @@
+[
+  {
+    "file": "dawn-1.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 154,
+    "enabled": true,
+    "palette": "dawn",
+    "horizon": 0.78
+  },
+  {
+    "file": "dawn-2.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 168,
+    "enabled": true,
+    "palette": "dawn",
+    "horizon": 0.62
+  },
+  {
+    "file": "dusk-1.jpg",
+    "type": "image",
+    "tone": "dark",
+    "luma": 92,
+    "enabled": true,
+    "palette": "dusk",
+    "horizon": 0.79
+  },
+  {
+    "file": "dusk-2.jpg",
+    "type": "image",
+    "tone": "dark",
+    "luma": 103,
+    "enabled": true,
+    "palette": "dusk",
+    "horizon": 0.8
+  },
+  {
+    "file": "lilac-1.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 166,
+    "enabled": true,
+    "palette": "lilac",
+    "horizon": 0.765
+  },
+  {
+    "file": "lilac-2.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 176,
+    "enabled": true,
+    "palette": "lilac",
+    "horizon": 0.755
+  },
+  {
+    "file": "mist-1.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 186,
+    "enabled": true,
+    "palette": "mist",
+    "horizon": 0.65
+  },
+  {
+    "file": "mist-2.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 177,
+    "enabled": true,
+    "palette": "mist",
+    "horizon": 0.8
+  },
+  {
+    "file": "mist-3.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 162,
+    "enabled": true,
+    "palette": "mist",
+    "horizon": 0.78
+  },
+  {
+    "file": "night-1.jpg",
+    "type": "image",
+    "tone": "dark",
+    "luma": 52,
+    "enabled": true,
+    "palette": "night",
+    "horizon": 0.82
+  },
+  {
+    "file": "night-2.jpg",
+    "type": "image",
+    "tone": "dark",
+    "luma": 54,
+    "enabled": true,
+    "palette": "night",
+    "horizon": 0.84
+  },
+  {
+    "file": "storm-1.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 136,
+    "enabled": true,
+    "palette": "storm",
+    "horizon": 0.79
+  },
+  {
+    "file": "storm-2.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 145,
+    "enabled": true,
+    "palette": "storm",
+    "horizon": 0.73
+  },
+  {
+    "file": "verdant-1.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 169,
+    "enabled": true,
+    "palette": "verdant",
+    "horizon": 0.71
+  },
+  {
+    "file": "verdant-2.jpg",
+    "type": "image",
+    "tone": "light",
+    "luma": 176,
+    "enabled": true,
+    "palette": "verdant",
+    "horizon": 0.69
+  }
+]

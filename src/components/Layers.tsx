@@ -5,8 +5,8 @@ import { MistLandscape } from './MistLandscape';
 
 export type BackgroundSpec =
   | { type: 'procedural'; seed: number }
-  | { type: 'video'; src: string; startFrom?: number }
-  | { type: 'image'; src: string }
+  | { type: 'video'; src: string; startFrom?: number; horizon?: number; tone?: 'light' | 'dark' }
+  | { type: 'image'; src: string; horizon?: number; tone?: 'light' | 'dark' }
   | { type: 'none' };
 
 export const Background: React.FC<{ bg: BackgroundSpec; palette: Palette; objectPosition?: string }> = ({ bg, palette, objectPosition }) => {
@@ -39,3 +39,20 @@ export const Grain: React.FC<{ opacity?: number }> = ({ opacity = 0.1 }) => {
 export const Vignette: React.FC<{ strength?: number }> = ({ strength = 0.35 }) => (
   <AbsoluteFill style={{ background: `radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,${strength}) 100%)`, pointerEvents: 'none' }} />
 );
+
+// Drifting mist: two soft fog bands sway slowly across the horizon (start and end at rest, so clips join seamlessly).
+export const FogDrift: React.FC<{ y: number; tone: 'light' | 'dark'; strength?: number }> = ({ y, tone, strength = 1 }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames, width } = useVideoConfig();
+  const p = Math.sin((Math.PI * frame) / Math.max(1, durationInFrames)); // 0 → 1 → 0
+  const color = tone === 'light' ? 'none' : 'brightness(0.75)';
+  const band = (src: string, dx: number, dy: number, op: number, h: number) => (
+    <Img src={staticFile(src)} style={{ position: 'absolute', left: -width * 0.6 + dx, top: y - h / 2 + dy, width: width * 2.2, height: h, opacity: op * strength, filter: color }} />
+  );
+  return (
+    <AbsoluteFill style={{ pointerEvents: 'none' }}>
+      {band('fx/fog-1.png', p * 90, -40, 0.9, 520)}
+      {band('fx/fog-2.png', -p * 140, 60, 0.75, 600)}
+    </AbsoluteFill>
+  );
+};

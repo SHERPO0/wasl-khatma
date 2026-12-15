@@ -8,7 +8,7 @@ import { openBrowser, renderMedia, renderStill, selectComposition } from '@remot
 let serveUrl;
 let browser;
 const browserOpts = () => (process.env.CHROME_PATH ? { browserExecutable: process.env.CHROME_PATH, chromeMode: 'chrome-for-testing' } : {});
-const QUALITY = { crf: Number(process.env.RENDER_CRF) || 21, x264Preset: process.env.RENDER_PRESET || 'medium' };
+const QUALITY = { crf: Number(process.env.RENDER_CRF) || 23, x264Preset: process.env.RENDER_PRESET || 'medium' };
 
 export async function getBundle() {
   if (!serveUrl) serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
