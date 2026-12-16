@@ -51,7 +51,7 @@
       "part": 0
     },
     "tiktok": {
-      "next": 39,
+      "next": 42,
       "scheduled": [
         {
           "key": "2:17-2:20",
@@ -87,12 +87,18 @@
           "key": "2:30-2:32",
           "dueAt": "2026-12-17T04:01:00.000Z",
           "postId": "6b22be523fd99e01e5993dd9"
+        },
+        {
+          "key": "2:33-2:35",
+          "dueAt": "2026-12-17T09:15:00.000Z",
+          "postId": "6b2306f7607d38ae5a48aea2"
         }
       ],
       "dayStart": {
         "date": "2026-12-16",
         "next": 30
-      }
+      },
+      "part": 0
     },
     "youtube": {
       "next": 7,
