@@ -150,14 +150,15 @@
       "dailyCap": 15
     },
     "youtube": {
-      "enabled": true,
+      "enabled": false,
       "dailyCap": 1,
       "shortsMaxSeconds": 180,
       "times": [
         "16:05"
       ],
       "note": "Buffer's YouTube fair-use limit is now 1 post per 24h on the Free plan (5 paid, 15 paid + verified email). Each Short joins consecutive whole passages up to 178 s. At 1/day the YouTube khatma runs ~2 years unless the plan changes.",
-      "chunkMaxSeconds": 178
+      "chunkMaxSeconds": 178,
+      "holdReason": "YouTube blocks any Short over 1 minute that carries a Content ID claim (Minshawi audio is claimed by Injaz Digital). Paused until the YouTube format is decided."
     },
     "facebook": {
       "enabled": true,
