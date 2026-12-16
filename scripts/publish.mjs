@@ -273,7 +273,15 @@ console.log(`${dry ? '[dry run] ' : ''}${jobs.length} posts to schedule · ${pas
 if (!jobs.length) { if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
 
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
-const limits = dry ? {} : await dailyLimits([...new Set(jobs.map((j) => j.channel.id))]);
+// Buffer's per-day posting limits, read for the day of each post (not just today)
+const limits = {};
+if (!dry) {
+  const ids = [...new Set(jobs.map((j) => j.channel.id))];
+  for (const d of [...new Set(jobs.map((j) => localDate(j.dueAt)))]) {
+    const l = await dailyLimits(ids, d);
+    for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
+  }
+}
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
 const done = [];
 const blocked = new Set();
@@ -282,7 +290,7 @@ for (const job of jobs) {
   if (blocked.has(job.platform) || st.next >= TOTAL) continue;
   const label = ayahs[st.next].key;
   try {
-    if (limits[job.channel.id]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached`); blocked.add(job.platform); continue; }
+    if (limits[`${job.channel.id}|${localDate(job.dueAt)}`]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached for ${localDate(job.dueAt)}`); continue; }
     if (dry) {
       const u = unitPlan(job.platform, st.next, job.dueAt);
       const secs = u.reduce((a, x) => a + x.estSeconds, 0);
