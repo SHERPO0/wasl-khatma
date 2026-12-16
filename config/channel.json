@@ -150,15 +150,14 @@
       "dailyCap": 15
     },
     "youtube": {
-      "enabled": false,
+      "enabled": true,
       "dailyCap": 1,
       "shortsMaxSeconds": 180,
       "times": [
         "16:05"
       ],
-      "note": "Buffer's YouTube fair-use limit is now 1 post per 24h on the Free plan (5 paid, 15 paid + verified email). Each Short joins consecutive whole passages up to 178 s. At 1/day the YouTube khatma runs ~2 years unless the plan changes.",
-      "chunkMaxSeconds": 178,
-      "holdReason": "YouTube blocks any Short over 1 minute that carries a Content ID claim (Minshawi audio is claimed by Injaz Digital). Paused until the YouTube format is decided."
+      "note": "Every YouTube Short stays under 1 minute: YouTube blocks worldwide any Short over 1 minute that carries a Content ID claim (the Minshawi recording is claimed by Injaz Digital); under a minute the claim only takes the revenue. Passages are split at ayah ends into ≤55 s pieces; ayat longer than that are cut at the reciter's pauses into parts. Buffer free plan: 1 YouTube post/day.",
+      "chunkMaxSeconds": 55
     },
     "facebook": {
       "enabled": true,

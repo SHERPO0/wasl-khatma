@@ -104,7 +104,7 @@
       }
     },
     "youtube": {
-      "next": 19,
+      "next": 7,
       "scheduled": [
         {
           "key": "2:1-2:12",
@@ -113,10 +113,8 @@
           "ok": true
         }
       ],
-      "dayStart": {
-        "date": "2026-12-16",
-        "next": 7
-      }
+      "dayStart": null,
+      "part": 0
     },
     "facebook": {
       "next": 33,

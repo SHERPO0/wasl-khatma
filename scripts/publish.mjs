@@ -8,6 +8,7 @@ import { loadConfig } from './lib/config.mjs';
 import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
 import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
+import { letterCount, toArabicDigits } from './lib/quran.mjs';
 import { publishReel, reelStatus } from './lib/facebook.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -140,10 +141,37 @@ function clip(text, limit) {
 // Every post is a whole passage (مقطع): thematic sections (rukūʿ) split only at ayah ends, ~60–90 s (scripts/lib/passages.mjs).
 // YouTube (Buffer free: 2 posts/day) joins consecutive passages into one Short of ≤178 s, sized so it also ends on time.
 const passages = buildPassages(ayahs, cfg.passages || {});
+const ayahEst = ayahs.map((a) => Math.max(1, letterCount(a.words.join(' '))) * (cfg.passages?.secPerLetter || 0.35) + 0.6);
 const passageAt = new Map(passages.map((p, i) => [p.from, i]));
 const passageIndexFor = (ayahIdx) => passageAt.get(ayahIdx) ?? passages.findIndex((p) => p.from <= ayahIdx && ayahIdx <= p.to);
 const passagesLeft = (ayahIdx) => (ayahIdx >= TOTAL ? 0 : passages.length - passageIndexFor(ayahIdx));
-const MAX_SHORT_S = Number(cfg.platforms.youtube?.chunkMaxSeconds) || 178;
+const MAX_SHORT_S = Number(cfg.platforms.youtube?.chunkMaxSeconds) || 55;
+
+// YouTube: a Short over 1 minute with any Content ID claim is blocked worldwide, so every YouTube video stays
+// under a minute: passages split at ayah ends into ≤55 s pieces; an ayah longer than that is cut at the
+// reciter's own pauses into parts (#1/2, #2/2).
+const ytUnits = [];
+for (const p of passages) {
+  let cur = null;
+  for (let i = p.from; i <= p.to; i++) {
+    const s = ayahEst[i];
+    if (s > MAX_SHORT_S) {
+      if (cur) { ytUnits.push(cur); cur = null; }
+      const parts = Math.ceil(s / (MAX_SHORT_S - 3));
+      for (let j = 0; j < parts; j++) ytUnits.push({ from: i, to: i, part: j, parts, estSeconds: s / parts });
+      continue;
+    }
+    if (cur && cur.estSeconds + s > MAX_SHORT_S) { ytUnits.push(cur); cur = null; }
+    if (!cur) cur = { from: i, to: i, estSeconds: 0 };
+    cur.to = i; cur.estSeconds += s;
+  }
+  if (cur) ytUnits.push(cur);
+}
+const ytIndexFor = (ayahIdx, part = 0) => {
+  const k = ytUnits.findIndex((u) => u.from <= ayahIdx && ayahIdx <= u.to && (u.parts ? u.part === part : true));
+  return k < 0 ? ytUnits.length : k;
+};
+const ytLeft = (ayahIdx, part = 0) => (ayahIdx >= TOTAL ? 0 : ytUnits.length - ytIndexFor(ayahIdx, part));
 
 // Engagement-weighted slots: each post of the day gets an equal share of the audience's activity curve,
 // so posts are denser in peak hours (after Isha) and sparser in lulls. Curves live in config/channel.json.
@@ -173,32 +201,54 @@ function daySlots(dateStr, remainingPosts, cap, platform) {
 }
 
 // What one post of `platform` covers, starting at ayah index `from`.
-function unitPlan(platform, from, dueIso) {
-  const pi = passageIndexFor(from);
-  const first = { from, to: passages[pi].to, estSeconds: passages[pi].estSeconds };
-  if (platform !== 'youtube') return [first];
-  // YouTube: join passages up to the pace budget (seconds left ÷ posts left)
-  const secsLeft = passages.slice(pi).reduce((a, p) => a + p.estSeconds, 0);
-  const postsLeft = Math.max(1, Math.floor((end - new Date(dueIso).getTime()) / DAY) * (cfg.platforms.youtube?.dailyCap || 2) + 1);
-  const budget = Math.min(MAX_SHORT_S, secsLeft / postsLeft);
-  const out = [first];
-  let sum = first.estSeconds;
-  for (let i = pi + 1; i < passages.length; i++) {
-    if (sum + passages[i].estSeconds / 2 > budget || sum + passages[i].estSeconds > MAX_SHORT_S * 1.08) break; // estimates run ~10% long
-    out.push(passages[i]); sum += passages[i].estSeconds;
+function unitPlan(platform, from, dueIso, part = 0) {
+  if (platform === 'youtube') {
+    const u = ytUnits[ytIndexFor(from, part)];
+    return [u.parts ? u : { ...u, from }];
   }
+  const pi = passageIndexFor(from);
+  return [{ from, to: passages[pi].to, estSeconds: passages[pi].estSeconds }];
+}
+
+// Cuts one long ayah clip into `parts` pieces at the reciter's pauses nearest to equal shares.
+function cutAtPauses(file, part, parts, key) {
+  const d = durationOf(file);
+  let pauses = [];
+  try {
+    const log = execFileSync('ffmpeg', ['-nostdin', '-hide_banner', '-i', file, '-af', 'silencedetect=noise=-32dB:d=0.25', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] }).toString();
+    pauses = [...log.matchAll(/silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)/g)].map((m) => (Number(m[1]) + Number(m[2])) / 2);
+  } catch (e) { pauses = []; }
+  const cut = (j) => {
+    if (j === 0) return 0;
+    if (j === parts) return d;
+    const target = (d * j) / parts;
+    const near = pauses.filter((t) => Math.abs(t - target) < d / parts / 2).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+    return near ?? target;
+  };
+  const a = cut(part), b = cut(part + 1);
+  fs.mkdirSync('.cache/chunks', { recursive: true });
+  const out = path.resolve(`.cache/chunks/${key.replace(/[:#/]/g, '_')}.mp4`);
+  execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-ss', a.toFixed(3), '-to', b.toFixed(3), '-i', file,
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out]);
   return out;
 }
 
 // Builds the video of a unit from the per-ayah clips (lossless join; they were rendered to play back to back).
-async function buildMedia(platform, from, dueIso) {
-  let units = unitPlan(platform, from, dueIso);
+async function buildMedia(platform, from, dueIso, part = 0) {
+  let units = unitPlan(platform, from, dueIso, part);
+  if (units[0].parts) {
+    const u = units[0];
+    const { file } = await videoFor(ayahs[u.from], ayahs, cfg);
+    const key = `${ayahs[u.from].key}#${u.part + 1}/${u.parts}`;
+    const out = cutAtPauses(file, u.part, u.parts, key);
+    return { key, indices: [u.from], file: out, seconds: durationOf(out), part: u.part, parts: u.parts };
+  }
   const clipsOf = async (u) => { const c = []; for (let i = u.from; i <= u.to; i++) { const { file } = await videoFor(ayahs[i], ayahs, cfg); c.push({ i, file, s: durationOf(file) }); } return c; };
   let clips = [];
   for (const u of units) clips.push(...await clipsOf(u));
   const sum = () => clips.reduce((a, c) => a + c.s, 0);
-  if (platform === 'youtube') { // keep whole passages under the Shorts limit
-    while (units.length > 1 && sum() > MAX_SHORT_S) { const u = units.pop(); clips = clips.filter((c) => c.i < u.from); }
+  if (platform === 'youtube') { // stay under one minute: drop whole ayat from the end if the real length runs over
+    while (clips.length > 1 && sum() > 58) clips.pop();
   }
   const indices = clips.map((c) => c.i);
   const key = `${ayahs[indices[0]].key}-${ayahs[indices.at(-1)].key}`;
@@ -233,7 +283,8 @@ if (!dry && !process.env.MOCK_BUFFER) {
       console.error(`  ✖ ${platform} ${x.key} failed at send time: ${msg}`);
       for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { if (platform !== 'facebook') await deletePost(later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
       st.scheduled = st.scheduled.filter((y) => y.dueAt < x.dueAt);
-      st.next = ayahs.findIndex((a) => a.key === x.key.split('-')[0]);
+      st.next = ayahs.findIndex((a) => a.key === x.key.split(/[-#]/)[0]);
+      st.part = x.key.includes('#') ? Number(x.key.split('#')[1].split('/')[0]) - 1 : 0;
       st.dayStart = undefined;
       failed.push(`${platform} ${x.key}: ${msg.slice(0, 140)}`);
       if (/authori|reconnect|permission|token|expired/i.test(msg)) {
@@ -256,15 +307,15 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (!channel) { console.warn(`no connected Buffer channel for ${platform}, skipped`); continue; }
   const st = (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] });
   st.scheduled = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now - DAY); // keep a day of history
-  if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next };
+  if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next, part: st.part || 0 };
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
   const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
-  const left = passagesLeft(st.dayStart.next);
+  const left = platform === 'youtube' ? ytLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
   const youtube = platform === 'youtube';
   const used = {};
-  const todaySlots = daySlots(today, youtube ? left / 2 : left, p.dailyCap, platform);
-  const slots = [...todaySlots, ...daySlots(tomorrow, youtube ? left / 2 : left - todaySlots.length, p.dailyCap, platform)]
+  const todaySlots = daySlots(today, left, p.dailyCap, platform);
+  const slots = [...todaySlots, ...daySlots(tomorrow, left - todaySlots.length, p.dailyCap, platform)]
     .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; })
     .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
       const d = localDate(iso);
@@ -298,15 +349,16 @@ for (const job of jobs) {
   try {
     if (limits[`${job.channel.id}|${localDate(job.dueAt)}`]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached for ${localDate(job.dueAt)}`); continue; }
     if (dry) {
-      const u = unitPlan(job.platform, st.next, job.dueAt);
+      const u = unitPlan(job.platform, st.next, job.dueAt, st.part || 0);
       const secs = u.reduce((a, x) => a + x.estSeconds, 0);
       console.log(`  would schedule ${ayahs[u[0].from].key}–${ayahs[u.at(-1).to].key} (~${secs.toFixed(0)}s) on ${job.platform} at ${job.dueAt}`);
-      st.next = u.at(-1).to + 1;
+      if (u[0].parts && u[0].part < u[0].parts - 1) st.part = u[0].part + 1; else { st.next = u.at(-1).to + 1; st.part = 0; }
       continue;
     }
-    const m = await buildMedia(job.platform, st.next, job.dueAt);
+    const m = await buildMedia(job.platform, st.next, job.dueAt, st.part || 0);
     const list = m.indices.map((i) => ayahs[i]);
     const cap = chunkCaptions(list, cfg);
+    if (m.parts) { const tag = ` (${toArabicDigits(m.part + 1)}/${toArabicDigits(m.parts)})`; cap.ytTitle = cap.ytTitle.replace(' #shorts', `${tag} #shorts`).slice(0, 100); cap.full = cap.full.replace('\n\n', `${tag}\n\n`); }
     if (job.platform === 'facebook') {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
       st.next = m.indices.at(-1) + 1;
@@ -321,7 +373,7 @@ for (const job of jobs) {
       channelId: job.channel.id, text: clip(cap.full, job.platform === 'youtube' ? 4800 : undefined), schedulingType: 'automatic', mode: 'customScheduled', dueAt: job.dueAt,
       assets: [{ video: { id: uploaded.get(m.key) } }], metadata: metadataFor(job.platform, list[0], cap, m.seconds), needsApproval: false, source: 'wasl-khatma',
     });
-    st.next = m.indices.at(-1) + 1;
+    if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
     st.scheduled.push({ key: m.key, dueAt: job.dueAt, postId: post.id });
     fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
     done.push(`${job.platform} ${m.key} → ${job.dueAt}`);
