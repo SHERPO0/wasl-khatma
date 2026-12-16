@@ -131,13 +131,12 @@
     },
     "youtube": {
       "enabled": true,
-      "dailyCap": 2,
+      "dailyCap": 1,
       "shortsMaxSeconds": 180,
       "times": [
-        "16:05",
-        "20:35"
+        "16:05"
       ],
-      "note": "Buffer free plan allows 2 YouTube posts per 24h per channel, so each YouTube Short joins consecutive passages (whole passages only, ≤178 s, lossless join), sized so the khatma still ends in a year. 4pm is Buffer's top Shorts slot, 8:35pm is Egyptian prime time after Isha.",
+      "note": "Buffer's YouTube fair-use limit is now 1 post per 24h on the Free plan (5 paid, 15 paid + verified email). Each Short joins consecutive whole passages up to 178 s. At 1/day the YouTube khatma runs ~2 years unless the plan changes.",
       "chunkMaxSeconds": 178
     },
     "facebook": {
