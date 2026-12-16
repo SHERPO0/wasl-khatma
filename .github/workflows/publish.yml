@@ -29,6 +29,7 @@ concurrency:
 env:
   GH_TOKEN: ${{ github.token }}
   BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+  FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 

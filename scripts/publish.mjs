@@ -8,6 +8,7 @@ import { loadConfig } from './lib/config.mjs';
 import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
 import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
+import { publishReel, reelStatus } from './lib/facebook.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus } from './lib/buffer.mjs';
@@ -31,6 +32,11 @@ const { org, channels } = process.env.MOCK_BUFFER
   ? { org: { id: 'org', name: 'mock' }, channels: ['instagram', 'tiktok', 'youtube'].map((service) => ({ id: `ch-${service}`, service, name: service })) }
   : await account();
 console.log('organization:', org.name, org.id);
+// Facebook Page: published directly through Meta's API (Buffer's free plan has no 4th channel)
+const FB = cfg.platforms.facebook || {};
+const FB_TOKEN = process.env.FB_PAGE_TOKEN;
+if (FB.enabled && FB.pageId && FB_TOKEN) channels.push({ id: `fb:${FB.pageId}`, service: 'facebook', name: 'Facebook Page (direct)', direct: true });
+else if (FB.enabled) console.warn('facebook: enabled but FB_PAGE_TOKEN secret or pageId missing — skipped');
 for (const c of channels) console.log(`channel: ${c.service} · ${c.name} · ${c.id}${c.isLocked ? ' (locked)' : ''}${c.isDisconnected ? ' (disconnected)' : ''}`);
 
 // Read Buffer's live schema for post metadata so field names and enum values always match what the API expects.
@@ -219,13 +225,13 @@ if (!dry && !process.env.MOCK_BUFFER) {
     delete st.paused;
     const due = st.scheduled.filter((x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
     for (const x of due) {
-      const p = await postStatus(x.postId);
+      const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : await postStatus(x.postId);
       if (!p) continue;
       if (p.status === 'sent') { x.ok = true; continue; }
       if (p.status !== 'error') continue;
       const msg = p.error?.message || 'unknown error';
       console.error(`  ✖ ${platform} ${x.key} failed at send time: ${msg}`);
-      for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { await deletePost(later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
+      for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { if (platform !== 'facebook') await deletePost(later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
       st.scheduled = st.scheduled.filter((y) => y.dueAt < x.dueAt);
       st.next = ayahs.findIndex((a) => a.key === x.key.split('-')[0]);
       st.dayStart = undefined;
@@ -276,8 +282,8 @@ if (!jobs.length) { if (failed.length) { await notify(`📖 وصل: فشل نش�
 // Buffer's per-day posting limits, read for the day of each post (not just today)
 const limits = {};
 if (!dry) {
-  const ids = [...new Set(jobs.map((j) => j.channel.id))];
-  for (const d of [...new Set(jobs.map((j) => localDate(j.dueAt)))]) {
+  const ids = [...new Set(jobs.filter((j) => !j.channel.direct).map((j) => j.channel.id))];
+  for (const d of ids.length ? [...new Set(jobs.map((j) => localDate(j.dueAt)))] : []) {
     const l = await dailyLimits(ids, d);
     for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
   }
@@ -301,6 +307,15 @@ for (const job of jobs) {
     const m = await buildMedia(job.platform, st.next, job.dueAt);
     const list = m.indices.map((i) => ayahs[i]);
     const cap = chunkCaptions(list, cfg);
+    if (job.platform === 'facebook') {
+      const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
+      st.next = m.indices.at(-1) + 1;
+      st.scheduled.push({ key: m.key, dueAt: r.scheduled ? job.dueAt : new Date().toISOString(), postId: r.videoId });
+      fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+      done.push(`facebook ${m.key} → ${job.dueAt}`);
+      console.log(`  ✔ facebook ${m.key} (${list.length} ayat, ${m.seconds.toFixed(0)}s) ${r.scheduled ? 'scheduled at ' + job.dueAt : 'published now'}`);
+      continue;
+    }
     if (!uploaded.has(m.key)) uploaded.set(m.key, await uploadVideo(m.file, org.id));
     const post = await createPost({
       channelId: job.channel.id, text: clip(cap.full, job.platform === 'youtube' ? 4800 : undefined), schedulingType: 'automatic', mode: 'customScheduled', dueAt: job.dueAt,
