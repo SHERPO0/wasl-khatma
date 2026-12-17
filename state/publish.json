@@ -57,7 +57,7 @@
       "part": 0
     },
     "tiktok": {
-      "next": 42,
+      "next": 46,
       "scheduled": [
         {
           "key": "2:17-2:20",
@@ -98,6 +98,11 @@
           "key": "2:33-2:35",
           "dueAt": "2026-12-17T09:15:00.000Z",
           "postId": "6b2306f7607d38ae5a48aea2"
+        },
+        {
+          "key": "2:36-2:39",
+          "dueAt": "2026-12-17T13:34:00.000Z",
+          "postId": "6b234fac9e2b71323a0e2238"
         }
       ],
       "dayStart": {
@@ -108,13 +113,18 @@
       "part": 0
     },
     "youtube": {
-      "next": 7,
+      "next": 11,
       "scheduled": [
         {
           "key": "2:1-2:12",
           "dueAt": "2026-12-16T14:05:00.000Z",
           "postId": "6b21fdeb3926306790393adc",
           "ok": true
+        },
+        {
+          "key": "2:1-2:4",
+          "dueAt": "2026-12-17T14:05:00.000Z",
+          "postId": "6b234faff2e4ce8c6e56a653"
         }
       ],
       "dayStart": {
