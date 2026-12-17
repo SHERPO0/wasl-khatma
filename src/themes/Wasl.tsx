@@ -133,12 +133,12 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
   const surahPlain = stripTashkeel(props.ayah.surahName);
   const HOOK = 1.1;
   const hk = still || !props.hook ? 1 : interpolate(t, [0, HOOK], [0, 1], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
-  const sweep = still || !props.hook ? -1 : interpolate(t, [0.05, 1.25], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) });
+  const sweep = still || !props.hook ? -1 : interpolate(t, [0.25, 1.45], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) });
 
   return (
     <AbsoluteFill style={{ backgroundColor: ink.bg }}>
       {plate && (
-        <AbsoluteFill style={{ transform: `scale(${plateScale + (1 - hk) * 0.09})`, transformOrigin: `50% ${(bg.horizon as number) * 100}%`, filter: hk < 1 ? `blur(${(1 - hk) * 9}px) brightness(${1 + (1 - hk) * 0.22})` : undefined }}>
+        <AbsoluteFill style={{ transform: `scale(${plateScale + (1 - hk) * 0.05})`, transformOrigin: `50% ${(bg.horizon as number) * 100}%` }}>
           <Img src={staticFile((bg as { src: string }).src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: portrait ? 'center' : 'center 70%' }} />
         </AbsoluteFill>
       )}
@@ -212,9 +212,8 @@ export const WaslTheme: React.FC<{ props: AyahProps; fontsReady: boolean; still?
           <div style={{ width: `${((props.ayah.index + 1) / props.totalAyahs) * 100}%`, height: '100%', background: ink.ink, marginLeft: 'auto' }} />
         </div>
       )}
-      {props.hook && !still && hk < 1 && (
+      {props.hook && !still && sweep > 0 && sweep < 1 && (
         <>
-          <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255,250,240,0.9), rgba(255,250,240,0) 70%)', mixBlendMode: 'screen', opacity: (1 - hk) * 0.55, pointerEvents: 'none' }} />
           <AbsoluteFill style={{ background: `linear-gradient(115deg, rgba(255,255,255,0) ${sweep * 160 - 60}%, rgba(255,248,232,0.38) ${sweep * 160 - 40}%, rgba(255,255,255,0) ${sweep * 160 - 20}%)`, mixBlendMode: 'screen', pointerEvents: 'none' }} />
         </>
       )}

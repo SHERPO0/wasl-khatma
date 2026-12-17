@@ -79,11 +79,19 @@ export function captions(ayah, cfg) {
   const surahPlain = stripTashkeel(ayah.surahName);
   const tags = [...cfg.captions.hashtags, `#سورة_${surahPlain.replace(/\s+/g, '_')}`].join(' ');
   const meta = `سورة ${surahPlain} · الآية ${toArabicDigits(ayah.ayah)}\nالجزء ${toArabicDigits(ayah.juz)} · الصفحة ${toArabicDigits(ayah.page)} · ${cfg.reciter.nameOnScreen.replace(/\.$/, '')}`;
-  const full = `﴿${text}﴾\n\n${meta}${cfg.captions.footer ? `\n\n${cfg.captions.footer}` : ''}\n\n${tags}`;
+  const lead = leadLine(ayah, cfg);
+  const full = `${lead ? `${lead}\n\n` : ''}﴿${text}﴾\n\n${meta}${cfg.captions.footer ? `\n\n${cfg.captions.footer}` : ''}\n\n${tags}`;
   const head = stripTashkeel(ayah.words.slice(0, 8).join(' '));
   let ytTitle = `${head} | سورة ${surahPlain} ${toArabicDigits(ayah.ayah)}`;
   if (ytTitle.length > 95) ytTitle = `${head.slice(0, 60)}… | سورة ${surahPlain} ${toArabicDigits(ayah.ayah)}`;
   return { full, ytTitle: `${ytTitle} #shorts`.slice(0, 100), ytDescription: full, tags: ['قرآن', 'القرآن الكريم', 'ختمة', surahPlain] };
+}
+
+// First line of every caption: a short, calm hook (rotates so posts don't repeat the same words).
+export function leadLine(first, cfg) {
+  const lines = cfg.captions.leadLines || [];
+  if (!lines.length) return '';
+  return lines[first.index % lines.length];
 }
 
 // Captions for a run of consecutive ayat (YouTube: several ayat per Short).
@@ -100,7 +108,7 @@ export function chunkCaptions(list, cfg) {
   const surahs = [...new Set(list.map(name))];
   const tags = [...cfg.captions.hashtags, ...surahs.slice(0, 1).map((s) => `#سورة_${s.replace(/\s+/g, '_')}`)].join(' ');
   const meta = `${range}\nالجزء ${toArabicDigits(first.juz)} · ${cfg.reciter.nameOnScreen.replace(/\.$/, '')}`;
-  const full = `${body}\n\n${meta}\n\n${tags}`;
+  const full = `${leadLine(first, cfg)}\n\n${body}\n\n${meta}\n\n${tags}`;
   const head = stripTashkeel(first.words.slice(0, 6).join(' '));
   let ytTitle = `${head} | ${range}`;
   if (ytTitle.length > 92) ytTitle = `${range} | ${head}`.slice(0, 92);
