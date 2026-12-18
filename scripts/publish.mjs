@@ -331,6 +331,8 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (!channel) { console.warn(`no connected Buffer channel for ${platform}, skipped`); continue; }
   const st = (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] });
   st.scheduled = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now - DAY); // keep a day of history
+  // Khatmas run back to back forever: when one ends, the next starts from Al-Fatiha on the next run.
+  if (st.next >= TOTAL) { st.khatma = (st.khatma || 1) + 1; st.next = 0; st.part = 0; st.dayStart = undefined; console.log(`${platform}: khatma ${st.khatma - 1} complete — starting khatma ${st.khatma}`); }
   if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next, part: st.part || 0 };
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
