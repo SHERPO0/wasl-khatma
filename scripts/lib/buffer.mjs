@@ -12,13 +12,19 @@ function key() {
   return k;
 }
 
+// Buffer's free plan allows a limited number of API requests (per 15 min / 24 h / 30 days). We count our own
+// calls and keep the latest rate-limit headers so every run can print how much quota is left.
+export const usage = { calls: 0, headers: {} };
+
 export async function gql(query, variables = {}) {
   for (let attempt = 1; ; attempt++) {
+    usage.calls++;
     const res = await fetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key()}` },
       body: JSON.stringify({ query, variables }),
     });
+    for (const [k, v] of res.headers) if (/rate|limit|quota|retry/i.test(k)) usage.headers[k] = v;
     const body = await res.json().catch(() => ({}));
     if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 4000 * attempt)); continue; }
     if (!res.ok || body.errors) throw new Error(`Buffer ${res.status}: ${JSON.stringify(body.errors || body).slice(0, 600)}`);
@@ -128,6 +134,14 @@ export async function deletePost(id) {
   }
   const v = delInfo.idKey ? { [delInfo.idKey]: id } : id;
   return gql(`mutation($v: ${delInfo.type}) { ${delInfo.name}(${delInfo.arg}: $v) ${delInfo.sel} }`, { v });
+}
+
+/** Status of many posts in ONE request (GraphQL aliases): { id → { id, status, error } }. */
+export async function postStatuses(ids) {
+  if (!ids.length) return {};
+  const q = `query { ${ids.map((id, i) => `p${i}: post(input: { id: ${JSON.stringify(id)} }) { id status error { message } }`).join(' ')} }`;
+  try { const d = await gql(q); return Object.fromEntries(ids.map((id, i) => [id, d[`p${i}`]])); }
+  catch { const out = {}; for (const id of ids) out[id] = await postStatus(id); return out; } // one bad id must not hide the rest
 }
 
 /** Status of one post: { id, status: scheduled|sent|error|…, error: { message } } or null. */

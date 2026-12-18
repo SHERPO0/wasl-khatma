@@ -1,0 +1,36 @@
+// Removes every post still waiting to go out (Buffer and Facebook) and rewinds each platform to the first of them,
+// so the next normal run re-plans them on the current schedule (used when the rhythm changes, e.g. to hourly).
+// Nothing is skipped: the pointer goes back to the earliest unsent key.   node scripts/requeue.mjs
+import fs from 'node:fs';
+import { deletePost } from './lib/buffer.mjs';
+
+const STATE = 'state/publish.json';
+const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
+const token = process.env.FB_PAGE_TOKEN;
+const V = process.env.FB_GRAPH_VERSION || 'v27.0';
+const now = Date.now() + 5 * 60000; // leave alone anything due in the next 5 minutes
+
+for (const [platform, st] of Object.entries(state.platforms)) {
+  const future = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  if (!future.length) continue;
+  const removed = [];
+  for (const s of [...future].reverse()) { // latest first, so a failure leaves a clean, ordered queue
+    try {
+      if (platform === 'facebook') {
+        const res = await fetch(`https://graph.facebook.com/${V}/${s.postId}?access_token=${encodeURIComponent(token)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 160)}`);
+      } else await deletePost(s.postId);
+      removed.push(s);
+      console.log(`  deleted ${platform} ${s.key} (was ${s.dueAt})`);
+    } catch (e) { console.error(`  ✖ could not delete ${platform} ${s.key}: ${e.message.slice(0, 200)}`); break; } // keep order: stop at the first failure
+  }
+  if (!removed.length) continue;
+  const first = removed.at(-1).key; // the earliest one removed
+  st.scheduled = st.scheduled.filter((s) => !removed.includes(s));
+  st.next = ayahs.findIndex((a) => a.key === first.split(/[-#]/)[0]);
+  st.part = first.includes('#') ? Number(first.split('#')[1].split('/')[0]) - 1 : 0;
+  st.dayStart = undefined;
+  console.log(`${platform}: rewound to ${first} (${removed.length} removed)`);
+}
+fs.writeFileSync(STATE, JSON.stringify(state, null, 2));

@@ -12,7 +12,7 @@ import { letterCount, toArabicDigits } from './lib/quran.mjs';
 import { publishReel, reelStatus } from './lib/facebook.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus } from './lib/buffer.mjs';
+import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 
@@ -29,9 +29,20 @@ const DAY = 86400000;
 // our platform names ↔ Buffer service names
 const SERVICE = { instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube', facebook: 'facebook' };
 
+// Buffer's free plan has a small API quota, so answers that rarely change are cached in state/buffer-cache.json
+// (committed by the workflow): the account and channels for 6 hours, the post schema for a week.
+const CACHE = 'state/buffer-cache.json';
+const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
+async function cached(name, hours, fn) {
+  const hit = cache[name];
+  if (hit && Date.now() - new Date(hit.at).getTime() < hours * 3600000 && !process.env.REFRESH_CACHE) return structuredClone(hit.value);
+  const value = await fn();
+  if (value != null) { cache[name] = { at: new Date().toISOString(), value }; if (!dry) fs.writeFileSync(CACHE, JSON.stringify(cache, null, 2)); }
+  return structuredClone(value);
+}
 const { org, channels } = process.env.MOCK_BUFFER
   ? { org: { id: 'org', name: 'mock' }, channels: ['instagram', 'tiktok', 'youtube'].map((service) => ({ id: `ch-${service}`, service, name: service })) }
-  : await account();
+  : await cached('account', 6, account);
 console.log('organization:', org.name, org.id);
 // Facebook Page: published directly through Meta's API (Buffer's free plan has no 4th channel)
 const FB = cfg.platforms.facebook || {};
@@ -56,7 +67,7 @@ async function metadataSchema() {
     return out;
   } catch (e) { console.warn('schema introspection unavailable, using built-in metadata:', e.message.slice(0, 160)); return null; }
 }
-const schema = await metadataSchema();
+const schema = process.env.MOCK_BUFFER ? null : await cached('schema', 24 * 7, metadataSchema);
 if (schema) for (const [p, m] of Object.entries(schema)) console.log(`metadata ${p} (${m.key}):`, JSON.stringify(m.fields));
 
 if (args.includes('--check')) {
@@ -185,6 +196,14 @@ function daySlots(dateStr, remainingPosts, cap, platform) {
   const fixed = cfg.platforms[platform]?.times;
   if (fixed?.length) return fixed.slice(0, count).map((t) => zonedToUtcIso(dateStr, t, cfg.schedule.timezone));
   const w0 = minutes(cfg.schedule.windowStart), w1 = minutes(cfg.schedule.windowEnd);
+  // Steady rhythm (e.g. every 60 min): one post every N minutes from the window's start, as many as the cap allows.
+  // This is not paced to the khatma's end date; it simply posts at that rhythm until the khatma is done.
+  const every = cfg.platforms[platform]?.everyMinutes;
+  if (every) {
+    const out = [];
+    for (let m = w0; m <= w1 && out.length < Math.min(cap, remainingPosts); m += every) out.push(zonedToUtcIso(dateStr, hhmm(m), cfg.schedule.timezone));
+    return out;
+  }
   const curve = cfg.schedule.engagement?.[platform] || {};
   const weight = (m) => curve[String(Math.floor(m / 60))] ?? 1;
   const cdf = [];
@@ -272,12 +291,15 @@ async function buildMedia(platform, from, dueIso, part = 0) {
 const failed = [];
 const paused = new Set();
 if (!dry && !process.env.MOCK_BUFFER) {
+  const isDue = (x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000;
+  const bufferIds = Object.entries(state.platforms).filter(([p]) => p !== 'facebook').flatMap(([, st]) => st.scheduled.filter(isDue).map((x) => x.postId));
+  const statuses = await postStatuses(bufferIds); // one request for all of them
   for (const [platform, st] of Object.entries(state.platforms)) {
     if (st.paused && new Date(st.paused.until).getTime() > now) { paused.add(platform); console.warn(`${platform}: paused until ${st.paused.until} (${st.paused.reason})`); continue; }
     delete st.paused;
     const due = st.scheduled.filter((x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
     for (const x of due) {
-      const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : await postStatus(x.postId);
+      const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : statuses[x.postId];
       if (!p) continue;
       if (p.status === 'sent') { x.ok = true; continue; }
       if (p.status !== 'error') continue;
@@ -329,14 +351,14 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
 }
 jobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 console.log(`${dry ? '[dry run] ' : ''}${jobs.length} posts to schedule · ${passages.length} passages in the khatma`);
-if (!jobs.length) { if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
+if (!jobs.length) { if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers)); if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
 
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
 // Buffer's per-day posting limits, read for the day of each post (not just today)
 const limits = {};
 if (!dry) {
-  const ids = [...new Set(jobs.filter((j) => !j.channel.direct).map((j) => j.channel.id))];
-  for (const d of ids.length ? [...new Set(jobs.map((j) => localDate(j.dueAt)))] : []) {
+  const ids = [...new Set(jobs.filter((j) => !j.channel.direct && j.platform === 'youtube').map((j) => j.channel.id))]; // only YouTube's Buffer limit is tight; our own caps keep the rest well under theirs (saves API quota)
+  for (const d of ids.length ? [...new Set(jobs.filter((j) => j.platform === 'youtube').map((j) => localDate(j.dueAt)))] : []) {
     const l = await dailyLimits(ids, d);
     for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
   }
@@ -387,6 +409,7 @@ for (const job of jobs) {
   }
 }
 if (!dry) fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers));
 const progress = Object.entries(state.platforms).map(([p, s]) => `${p}: ${s.next}/${TOTAL}`).join(' · ');
 if (done.length || failed.length) await notify(`📖 وصل: اتجدول ${done.length}${failed.length ? ` · فشل ${failed.length}\n${failed.join('\n')}` : ''}\n${progress}`);
 if (failed.length) process.exitCode = 1;
