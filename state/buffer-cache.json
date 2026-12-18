@@ -1,0 +1,271 @@
+{
+  "account": {
+    "at": "2026-12-18T05:41:53.755Z",
+    "value": {
+      "org": {
+        "id": "6b2094ffe17bb87b757fd43c",
+        "name": "My organization"
+      },
+      "channels": [
+        {
+          "id": "6b209c36b77058c040c8573b",
+          "name": "wasl - وصل",
+          "service": "youtube",
+          "type": "channel",
+          "isLocked": false,
+          "isDisconnected": false,
+          "timezone": "Africa/Cairo"
+        },
+        {
+          "id": "6b209b74b77058c040c851ea",
+          "name": "wasl.quran",
+          "service": "tiktok",
+          "type": "account",
+          "isLocked": false,
+          "isDisconnected": false,
+          "timezone": "Africa/Cairo"
+        },
+        {
+          "id": "6b2099b8b77058c040c8448f",
+          "name": "wasl.quran",
+          "service": "instagram",
+          "type": "business",
+          "isLocked": false,
+          "isDisconnected": false,
+          "timezone": "Africa/Cairo"
+        }
+      ]
+    }
+  },
+  "schema": {
+    "at": "2026-12-18T05:41:55.481Z",
+    "value": {
+      "instagram": {
+        "key": "instagram",
+        "fields": {
+          "audio": {
+            "type": "InstagramAudioSelectionInput",
+            "kind": "INPUT_OBJECT",
+            "required": false,
+            "list": false
+          },
+          "collaborators": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": true
+          },
+          "firstComment": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "geolocation": {
+            "type": "InstagramGeolocationInput",
+            "kind": "INPUT_OBJECT",
+            "required": false,
+            "list": false
+          },
+          "isAiGenerated": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "link": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "shouldShareToFeed": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": true,
+            "list": false
+          },
+          "stickerFields": {
+            "type": "InstagramStickerFieldsInput",
+            "kind": "INPUT_OBJECT",
+            "required": false,
+            "list": false
+          },
+          "trialReelGraduationStrategy": {
+            "type": "InstagramTrialReelGraduationStrategy",
+            "kind": "ENUM",
+            "required": false,
+            "list": false,
+            "values": [
+              "automatic",
+              "manual"
+            ]
+          },
+          "type": {
+            "type": "PostType",
+            "kind": "ENUM",
+            "required": true,
+            "list": false,
+            "values": [
+              "carousel",
+              "event",
+              "ghost_post",
+              "offer",
+              "post",
+              "reel",
+              "regularVideo",
+              "short",
+              "story",
+              "thread",
+              "whats_new"
+            ]
+          }
+        }
+      },
+      "youtube": {
+        "key": "youtube",
+        "fields": {
+          "categoryId": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "embeddable": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "isAiGenerated": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "license": {
+            "type": "YoutubeLicense",
+            "kind": "ENUM",
+            "required": false,
+            "list": false,
+            "values": [
+              "creativeCommon",
+              "youtube"
+            ]
+          },
+          "madeForKids": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "notifySubscribers": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "privacy": {
+            "type": "YoutubePrivacy",
+            "kind": "ENUM",
+            "required": false,
+            "list": false,
+            "values": [
+              "private",
+              "public",
+              "unlisted"
+            ]
+          },
+          "title": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "type": {
+            "type": "PostType",
+            "kind": "ENUM",
+            "required": false,
+            "list": false,
+            "values": [
+              "carousel",
+              "event",
+              "ghost_post",
+              "offer",
+              "post",
+              "reel",
+              "regularVideo",
+              "short",
+              "story",
+              "thread",
+              "whats_new"
+            ]
+          }
+        }
+      },
+      "tiktok": {
+        "key": "tiktok",
+        "fields": {
+          "isAiGenerated": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "isBrandedContent": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "isBrandOrganic": {
+            "type": "Boolean",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "title": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          }
+        }
+      },
+      "facebook": {
+        "key": "facebook",
+        "fields": {
+          "annotations": {
+            "type": "AnnotationInputFacebook",
+            "kind": "INPUT_OBJECT",
+            "required": false,
+            "list": true
+          },
+          "firstComment": {
+            "type": "String",
+            "kind": "SCALAR",
+            "required": false,
+            "list": false
+          },
+          "linkAttachment": {
+            "type": "LinkAttachmentInput",
+            "kind": "INPUT_OBJECT",
+            "required": false,
+            "list": false
+          },
+          "type": {
+            "type": "PostTypeFacebook",
+            "kind": "ENUM",
+            "required": true,
+            "list": false,
+            "values": [
+              "post",
+              "reel",
+              "story"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
