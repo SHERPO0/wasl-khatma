@@ -147,7 +147,9 @@
     },
     "tiktok": {
       "enabled": true,
-      "dailyCap": 15
+      "dailyCap": 15,
+      "underMinute": true,
+      "note": "Under a minute: passages split at ayah ends into ≤55 s pieces (long ayat cut at the reciter's pauses). About 7 a day, within TikTok's 15/day API limit, so the khatma still ends in a year."
     },
     "youtube": {
       "enabled": true,
@@ -157,7 +159,8 @@
         "16:05"
       ],
       "note": "Every YouTube Short stays under 1 minute: YouTube blocks worldwide any Short over 1 minute that carries a Content ID claim (the Minshawi recording is claimed by Injaz Digital); under a minute the claim only takes the revenue. Passages are split at ayah ends into ≤55 s pieces; ayat longer than that are cut at the reciter's pauses into parts. Buffer free plan: 1 YouTube post/day.",
-      "chunkMaxSeconds": 55
+      "chunkMaxSeconds": 55,
+      "underMinute": true
     },
     "facebook": {
       "enabled": true,

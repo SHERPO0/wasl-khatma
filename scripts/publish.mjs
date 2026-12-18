@@ -150,28 +150,30 @@ const MAX_SHORT_S = Number(cfg.platforms.youtube?.chunkMaxSeconds) || 55;
 // YouTube: a Short over 1 minute with any Content ID claim is blocked worldwide, so every YouTube video stays
 // under a minute: passages split at ayah ends into ≤55 s pieces; an ayah longer than that is cut at the
 // reciter's own pauses into parts (#1/2, #2/2).
-const ytUnits = [];
+// Platforms that take under-a-minute videos (config: platforms.<name>.underMinute)
+const isShort = (platform) => Boolean(cfg.platforms[platform]?.underMinute);
+const shortUnits = [];
 for (const p of passages) {
   let cur = null;
   for (let i = p.from; i <= p.to; i++) {
     const s = ayahEst[i];
     if (s > MAX_SHORT_S) {
-      if (cur) { ytUnits.push(cur); cur = null; }
+      if (cur) { shortUnits.push(cur); cur = null; }
       const parts = Math.ceil(s / (MAX_SHORT_S - 3));
-      for (let j = 0; j < parts; j++) ytUnits.push({ from: i, to: i, part: j, parts, estSeconds: s / parts });
+      for (let j = 0; j < parts; j++) shortUnits.push({ from: i, to: i, part: j, parts, estSeconds: s / parts });
       continue;
     }
-    if (cur && cur.estSeconds + s > MAX_SHORT_S) { ytUnits.push(cur); cur = null; }
+    if (cur && cur.estSeconds + s > MAX_SHORT_S) { shortUnits.push(cur); cur = null; }
     if (!cur) cur = { from: i, to: i, estSeconds: 0 };
     cur.to = i; cur.estSeconds += s;
   }
-  if (cur) ytUnits.push(cur);
+  if (cur) shortUnits.push(cur);
 }
-const ytIndexFor = (ayahIdx, part = 0) => {
-  const k = ytUnits.findIndex((u) => u.from <= ayahIdx && ayahIdx <= u.to && (u.parts ? u.part === part : true));
-  return k < 0 ? ytUnits.length : k;
+const shortIndexFor = (ayahIdx, part = 0) => {
+  const k = shortUnits.findIndex((u) => u.from <= ayahIdx && ayahIdx <= u.to && (u.parts ? u.part === part : true));
+  return k < 0 ? shortUnits.length : k;
 };
-const ytLeft = (ayahIdx, part = 0) => (ayahIdx >= TOTAL ? 0 : ytUnits.length - ytIndexFor(ayahIdx, part));
+const shortLeft = (ayahIdx, part = 0) => (ayahIdx >= TOTAL ? 0 : shortUnits.length - shortIndexFor(ayahIdx, part));
 
 // Engagement-weighted slots: each post of the day gets an equal share of the audience's activity curve,
 // so posts are denser in peak hours (after Isha) and sparser in lulls. Curves live in config/channel.json.
@@ -202,8 +204,8 @@ function daySlots(dateStr, remainingPosts, cap, platform) {
 
 // What one post of `platform` covers, starting at ayah index `from`.
 function unitPlan(platform, from, dueIso, part = 0) {
-  if (platform === 'youtube') {
-    const u = ytUnits[ytIndexFor(from, part)];
+  if (isShort(platform)) {
+    const u = shortUnits[shortIndexFor(from, part)];
     return [u.parts ? u : { ...u, from }];
   }
   const pi = passageIndexFor(from);
@@ -247,7 +249,7 @@ async function buildMedia(platform, from, dueIso, part = 0) {
   let clips = [];
   for (const u of units) clips.push(...await clipsOf(u));
   const sum = () => clips.reduce((a, c) => a + c.s, 0);
-  if (platform === 'youtube') { // stay under one minute: drop whole ayat from the end if the real length runs over
+  if (isShort(platform)) { // stay under one minute: drop whole ayat from the end if the real length runs over
     while (clips.length > 1 && sum() > 58) clips.pop();
   }
   const indices = clips.map((c) => c.i);
@@ -311,7 +313,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
   const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
-  const left = platform === 'youtube' ? ytLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
+  const left = isShort(platform) ? shortLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
   const youtube = platform === 'youtube';
   const used = {};
   const todaySlots = daySlots(today, left, p.dailyCap, platform);
