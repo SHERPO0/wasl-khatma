@@ -26,6 +26,8 @@ export type PassageProps = {
   audio: string | null;   // one audio file for the whole passage
   duration: number;       // seconds
   ayat: PassageAyah[];
+  swash?: number;         // TS Hikayat SWSH axis (0–10) for surah + range
+  nameSwash?: number;     // SWSH for the reciter's name
   fonts: { quranFamily: string; quranFile: string; fallbackQuranFile?: string; fallbackRange?: string };
 };
 
@@ -33,6 +35,9 @@ const A = (f: string) => staticFile(`wasl2/${f}`);
 const LABEL = 'TSHikayat';
 const NUM = 'InterMedium';
 const SS = '"ss01" 1, "ss02" 1, "ss03" 1, "ss04" 1, "ss05" 1, "ss06" 1, "ss07" 1, "ss08" 1';
+// TS Hikayat is a variable font (wght 300–900, SWSH 0–10): the design uses the Light weight with the swash axis on,
+// which draws the long calligraphic extensions seen in Figma, plus its stylistic sets
+const hikayat = (swash: number): React.CSSProperties => ({ fontFamily: 'TSHikayat', fontFeatureSettings: SS, fontVariationSettings: `"wght" 300, "SWSH" ${swash}` });
 const FLIP = 'rotate(180deg) scaleY(-1)'; // Figma «-scale-y-100 rotate-180»
 const beige = (deg: number): React.CSSProperties => ({
   backgroundImage: `linear-gradient(${deg}deg, rgb(218, 216, 205) 42.817%, rgb(136, 127, 128) 124.18%)`,
@@ -162,6 +167,7 @@ const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready
 
 export const WaslPlayer: React.FC<PassageProps> = (props) => {
   const ready = useFonts(props.fonts);
+  const HIKAYAT = hikayat(props.swash ?? 10);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -188,7 +194,7 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
         {/* stitching + reciter name */}
         <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 892.602, height: 887.143, border: '1.319px dashed white', borderRadius: 225.198, mixBlendMode: 'overlay', overflow: 'hidden', boxSizing: 'border-box' }}>
           <Img src={A('sewing.svg')} style={{ position: 'absolute', left: 3.73, top: 3.45, width: 880.196, height: 877.604 }} />
-          <p dir="rtl" style={{ position: 'absolute', margin: 0, left: 'calc(50% - 1.38px)', top: 501.16, transform: 'translateX(-50%)', fontFamily: LABEL, fontSize: 22.346, color: 'white', whiteSpace: 'nowrap', fontFeatureSettings: SS }}>{props.reciterName}</p>
+          <p dir="rtl" style={{ position: 'absolute', margin: 0, left: 'calc(50% - 1.38px)', top: 501.16, transform: 'translateX(-50%)', ...hikayat(props.nameSwash ?? 6), fontSize: 22.346, color: 'white', whiteSpace: 'nowrap' }}>{props.reciterName}</p>
         </div>
         <div style={{ position: 'absolute', left: 'calc(50% + 0.64px)', top: 'calc(50% + 0.66px)', width: 598, height: 598, transform: 'translate(-50%, -50%) scaleY(-1)' }}>
           <div style={{ position: 'absolute', inset: '-55.14%' }}><Img src={A('glow.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div>
@@ -205,9 +211,9 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
             <div style={{ position: 'absolute', inset: 3.297 }}>
             {/* surah · range · voice */}
             <div style={{ position: 'absolute', right: 459.26, top: 'calc(50% + 22.9px)', width: 193.848, transform: `translateY(-50%) ${FLIP}` }}>
-              <div dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: 5.028, alignItems: 'flex-start', fontFamily: LABEL, textAlign: 'right' }}>
-                <p style={{ ...beige(177.47213615345336), margin: 0, fontSize: 43.574, fontFeatureSettings: SS, whiteSpace: 'nowrap' }}>سورة {props.surahName}</p>
-                <p style={{ ...beige(178.7160045952874), margin: 0, fontSize: 22.346, whiteSpace: 'nowrap' }}>{range}</p>
+              <div dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: 5.028, alignItems: 'flex-start', ...HIKAYAT, textAlign: 'right' }}>
+                <p style={{ ...beige(177.47213615345336), margin: 0, fontSize: 43.574, whiteSpace: 'nowrap' }}>سورة {props.surahName}</p>
+                <p style={{ ...beige(178.7160045952874), margin: 0, fontSize: 22.346, whiteSpace: 'nowrap', fontFeatureSettings: 'normal' }}>{range}</p>
               </div>
               <div style={{ position: 'relative', height: 111.728, borderRadius: 11.173, overflow: 'hidden' }}>
                 <VoiceWave audio={props.audio} t={t} />
