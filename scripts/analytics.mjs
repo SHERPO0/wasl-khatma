@@ -46,16 +46,18 @@ if (token && cfg.platforms.facebook?.pageId) {
 if (process.env.BUFFER_API_KEY) {
   try {
     const { org, channels } = await account();
-    const t = await gql('query { __type(name: "Post") { fields { name type { name kind ofType { name kind } } } } }');
-    const fields = t.__type.fields.map((f) => `${f.name}:${f.type.name || f.type.ofType?.name}`);
+    const t = await gql('query { __type(name: "Post") { fields { name type { name kind ofType { name kind ofType { name kind ofType { name kind } } } } } } }');
+    const named = (ty) => { while (ty && !ty.name) ty = ty.ofType; return ty?.name; };
+    const fields = t.__type.fields.map((f) => `${f.name}:${named(f.type)}`);
     console.log('buffer Post fields:', fields.join(' '));
     out.buffer.postFields = fields;
-    const statField = t.__type.fields.find((f) => /stat|metric|insight|analytic|engag/i.test(f.name));
+    const statField = t.__type.fields.find((f) => /^metrics$/i.test(f.name)) || t.__type.fields.find((f) => /stat|metric|insight|analytic|engag/i.test(f.name));
     let statSel = '';
     if (statField) {
-      const typeName = statField.type.name || statField.type.ofType?.name;
+      const typeName = named(statField.type);
       const st = await gql(`query { __type(name: "${typeName}") { fields { name type { name kind ofType { name kind } } } } }`);
       const scalars = (st.__type?.fields || []).filter((f) => /SCALAR|ENUM/.test(f.type.kind) || /SCALAR|ENUM/.test(f.type.ofType?.kind || '')).map((f) => f.name);
+      console.log(`buffer ${typeName} all fields:`, (st.__type?.fields || []).map((f) => f.name + ':' + (f.type.kind) + '/' + (f.type.name || f.type.ofType?.name)).join(' '));
       console.log(`buffer ${statField.name} (${typeName}):`, scalars.join(' '));
       if (scalars.length) statSel = `${statField.name} { ${scalars.join(' ')} }`;
     }
@@ -75,7 +77,7 @@ if (process.env.BUFFER_API_KEY) {
       }
       for (const ch of channels.filter((c) => !c.isDisconnected)) {
         try {
-          const d = await gql(`query($input: ${inName}!) { posts(input: $input, first: 100) { edges { node { id status sentAt dueAt text ${statSel} } } } }`,
+          const d = await gql(`query($input: ${inName}!) { posts(input: $input, first: 100) { edges { node { id status sentAt dueAt text metricsUpdatedAt ${statSel} } } } }`,
             { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['sent'] } } });
           const rows = d.posts.edges.map((e) => e.node);
           out.buffer[ch.service] = rows.map((r) => ({ ...r, text: (r.text || '').split('\n')[0].slice(0, 50) }));
