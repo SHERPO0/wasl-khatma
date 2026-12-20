@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue]
+        options: [check, run, status, reset, fb-now, requeue, analytics]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -68,6 +68,7 @@ jobs:
             status) node scripts/publish.mjs --status ;;
             fb-now) node scripts/fb-now.mjs ;;
             requeue) node scripts/requeue.mjs && node scripts/publish.mjs ;;
+            analytics) node scripts/analytics.mjs ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
             *)     node scripts/publish.mjs ;;
           esac
