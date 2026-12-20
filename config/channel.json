@@ -12,7 +12,8 @@
     "timing": {
       "provider": "auto",
       "quranAlignFile": "data/timing/minshawi-murattal.json"
-    }
+    },
+    "fullName": "محمد صديق المنشاوي"
   },
   "reciterPresets": {
     "minshawi-murattal": {

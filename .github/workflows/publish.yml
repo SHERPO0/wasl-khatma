@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -18,6 +18,9 @@ on:
       at:
         description: 'reset: when the opening video goes out (ISO UTC)'
         default: ''
+      range:
+        description: 'preview: passage to render in the new «wasl player» design, e.g. 36:50-36:59 (nothing is published)'
+        default: '36:50-36:59'
 
 permissions:
   contents: write
@@ -71,9 +74,14 @@ jobs:
             fb-now) node scripts/fb-now.mjs ;;
             requeue) node scripts/requeue.mjs && node scripts/publish.mjs ;;
             analytics) node scripts/analytics.mjs ;;
+            preview) node scripts/render-passage.mjs "${{ inputs.range }}" out/preview.mp4 ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
             *)     node scripts/publish.mjs ;;
           esac
+      - name: Upload preview
+        if: inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with: { name: preview, path: out/preview.mp4, retention-days: 7 }
       - name: Save progress
         if: always()
         run: |
