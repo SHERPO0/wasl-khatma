@@ -241,7 +241,9 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
 
       <div style={{ position: 'absolute', left: -242.71, top: -217.41, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell497.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
       <div style={{ position: 'absolute', left: 527.93, top: 555.38, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell498.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
-      <Img src={A('logo.svg')} style={{ position: 'absolute', left: 'calc(50% + 13px)', transform: 'translateX(-50%)', top: 1608, width: 118, height: 32 }} />
+      {/* brand mark: the design had it at y 1608, under TikTok's (1600+) and Instagram's (1500+) bottom UI, so it is
+          stamped into the leather under the ayah slot instead, like a maker's badge (inside every platform's safe zone) */}
+      <Img src={A('logo.svg')} style={{ position: 'absolute', left: 'calc(50% + 13px)', transform: 'translateX(-50%)', top: 1384, width: 118, height: 32, opacity: 0.85, filter: 'drop-shadow(0 1px 0 rgba(255,235,225,0.18)) drop-shadow(0 -1px 0 rgba(0,0,0,0.45))' }} />
       {props.audio && <Audio src={staticFile(props.audio)} />}
     </AbsoluteFill>
   );
