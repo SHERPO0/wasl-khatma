@@ -16,8 +16,10 @@
     "daily": "node scripts/run-daily.mjs"
   },
   "dependencies": {
+    "@fontsource/inter": "5.3.2",
     "@remotion/bundler": "4.0.550",
     "@remotion/cli": "4.0.550",
+    "@remotion/media-utils": "4.0.550",
     "@remotion/renderer": "4.0.550",
     "fontkit": "2.0.4",
     "react": "19.0.0",

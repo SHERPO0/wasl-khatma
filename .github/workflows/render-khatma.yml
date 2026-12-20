@@ -89,6 +89,8 @@ jobs:
         run: |
           if [ -n "$FONT_KEY" ]; then
             openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/AMoshref-NaskhV2-Regular.otf.enc -out public/fonts/AMoshref-NaskhV2-Regular.otf -pass env:FONT_KEY
+            openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/TSHikayat-Light.ttf.enc -out public/fonts/TSHikayat-Light.ttf -pass env:FONT_KEY
+            openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/wasl2-assets.tar.enc -pass env:FONT_KEY | tar -xf - -C public
             echo "REQUIRE_BRAND_FONT=1" >> "$GITHUB_ENV"
           else
             echo "::warning::FONT_KEY not set, rendering with the KFGQPC mushaf font"

@@ -56,6 +56,8 @@ jobs:
           FONT_KEY: ${{ secrets.FONT_KEY }}
         run: |
           [ -n "$FONT_KEY" ] && openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/AMoshref-NaskhV2-Regular.otf.enc -out public/fonts/AMoshref-NaskhV2-Regular.otf -pass env:FONT_KEY || true
+          [ -n "$FONT_KEY" ] && openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/TSHikayat-Light.ttf.enc -out public/fonts/TSHikayat-Light.ttf -pass env:FONT_KEY || true
+          [ -n "$FONT_KEY" ] && openssl enc -d -aes-256-cbc -pbkdf2 -in brand-private/wasl2-assets.tar.enc -pass env:FONT_KEY | tar -xf - -C public || true
       - run: npx remotion browser ensure
       - run: npm run build:data && bash scripts/fetch-timing.sh
       - name: Release tag

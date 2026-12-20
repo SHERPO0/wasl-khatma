@@ -1,0 +1,248 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useAudioData, visualizeAudio } from '@remotion/media-utils';
+import { shapeLine } from '../kashida';
+import { toArabicDigits } from '../theme';
+
+// «wasl player» — design direction v2 (Figma: Design Direction 1:631).
+// A leather radio/player on red felt: the screen shows the reciter, surah, ayah range, a live voice wave and
+// elapsed/remaining time; the dark slot below writes the ayah word by word with the recitation.
+// One video = one passage (several ayat), so time and range are true for the whole clip.
+
+export type PassageAyah = {
+  key: string;
+  ayah: number;
+  start: number;          // seconds from the start of the clip
+  end: number;
+  display: string[];
+  phrases: number[][];
+  words?: [number, number][]; // seconds relative to this ayah's start
+};
+
+export type PassageProps = {
+  surahName: string;      // e.g. «يس» (no tashkeel)
+  reciterName: string;    // e.g. «محمد صديق المنشاوي»
+  photo: string;          // reciter photo, already carrying the design's bloom (static render of the Figma shader)
+  audio: string | null;   // one audio file for the whole passage
+  duration: number;       // seconds
+  ayat: PassageAyah[];
+  fonts: { quranFamily: string; quranFile: string; fallbackQuranFile?: string; fallbackRange?: string };
+};
+
+const A = (f: string) => staticFile(`wasl2/${f}`);
+const LABEL = 'TSHikayat';
+const NUM = 'InterMedium';
+const SS = '"ss01" 1, "ss02" 1, "ss03" 1, "ss04" 1, "ss05" 1, "ss06" 1, "ss07" 1, "ss08" 1';
+const FLIP = 'rotate(180deg) scaleY(-1)'; // Figma «-scale-y-100 rotate-180»
+const beige = (deg: number): React.CSSProperties => ({
+  backgroundImage: `linear-gradient(${deg}deg, rgb(218, 216, 205) 42.817%, rgb(136, 127, 128) 124.18%)`,
+  WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+});
+
+function invertRange(range: string) {
+  const parts = range.split(',').map((r) => r.trim().replace(/^U\+/i, '').split('-').map((h) => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]).sort((x, y) => x[0] - y[0]);
+  const out: string[] = []; let s = 0;
+  for (const [a, b] of parts) { if (a > s) out.push(`U+${s.toString(16)}-${(a - 1).toString(16)}`); s = b + 1; }
+  out.push(`U+${s.toString(16)}-10FFFF`);
+  return out.join(', ');
+}
+
+function useFonts(fonts: PassageProps['fonts']) {
+  const [handle] = useState(() => delayRender('fonts'));
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const faces = fonts.fallbackQuranFile && fonts.fallbackRange
+      ? [new FontFace(fonts.quranFamily, `url(${staticFile(fonts.quranFile)})`, { unicodeRange: invertRange(fonts.fallbackRange) }),
+        new FontFace(fonts.quranFamily, `url(${staticFile(fonts.fallbackQuranFile)})`, { unicodeRange: fonts.fallbackRange })]
+      : [new FontFace(fonts.quranFamily, `url(${staticFile(fonts.quranFile)})`)];
+    faces.push(new FontFace(LABEL, `url(${staticFile('fonts/TSHikayat-Light.ttf')})`));
+    faces.push(new FontFace(NUM, `url(${staticFile('fonts/Inter-Medium.woff2')})`));
+    Promise.all(faces.map((f) => f.load().catch((e) => { console.error(e); return null; })))
+      .then((ls) => { ls.forEach((f) => f && document.fonts.add(f)); setReady(true); continueRender(handle); });
+  }, [fonts, handle]);
+  return ready;
+}
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// time that rolls: the new value fades in over a short beat each second (Figma: per-second opacity steps)
+const Ticker: React.FC<{ value: (sec: number) => string; t: number; style: React.CSSProperties }> = ({ value, t, style }) => {
+  const sec = Math.floor(t);
+  const k = Math.min(1, (t - sec) / 0.25);
+  return (
+    <div style={{ position: 'relative', display: 'grid' }}>
+      {sec > 0 && <p style={{ ...style, gridArea: '1/1', margin: 0, opacity: 1 - k }}>{value(sec - 1)}</p>}
+      <p style={{ ...style, gridArea: '1/1', margin: 0, opacity: sec > 0 ? k : 1 }}>{value(sec)}</p>
+    </div>
+  );
+};
+
+const BAR_X = [110.61, 118.43, 126.25, 134.07, 141.89, 149.72, 157.54, 165.36, 173.18, 181, 188.82];
+const Bars: React.FC<{ levels: number[] }> = ({ levels }) => (
+  <div style={{ position: 'absolute', height: 111.728, right: -0.08, top: 0, width: 193.848 }}>
+    {BAR_X.map((x, i) => {
+      const h = 8 + Math.max(0, Math.min(1, levels[i] ?? 0)) * 72;
+      return <div key={i} style={{ position: 'absolute', left: x, top: 55.86 - h / 2, width: 5.028, height: h, borderRadius: 19.273, backgroundImage: 'linear-gradient(155.89776554489342deg, rgb(218, 216, 205) 42.817%, rgb(136, 127, 128) 124.18%)' }} />;
+    })}
+  </div>
+);
+
+// live voice: bar heights follow the recitation's own energy (louder in the middle, like the design)
+const AudioWave: React.FC<{ src: string }> = ({ src }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const data = useAudioData(staticFile(src));
+  if (!data) return <Bars levels={BAR_X.map(() => 0)} />;
+  const v = visualizeAudio({ fps, frame, audioData: data, numberOfSamples: 32, smoothing: true });
+  const order = [9, 7, 5, 3, 1, 0, 2, 4, 6, 8, 10];
+  return <Bars levels={order.map((i) => Math.sqrt(v[i + 1] ?? 0) * 2.2)} />;
+};
+
+const VoiceWave: React.FC<{ audio: string | null; t: number }> = ({ audio, t }) =>
+  audio ? <AudioWave src={audio} /> : <Bars levels={BAR_X.map((_, i) => 0.35 + 0.3 * Math.sin(t * 6 + i * 0.9) * Math.sin(t * 2.3 + i))} />;
+
+// the dark slot under the screen: 659×216 in the design; the ayah lives inside its inner pill
+const GHOST = 0.22;
+const SLOT = { left: 80 + 130.5 + 52, top: 550 + 574.7 + 22, width: 659 - 104, height: 216 - 44 };
+
+const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready: boolean }> = ({ ayat, t, family, ready }) => {
+  const cur = ayat.find((a) => t >= a.start - 0.02 && t < a.end + 0.02) ?? ayat.filter((a) => t >= a.start).at(-1) ?? ayat[0];
+  const layout = useMemo(() => {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const at = (s: string, px: number) => { ctx.font = `${px}px ${family}`; return ctx.measureText(s).width; };
+    const phrases = cur.phrases.map((p) => p.map((i) => cur.display[i]));
+    const widest = Math.max(...phrases.map((w) => at(w.join(' '), 100)));
+    const size = Math.max(40, Math.min(66, Math.floor((SLOT.width / widest) * 100)));
+    const lineH = size * 1.72;
+    const perPage = Math.max(1, Math.floor(SLOT.height / lineH));
+    const m = (s: string) => at(s, size);
+    const nat = phrases.map((w) => m(w.join(' ')));
+    const target = (pg: number) => Math.min(SLOT.width, Math.max(...nat.filter((_, k) => Math.floor(k / perPage) === pg)) * 1.06);
+    const lines = phrases.map((w, k) => {
+      const sh = shapeLine(w, target(Math.floor(k / perPage)), m);
+      const idx = cur.phrases[k];
+      const from = cur.words?.[idx[0]]?.[0] ?? 0;
+      return { text: sh.text, ws: sh.wordSpacing, idx, page: Math.floor(k / perPage), from: cur.start + from };
+    });
+    return { size, lineH, lines };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur.key, ready, family]);
+  const { lines, lineH, size } = layout;
+  const page = Math.max(0, ...lines.filter((l) => t >= l.from - 0.01).map((l) => l.page));
+  const pl = lines.filter((l) => l.page === page);
+  const nextStart = lines.find((l) => l.page === page + 1)?.from ?? Infinity;
+  const out = Number.isFinite(nextStart) ? interpolate(t, [nextStart - 0.4, nextStart - 0.02], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
+  const top = SLOT.top + (SLOT.height - pl.length * lineH) / 2;
+  return (
+    <div style={{ opacity: 1 - out, filter: `blur(${out * 4}px)` }}>
+      {pl.map((l, k) => {
+        const words = l.text.split(' ');
+        const timed = cur.words && l.idx.length === words.length;
+        return (
+          <div key={`${cur.key}-${page}-${k}`} dir="rtl" style={{ position: 'absolute', left: SLOT.left, width: SLOT.width, top: top + k * lineH, height: lineH, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: family, fontSize: size, lineHeight: 1, whiteSpace: 'pre', color: '#DAD8CD', wordSpacing: l.ws || 0, textShadow: '0 0 22px rgba(218,216,205,0.18)' }}>
+            {words.map((w, j) => {
+              const [a, b] = timed ? cur.words![l.idx[j]] : [0, 0.01];
+              const p = interpolate(t - cur.start, [a - 0.03, Math.max(a + 0.2, b)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+              const edge = 12 + p * 88 - 14;
+              // words not yet recited wait as a faint trace (so the first frame already shows the ayah), then fill in
+              const mask = `linear-gradient(to left, #000 ${Math.max(0, edge)}%, rgba(0,0,0,${GHOST}) ${edge + 14}%)`;
+              return (
+                <React.Fragment key={j}>
+                  {j > 0 ? ' ' : ''}
+                  <span style={{ display: 'inline-block', padding: '0.75em 0.35em', margin: '-0.75em -0.35em', opacity: p <= 0 ? GHOST : 1, WebkitMaskImage: p > 0 && p < 1 ? mask : undefined, maskImage: p > 0 && p < 1 ? mask : undefined }}>{w}</span>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const WaslPlayer: React.FC<PassageProps> = (props) => {
+  const ready = useFonts(props.fonts);
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const first = props.ayat[0]?.ayah ?? 1;
+  const last = props.ayat.at(-1)?.ayah ?? first;
+  const range = first === last ? `الآية ${toArabicDigits(first)}` : `الآيات من ${toArabicDigits(first)} إلى ${toArabicDigits(last)}`;
+  const num: React.CSSProperties = { fontFamily: NUM, fontWeight: 500, fontSize: 21.787, letterSpacing: '0.02em', lineHeight: 'normal', whiteSpace: 'nowrap', backgroundImage: 'linear-gradient(to bottom, #5d5455, #352f2f)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: '#5a1416' }}>
+      <Img src={A('bg.jpg')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+      {/* basmala, fixed in every clip */}
+      <Img src={A('basmala.svg')} style={{ position: 'absolute', left: 540 - 84 - 668, top: -35, width: 1336, height: 693 }} />
+
+      {/* the device */}
+      {/* In the Figma render the strokes sit under the children (the white 3.3 px device stroke is fully covered, the
+          screen's red stroke is covered by its fill and inner shadow), so they are not drawn as CSS borders here;
+          children keep their authored offsets from the stroke's inner edge */}
+      <div style={{ position: 'absolute', left: 80, top: 550, width: 920, height: 920, background: '#4c2f31', borderRadius: 241.576, overflow: 'hidden', boxShadow: '0px 550.26px 139.66px 0px #311d1b00, 0px 352.501px 139.66px 0px #311d1b0a, 0px 198.317px 118.99px 0px #311d1b0a, 0px 88.265px 88.265px 0px #311d1b14, 0px 21.787px 48.602px 0px #311d1b3d' }}>
+        <div style={{ position: 'absolute', inset: 3.297 }}>
+        <div style={{ position: 'absolute', left: -238.78, top: -3.3, width: 1404.849, height: 937.122, mixBlendMode: 'multiply' }}>
+          <Img src={A('leather.jpg')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }} />
+        </div>
+        {/* stitching + reciter name */}
+        <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 892.602, height: 887.143, border: '1.319px dashed white', borderRadius: 225.198, mixBlendMode: 'overlay', overflow: 'hidden', boxSizing: 'border-box' }}>
+          <Img src={A('sewing.svg')} style={{ position: 'absolute', left: 3.73, top: 3.45, width: 880.196, height: 877.604 }} />
+          <p dir="rtl" style={{ position: 'absolute', margin: 0, left: 'calc(50% - 1.38px)', top: 501.16, transform: 'translateX(-50%)', fontFamily: LABEL, fontSize: 22.346, color: 'white', whiteSpace: 'nowrap', fontFeatureSettings: SS }}>{props.reciterName}</p>
+        </div>
+        <div style={{ position: 'absolute', left: 'calc(50% + 0.64px)', top: 'calc(50% + 0.66px)', width: 598, height: 598, transform: 'translate(-50%, -50%) scaleY(-1)' }}>
+          <div style={{ position: 'absolute', inset: '-55.14%' }}><Img src={A('glow.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div>
+        </div>
+        <Img src={A('pill.svg')} style={{ position: 'absolute', left: 'calc(50% - 0.5px)', transform: 'translateX(-50%)', top: 574.7, width: 659, height: 216 }} />
+
+        {/* the player (mirrored container, as authored) */}
+        <div style={{ position: 'absolute', bottom: 411.67, left: '50%', width: 859.846, height: 472.233, transform: `translateX(-50%) ${FLIP}` }}>
+          <div style={{ position: 'absolute', inset: 0, border: '1.319px dashed #ffffff30', borderRadius: 266.143, boxSizing: 'border-box' }} />
+          <Img src={A('union.svg')} style={{ position: 'absolute', left: 7.35, top: 5.9, width: 843.873, height: 455.937 }} />
+          <div style={{ position: 'absolute', left: 69.72, top: 74.82, width: 716.734, height: 321.217, borderRadius: 184, overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', inset: 0, borderRadius: 184, background: '#85141a' }} />
+            <div style={{ position: 'absolute', inset: 0, borderRadius: 184, backgroundImage: 'linear-gradient(169.30752832259913deg, rgba(0, 0, 0, 0.3) 8.8233%, rgba(0, 0, 0, 0) 48.091%), linear-gradient(90deg, rgb(38, 34, 34) 0%, rgb(38, 34, 34) 100%)' }} />
+            <div style={{ position: 'absolute', inset: 3.297 }}>
+            {/* surah · range · voice */}
+            <div style={{ position: 'absolute', right: 459.26, top: 'calc(50% + 22.9px)', width: 193.848, transform: `translateY(-50%) ${FLIP}` }}>
+              <div dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: 5.028, alignItems: 'flex-start', fontFamily: LABEL, textAlign: 'right' }}>
+                <p style={{ ...beige(177.47213615345336), margin: 0, fontSize: 43.574, fontFeatureSettings: SS, whiteSpace: 'nowrap' }}>سورة {props.surahName}</p>
+                <p style={{ ...beige(178.7160045952874), margin: 0, fontSize: 22.346, whiteSpace: 'nowrap' }}>{range}</p>
+              </div>
+              <div style={{ position: 'relative', height: 111.728, borderRadius: 11.173, overflow: 'hidden' }}>
+                <VoiceWave audio={props.audio} t={t} />
+              </div>
+            </div>
+            {/* remaining / elapsed */}
+            <div style={{ position: 'absolute', left: 248.65, top: '50%', width: 82.679, height: 321.217, transform: `translateY(-50%) ${FLIP}` }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', height: '100%', padding: '30.167px 0', boxSizing: 'border-box' }}>
+                <Ticker t={t} style={num} value={(s) => `-${clock(Math.max(0, props.duration - s))}`} />
+                <Ticker t={t} style={num} value={(s) => clock(Math.min(s, props.duration))} />
+              </div>
+            </div>
+            </div>
+            <div style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: 'inset 0px 2.235px 2.235px 0px #00000040, inset -5.276px -1.319px 5.276px 0px #00000040, inset 0px -7.604px 19.009px 0px #0000004d, inset 0px 11.406px 7.604px 0px #00000040' }} />
+          </div>
+          {/* reciter photo (bloom pre-rendered from the design's shader) */}
+          <div style={{ position: 'absolute', left: 486.53, top: 'calc(50% - 0.12px)', width: 280, height: 280, transform: `translateY(-50%) ${FLIP}` }}>
+            <Img src={staticFile(props.photo)} style={{ position: 'absolute', inset: 0, width: 280, height: 280, borderRadius: 160, objectFit: 'cover' }} />
+          </div>
+          <div style={{ position: 'absolute', left: 26.39, top: 20.27, width: 804.414, height: 423.83 }}>
+            <div style={{ position: 'absolute', inset: '-8.7% -1.53% -8.7% -4.58%' }}><Img src={A('union1.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div>
+          </div>
+          <Img src={A('dots.svg')} style={{ position: 'absolute', left: 385.15, top: 25.98, width: 62.473, height: 14.682 }} />
+        </div>
+        <div style={{ position: 'absolute', left: -3.3, top: -3.3, width: 1049.124, height: 1126.216, mixBlendMode: 'overlay', backgroundImage: 'linear-gradient(140.2260643302867deg, rgba(255, 200, 200, 0.59) 12.566%, rgba(0, 0, 0, 0.51) 89.528%)' }} />
+        </div>
+      </div>
+
+      {/* the ayah, written with the recitation inside the dark slot */}
+      <AyahSlot ayat={props.ayat} t={t} family={props.fonts.quranFamily} ready={ready} />
+
+      <div style={{ position: 'absolute', left: -242.71, top: -217.41, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell497.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
+      <div style={{ position: 'absolute', left: 527.93, top: 555.38, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell498.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
+      <Img src={A('logo.svg')} style={{ position: 'absolute', left: 'calc(50% + 13px)', transform: 'translateX(-50%)', top: 1608, width: 118, height: 32 }} />
+      {props.audio && <Audio src={staticFile(props.audio)} />}
+    </AbsoluteFill>
+  );
+};

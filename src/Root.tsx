@@ -3,6 +3,7 @@ import { AbsoluteFill, Composition } from 'remotion';
 import { MistLandscape } from './components/MistLandscape';
 import { PALETTES } from './theme';
 import { Ayah, AyahProps } from './Ayah';
+import { WaslPlayer, PassageProps } from './themes/WaslPlayer';
 
 const FPS = 30;
 
@@ -33,8 +34,24 @@ const Backdrop: React.FC<{ paletteId: string; seed: number }> = ({ paletteId, se
   <AbsoluteFill><MistLandscape palette={PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0]} seed={seed} /></AbsoluteFill>
 );
 
+const passageSample: PassageProps = {
+  surahName: 'يس', reciterName: 'محمد صديق المنشاوي', photo: 'wasl2/photo.png', audio: null, duration: 163,
+  fonts: { quranFamily: 'QuranFace', quranFile: 'fonts/UthmanicHafs-v-3.0.ttf' },
+  ayat: [{ key: '36:50', ayah: 50, start: 0, end: 163, display: ['فَلَا', 'يَسۡتَطِيعُونَ', 'تَوۡصِيَةࣰ', 'وَلَآ', 'إِلَىٰٓ', 'أَهۡلِهِمۡ', 'يَرۡجِعُونَ'], phrases: [[0, 1, 2], [3, 4, 5, 6]], words: [[0, 0.6], [0.6, 1.6], [1.6, 2.6], [2.8, 3.3], [3.3, 4], [4, 4.8], [4.8, 5.8]] }],
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition
+    id="Passage"
+    component={WaslPlayer as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={300}
+    defaultProps={passageSample as unknown as Record<string, unknown>}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(((props as unknown as PassageProps).duration + 0.4) * FPS) })}
+  />
   <Composition
     id="Backdrop"
     component={Backdrop as unknown as React.FC<Record<string, unknown>>}
