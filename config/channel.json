@@ -143,16 +143,24 @@
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 18,
-      "everyMinutes": 60,
-      "note": "Every hour from 06:00 to 23:00 Cairo (18 a day). Buffer allows 50 Instagram posts per 24 h."
+      "dailyCap": 3,
+      "note": "Paused from hourly (Dec 20): reach collapsed. 3 a day at the top engagement times while we fix the causes. Buffer allows 50 per 24 h.",
+      "times": [
+        "13:05",
+        "19:35",
+        "22:05"
+      ]
     },
     "tiktok": {
       "enabled": true,
-      "dailyCap": 14,
+      "dailyCap": 3,
       "underMinute": true,
-      "note": "Under a minute: passages split at ayah ends into ≤55 s pieces (long ayat cut at the reciter's pauses). 14 a day, one every 75 min from 06:00 to 22:15 Cairo: TikTok and Buffer allow 15 per rolling 24 h, so 14 keeps a safety margin.",
-      "everyMinutes": 75
+      "note": "Under a minute (≤55 s pieces, long ayat cut at the reciter's pauses). 3 a day at the top engagement times while reach recovers; TikTok/Buffer allow 15 per 24 h.",
+      "times": [
+        "15:10",
+        "20:10",
+        "22:40"
+      ]
     },
     "youtube": {
       "enabled": true,
@@ -168,9 +176,13 @@
     "facebook": {
       "enabled": true,
       "pageId": "908404495695101",
-      "dailyCap": 18,
-      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API directly (token in the FB_PAGE_TOKEN secret). Every hour from 06:00 to 23:00 Cairo (18 a day); Meta allows 30 API reels per 24 h.",
-      "everyMinutes": 60
+      "dailyCap": 3,
+      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API directly (token in FB_PAGE_TOKEN). 3 a day at the top engagement times while reach recovers; Meta allows 30 API reels per 24 h.",
+      "times": [
+        "13:05",
+        "19:35",
+        "22:05"
+      ]
     }
   },
   "publisher": {
