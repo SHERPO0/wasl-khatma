@@ -82,6 +82,17 @@ jobs:
         if: inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
         with: { name: preview, path: out/preview.mp4, retention-days: 7 }
+      - name: Review copy on the previews branch
+        # a light 720p copy, pushed to an orphan branch (replaced each time) so it can be fetched with plain git
+        if: inputs.mode == 'preview'
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -i out/preview.mp4 -vf scale=720:-2 -c:v libx264 -crf 27 -preset veryfast -c:a aac -b:a 128k -movflags +faststart /tmp/preview-720.mp4
+          ffprobe -v error -show_entries format=duration,size -of compact /tmp/preview-720.mp4
+          cd "$(mktemp -d)" && git init -q && git checkout -q -b previews
+          cp /tmp/preview-720.mp4 preview.mp4 && echo "${{ inputs.range }}" > range.txt
+          git config user.name "khatma-bot" && git config user.email "khatma-bot@users.noreply.github.com"
+          git add . && git commit -qm "preview ${{ inputs.range }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" previews
       - name: Save progress
         if: always()
         run: |
