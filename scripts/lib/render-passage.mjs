@@ -12,12 +12,18 @@ export async function renderPassage(props, out) {
   serveUrl ??= await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
   browser ??= await openBrowser('chrome', { ...bx(), chromiumOptions: { gl: 'swiftshader' } });
   fs.mkdirSync(path.dirname(out), { recursive: true });
+  // the bundle holds a copy of public/ taken when it was built: the post's audio is made after that, so copy it in
+  for (const rel of [props.audio, ...(props.ayat || []).map((a) => a.photo), props.photo].filter(Boolean)) {
+    const dest = path.join(serveUrl, 'public', rel);
+    if (!fs.existsSync(dest)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(path.join('public', rel), dest); }
+  }
   const composition = await selectComposition({ serveUrl, id: 'Passage', inputProps: props, puppeteerInstance: browser, ...bx() });
   await renderMedia({
     serveUrl, composition, inputProps: props, codec: 'h264', outputLocation: out, puppeteerInstance: browser, ...bx(),
     crf: Number(process.env.RENDER_CRF) || 21, x264Preset: process.env.RENDER_PRESET || 'medium', audioBitrate: '192k',
     chromiumOptions: { gl: 'swiftshader' },
   });
+  if (props.audio) fs.rmSync(path.join(serveUrl, 'public', props.audio), { force: true });
   return out;
 }
 
