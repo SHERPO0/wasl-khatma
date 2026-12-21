@@ -14,8 +14,35 @@ const letters = (w) => strip(w).replace(/[^\u0621-\u064A]/g, '').length || 1;
 /** the reciter of one ayah */
 export function reciterFor(ayah, cfg) {
   const list = cfg.reciters?.length ? cfg.reciters : [{ id: cfg.reciter.id, name: cfg.reciter.fullName, short: cfg.reciter.nameOnScreen, audioUrlPattern: cfg.reciter.audioUrlPattern, timing: cfg.reciter.timing, photo: 'wasl2/photo.png' }];
-  return cfg.rotation?.mode === 'per-ayah' ? list[ayah.index % list.length] : list[0];
+  const mode = process.env.ROTATION || cfg.rotation?.mode;
+  if (mode === 'per-ayah') return list[ayah.index % list.length];
+  // per-post: one voice for the whole video; which one is picked by the caller (cfg.rotation.index)
+  if (mode === 'per-post') return list[(Number(process.env.RECITER_INDEX ?? cfg.rotation?.index ?? 0) || 0) % list.length];
+  return list[0];
 }
+
+/**
+ * Audio profiles. «standard» = what is live (loudness match only).  «warm» = a gentle mastering chain made for phone
+ * speakers and earbuds: no echo or reverb, nothing added to the recitation, no change to pitch or tempo; it only
+ * removes rumble, softens harsh «s» sounds and top end, adds a little body, evens out the level, then breathes
+ * between ayat.
+ */
+const PROFILES = {
+  standard: { chain: 'loudnorm=I=-16:TP=-1.5:LRA=11', gap: 0, fadeIn: 0, fadeOut: 0 },
+  warm: {
+    chain: [
+      'highpass=f=70',                                   // rumble and handling noise
+      'deesser=i=0.3:m=0.5:f=0.5',                       // sibilance
+      'equalizer=f=220:t=q:w=0.9:g=1.5',                 // body / warmth
+      'equalizer=f=3200:t=q:w=1.2:g=-1.2',               // harshness on small speakers
+      'highshelf=f=9000:g=-1.5',                         // hiss of old tapes
+      'acompressor=threshold=-22dB:ratio=2:attack=20:release=250:makeup=1.5', // softer peaks, steadier level
+      'loudnorm=I=-14:TP=-1.5:LRA=9',
+    ].join(','),
+    gap: 0.45, fadeIn: 0.3, fadeOut: 0.9,
+  },
+};
+export const audioProfile = (cfg) => PROFILES[process.env.AUDIO_PROFILE || cfg.audioProfile || 'standard'] || PROFILES.standard;
 
 const photoOf = (r) => (r.photo && fs.existsSync(path.join('public', r.photo)) ? r.photo : null);
 
@@ -58,9 +85,13 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
   const out = path.join('public/audio', `${name}.m4a`);
   // one track, every reciter brought to the same loudness (EBU R128) so the voice change is never a volume jump
   const inputs = clips.flatMap((c) => ['-i', path.join('public', c.audio.file)]);
-  const norm = clips.map((_, i) => `[${i}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[n${i}]`).join(';');
+  const P = audioProfile(cfg);
+  const gap = window ? 0 : P.gap;
+  const norm = clips.map((_, i) => `[${i}:a]${P.chain},aresample=48000${gap && i < clips.length - 1 ? `,apad=pad_dur=${gap}` : ''}[n${i}]`).join(';');
   const cat = `${clips.map((_, i) => `[n${i}]`).join('')}concat=n=${clips.length}:v=0:a=1[c]`;
-  const trim = window ? `;[c]atrim=${window[0].toFixed(3)}:${window[1].toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st=${Math.max(0, window[1] - window[0] - 0.25).toFixed(3)}:d=0.25[a]` : ';[c]anull[a]';
+  const total = clips.reduce((s, c) => s + c.audio.duration, 0) + gap * (clips.length - 1);
+  const ends = P.fadeIn ? `afade=t=in:d=${P.fadeIn},afade=t=out:st=${Math.max(0, total - P.fadeOut).toFixed(3)}:d=${P.fadeOut}` : 'anull';
+  const trim = window ? `;[c]atrim=${window[0].toFixed(3)}:${window[1].toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st=${Math.max(0, window[1] - window[0] - 0.25).toFixed(3)}:d=0.25[a]` : `;[c]${ends}[a]`;
   execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...inputs, '-filter_complex', `${norm};${cat}${trim}`, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', out]);
 
   const ayat = [];
@@ -76,7 +107,7 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
       words: timing.words.map(([s, e]) => [Math.max(0, s - b), Math.max(0.05, e - b)]),
       ...who,
     });
-    t += audio.duration;
+    t += audio.duration + gap;
   }
   const duration = probeDuration(out);
   const f = cfg.visual.font;
@@ -111,11 +142,12 @@ export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, na
     return { props, indices: [from], key: `${ayahs[from].key}#${p + 1}/${parts}`, seconds: props.duration, part: p, parts };
   }
   const clips = [first];
+  const gap = audioProfile(cfg).gap;
   let total = first.audio.duration;
   for (let i = from + 1; i < ayahs.length && i <= upTo && ayahs[i].surah === ayahs[from].surah; i++) {
     const c = await ayahClip(ayahs[i], cfg);
-    if (total + c.audio.duration > maxSeconds) { fs.rmSync(path.join('public', c.audio.file), { force: true }); break; }
-    clips.push(c); total += c.audio.duration;
+    if (total + gap + c.audio.duration > maxSeconds) { fs.rmSync(path.join('public', c.audio.file), { force: true }); break; }
+    clips.push(c); total += gap + c.audio.duration;
   }
   const props = passagePropsFromClips(clips, cfg, { name });
   for (const c of clips) fs.rmSync(path.join('public', c.audio.file), { force: true });
