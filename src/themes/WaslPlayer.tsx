@@ -17,12 +17,15 @@ export type PassageAyah = {
   display: string[];
   phrases: number[][];
   words?: [number, number][]; // seconds relative to this ayah's start
+  reciterName?: string;   // who recites this ayah (the voice changes every ayah)
+  photo?: string | null;  // their photo (bloom applied), or null → a name medallion
 };
 
 export type PassageProps = {
   surahName: string;      // e.g. «يس» (no tashkeel)
   reciterName: string;    // e.g. «محمد صديق المنشاوي»
-  photo: string;          // reciter photo, already carrying the design's bloom (static render of the Figma shader)
+  photo: string | null;   // reciter photo, already carrying the design's bloom (static render of the Figma shader)
+  partLabel?: string | null; // «(١/٢)» when one long ayah is split over several videos
   audio: string | null;   // one audio file for the whole passage
   duration: number;       // seconds
   ayat: PassageAyah[];
@@ -165,6 +168,37 @@ const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready
   );
 };
 
+// the photo of whoever recites now; a soft crossfade when the voice changes. No photo yet → the name, written
+// in TS Hikayat inside the same round frame, so the design never shows an empty circle
+const Medallion: React.FC<{ name: string; hk: React.CSSProperties }> = ({ name, hk }) => {
+  const parts = name.split(' ');
+  const top = parts.slice(0, Math.ceil(parts.length / 2)).join(' ');
+  const bottom = parts.slice(Math.ceil(parts.length / 2)).join(' ');
+  return (
+    <div dir="rtl" style={{ position: 'absolute', inset: 0, borderRadius: 160, background: 'radial-gradient(circle at 50% 38%, #4a3436 0%, #2a2222 70%)', border: '0.8px solid #dad8cd', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, boxSizing: 'border-box' }}>
+      <span style={{ ...hk, ...beige(178), fontSize: 40, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{top}</span>
+      {bottom && <span style={{ ...hk, ...beige(178), fontSize: 40, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{bottom}</span>}
+    </div>
+  );
+};
+
+const ReciterPhoto: React.FC<{ ayat: PassageAyah[]; t: number; fallback: { name: string; photo: string | null }; hk: React.CSSProperties }> = ({ ayat, t, fallback, hk }) => {
+  const idx = Math.max(0, ayat.findIndex((a) => t >= a.start - 0.02 && t < a.end + 0.02));
+  const cur = ayat[idx] ?? ayat[0];
+  const prev = idx > 0 ? ayat[idx - 1] : null;
+  const who = (a?: PassageAyah | null) => ({ name: a?.reciterName ?? fallback.name, photo: a?.photo !== undefined ? a.photo : fallback.photo });
+  const now = who(cur), before = who(prev);
+  const k = prev && before.name !== now.name ? Math.min(1, Math.max(0, (t - cur.start + 0.15) / 0.4)) : 1;
+  const layer = (w: { name: string; photo: string | null }, o: number) => (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      {w.photo ? <Img src={staticFile(w.photo)} style={{ position: 'absolute', inset: 0, width: 280, height: 280, borderRadius: 160, objectFit: 'cover' }} /> : <Medallion name={w.name} hk={{ ...hk, fontVariationSettings: `"wght" 300, "SWSH" 0` }} />}
+    </div>
+  );
+  return <>{k < 1 && layer(before, 1)}{layer(now, k)}</>;
+};
+
+const currentName = (ayat: PassageAyah[], t: number, fallback: string) => (ayat.find((a) => t >= a.start - 0.02 && t < a.end + 0.02) ?? ayat[0])?.reciterName ?? fallback;
+
 export const WaslPlayer: React.FC<PassageProps> = (props) => {
   const ready = useFonts(props.fonts);
   const HIKAYAT = hikayat(props.swash ?? 10);
@@ -173,7 +207,7 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
   const t = frame / fps;
   const first = props.ayat[0]?.ayah ?? 1;
   const last = props.ayat.at(-1)?.ayah ?? first;
-  const range = first === last ? `الآية ${toArabicDigits(first)}` : `الآيات من ${toArabicDigits(first)} إلى ${toArabicDigits(last)}`;
+  const range = (first === last ? `الآية ${toArabicDigits(first)}` : `الآيات من ${toArabicDigits(first)} إلى ${toArabicDigits(last)}`) + (props.partLabel ? ` ${props.partLabel}` : '');
   const num: React.CSSProperties = { fontFamily: NUM, fontWeight: 500, fontSize: 21.787, letterSpacing: '0.02em', lineHeight: 'normal', whiteSpace: 'nowrap', backgroundImage: 'linear-gradient(to bottom, #5d5455, #352f2f)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
 
   return (
@@ -194,7 +228,7 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
         {/* stitching + reciter name */}
         <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 892.602, height: 887.143, border: '1.319px dashed white', borderRadius: 225.198, mixBlendMode: 'overlay', overflow: 'hidden', boxSizing: 'border-box' }}>
           <Img src={A('sewing.svg')} style={{ position: 'absolute', left: 3.73, top: 3.45, width: 880.196, height: 877.604 }} />
-          <p dir="rtl" style={{ position: 'absolute', margin: 0, left: 'calc(50% - 1.38px)', top: 501.16, transform: 'translateX(-50%)', ...hikayat(props.nameSwash ?? 6), fontSize: 22.346, color: 'white', whiteSpace: 'nowrap' }}>{props.reciterName}</p>
+          <p dir="rtl" style={{ position: 'absolute', margin: 0, left: 'calc(50% - 1.38px)', top: 501.16, transform: 'translateX(-50%)', ...hikayat(props.nameSwash ?? 6), fontSize: 22.346, color: 'white', whiteSpace: 'nowrap' }}>{currentName(props.ayat, t, props.reciterName)}</p>
         </div>
         <div style={{ position: 'absolute', left: 'calc(50% + 0.64px)', top: 'calc(50% + 0.66px)', width: 598, height: 598, transform: 'translate(-50%, -50%) scaleY(-1)' }}>
           <div style={{ position: 'absolute', inset: '-55.14%' }}><Img src={A('glow.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div>
@@ -231,7 +265,7 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
           </div>
           {/* reciter photo (bloom pre-rendered from the design's shader) */}
           <div style={{ position: 'absolute', left: 486.53, top: 'calc(50% - 0.12px)', width: 280, height: 280, transform: `translateY(-50%) ${FLIP}` }}>
-            <Img src={staticFile(props.photo)} style={{ position: 'absolute', inset: 0, width: 280, height: 280, borderRadius: 160, objectFit: 'cover' }} />
+            <ReciterPhoto ayat={props.ayat} t={t} fallback={{ name: props.reciterName, photo: props.photo }} hk={hikayat(props.nameSwash ?? 6)} />
           </div>
           <div style={{ position: 'absolute', left: 26.39, top: 20.27, width: 804.414, height: 423.83 }}>
             <div style={{ position: 'absolute', inset: '-8.7% -1.53% -8.7% -4.58%' }}><Img src={A('union1.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div>

@@ -15,6 +15,8 @@ import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
+import { planPost, reciterFor } from './lib/passage.mjs';
+import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
@@ -23,7 +25,9 @@ const STATE = 'state/publish.json';
 const args = process.argv.slice(2);
 const dry = (cfg.publisher.dryRun || process.env.DRY_RUN === '1');
 const MAX_QUEUE = Number(process.env.MAX_QUEUE) || 8;
-const HORIZON_H = Number(process.env.HORIZON_HOURS) || 12;
+const PASSAGE = (cfg.render?.mode === 'passage');
+// render-at-publish: every post is rendered on the runner, so look only a few hours ahead per run
+const HORIZON_H = Number(process.env.HORIZON_HOURS) || (PASSAGE ? 6 : 12);
 const DAY = 86400000;
 
 // our platform names ↔ Buffer service names
@@ -162,7 +166,7 @@ const MAX_SHORT_S = Number(cfg.platforms.youtube?.chunkMaxSeconds) || 55;
 // under a minute: passages split at ayah ends into ≤55 s pieces; an ayah longer than that is cut at the
 // reciter's own pauses into parts (#1/2, #2/2).
 // Platforms that take under-a-minute videos (config: platforms.<name>.underMinute)
-const isShort = (platform) => Boolean(cfg.platforms[platform]?.underMinute);
+const isShort = (platform) => PASSAGE || Boolean(cfg.platforms[platform]?.underMinute);
 const shortUnits = [];
 for (const p of passages) {
   let cur = null;
@@ -254,8 +258,27 @@ function cutAtPauses(file, part, parts, key) {
   return out;
 }
 
+// «wasl player» design: render the post now — as many whole ayat as fit under a minute in the reciters' real
+// voices (one reciter per ayah, rotating), or one part of an ayah that alone runs longer. Renders are cached per
+// start (Instagram and Facebook post the same video, so it is rendered once).
+const rendered = new Map();
+async function renderMediaFor(from, part = 0) {
+  const id = `${from}#${part}`;
+  if (rendered.has(id)) return rendered.get(id);
+  const name = `post-${ayahs[from].key.replace(':', '-')}-${part}`;
+  const plan = await planPost(ayahs, from, cfg, { part, maxSeconds: 58, name });
+  const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}.mp4`);
+  if (!fs.existsSync(file)) { const t0 = Date.now(); await renderPassage(plan.props, file); console.log(`  rendered ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
+  fs.rmSync(path.join('public', plan.props.audio), { force: true });
+  const reciters = [...new Set(plan.indices.map((i) => reciterFor(ayahs[i], cfg).short))];
+  const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, reciters };
+  rendered.set(id, m);
+  return m;
+}
+
 // Builds the video of a unit from the per-ayah clips (lossless join; they were rendered to play back to back).
 async function buildMedia(platform, from, dueIso, part = 0) {
+  if (PASSAGE) return renderMediaFor(from, part);
   let units = unitPlan(platform, from, dueIso, part);
   if (units[0].parts) {
     const u = units[0];
@@ -383,11 +406,11 @@ for (const job of jobs) {
     }
     const m = await buildMedia(job.platform, st.next, job.dueAt, st.part || 0);
     const list = m.indices.map((i) => ayahs[i]);
-    const cap = chunkCaptions(list, cfg);
+    const cap = chunkCaptions(list, m.reciters ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: `بأصوات: ${m.reciters.join(' · ')}` } } : cfg);
     if (m.parts) { const tag = ` (${toArabicDigits(m.part + 1)}/${toArabicDigits(m.parts)})`; cap.ytTitle = cap.ytTitle.replace(' #shorts', `${tag} #shorts`).slice(0, 100); cap.full = cap.full.replace('\n\n', `${tag}\n\n`); }
     if (job.platform === 'facebook') {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
-      st.next = m.indices.at(-1) + 1;
+      if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
       st.scheduled.push({ key: m.key, dueAt: r.scheduled ? job.dueAt : new Date().toISOString(), postId: r.videoId });
       fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
       done.push(`facebook ${m.key} → ${job.dueAt}`);
@@ -411,6 +434,7 @@ for (const job of jobs) {
   }
 }
 if (!dry) fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+await closePassageBrowser();
 if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers));
 const progress = Object.entries(state.platforms).map(([p, s]) => `${p}: ${s.next}/${TOTAL}`).join(' · ');
 if (done.length || failed.length) await notify(`📖 وصل: اتجدول ${done.length}${failed.length ? ` · فشل ${failed.length}\n${failed.join('\n')}` : ''}\n${progress}`);

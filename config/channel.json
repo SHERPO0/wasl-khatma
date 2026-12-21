@@ -144,24 +144,17 @@
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 3,
-      "note": "Paused from hourly (Dec 20): reach collapsed. 3 a day at the top engagement times while we fix the causes. Buffer allows 50 per 24 h.",
-      "times": [
-        "13:05",
-        "19:35",
-        "22:05"
-      ]
+      "dailyCap": 12,
+      "note": "Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute, same video as Facebook. Buffer allows 50 per 24 h.",
+      "everyMinutes": 90,
+      "underMinute": true
     },
     "tiktok": {
       "enabled": true,
-      "dailyCap": 3,
+      "dailyCap": 12,
       "underMinute": true,
-      "note": "Under a minute (≤55 s pieces, long ayat cut at the reciter's pauses). 3 a day at the top engagement times while reach recovers; TikTok/Buffer allow 15 per 24 h.",
-      "times": [
-        "15:10",
-        "20:10",
-        "22:40"
-      ]
+      "note": "Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute. TikTok/Buffer allow 15 per 24 h.",
+      "everyMinutes": 90
     },
     "youtube": {
       "enabled": true,
@@ -177,13 +170,10 @@
     "facebook": {
       "enabled": true,
       "pageId": "908404495695101",
-      "dailyCap": 3,
-      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API directly (token in FB_PAGE_TOKEN). 3 a day at the top engagement times while reach recovers; Meta allows 30 API reels per 24 h.",
-      "times": [
-        "13:05",
-        "19:35",
-        "22:05"
-      ]
+      "dailyCap": 12,
+      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute; Meta allows 30 API reels per 24 h.",
+      "everyMinutes": 90,
+      "underMinute": true
     }
   },
   "publisher": {
@@ -211,11 +201,11 @@
     ],
     "footer": "",
     "leadLines": [
-      "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل معانا",
-      "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المنشاوي",
-      "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يوم",
-      "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-      "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وصل»"
+      "ختمة «وصل» بأصوات كبار القرّاء 🤍 كل آية بصوت",
+      "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»",
+      "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل ساعة ونص",
+      "استمع وتدبّر 🤍 كل آية بصوت قارئ مختلف",
+      "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها"
     ]
   },
   "visual": {
@@ -247,5 +237,124 @@
     "maxSec": 90,
     "secPerLetter": 0.35,
     "note": "Each post is a whole passage: rukūʿ thematic sections split only at ayah ends into ~60–90 s parts; short neighbours joined. Al-Fatiha opens alone."
+  },
+  "reciters": [
+    {
+      "id": "minshawi-murattal",
+      "folder": "Minshawy_Murattal_128kbps",
+      "name": "محمد صديق المنشاوي",
+      "short": "المنشاوي",
+      "audioUrlPattern": "https://everyayah.com/data/Minshawy_Murattal_128kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/minshawi-murattal.json"
+      },
+      "photo": "wasl2/reciters/minshawi-murattal.png"
+    },
+    {
+      "id": "husary",
+      "folder": "Husary_64kbps",
+      "name": "محمود خليل الحصري",
+      "short": "الحصري",
+      "audioUrlPattern": "https://everyayah.com/data/Husary_64kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/husary.json"
+      },
+      "photo": "wasl2/reciters/husary.png"
+    },
+    {
+      "id": "alafasy",
+      "folder": "Alafasy_128kbps",
+      "name": "مشاري راشد العفاسي",
+      "short": "العفاسي",
+      "audioUrlPattern": "https://everyayah.com/data/Alafasy_128kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/alafasy.json"
+      },
+      "photo": "wasl2/reciters/alafasy.png"
+    },
+    {
+      "id": "abdulbasit-murattal",
+      "folder": "Abdul_Basit_Murattal_64kbps",
+      "name": "عبد الباسط عبد الصمد",
+      "short": "عبد الباسط",
+      "audioUrlPattern": "https://everyayah.com/data/Abdul_Basit_Murattal_64kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/abdulbasit-murattal.json"
+      },
+      "photo": "wasl2/reciters/abdulbasit-murattal.png"
+    },
+    {
+      "id": "sudais",
+      "folder": "Abdurrahmaan_As-Sudais_192kbps",
+      "name": "عبد الرحمن السديس",
+      "short": "السديس",
+      "audioUrlPattern": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/sudais.json"
+      },
+      "photo": "wasl2/reciters/sudais.png"
+    },
+    {
+      "id": "tablawi",
+      "folder": "Mohammad_al_Tablaway_128kbps",
+      "name": "محمد محمود الطبلاوي",
+      "short": "الطبلاوي",
+      "audioUrlPattern": "https://everyayah.com/data/Mohammad_al_Tablaway_128kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/tablawi.json"
+      },
+      "photo": "wasl2/reciters/tablawi.png"
+    },
+    {
+      "id": "shuraim",
+      "folder": "Saood_ash-Shuraym_128kbps",
+      "name": "سعود الشريم",
+      "short": "الشريم",
+      "audioUrlPattern": "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/shuraim.json"
+      },
+      "photo": "wasl2/reciters/shuraim.png"
+    },
+    {
+      "id": "rifai",
+      "folder": "Hani_Rifai_192kbps",
+      "name": "هاني الرفاعي",
+      "short": "الرفاعي",
+      "audioUrlPattern": "https://everyayah.com/data/Hani_Rifai_192kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/rifai.json"
+      },
+      "photo": "wasl2/reciters/rifai.png"
+    },
+    {
+      "id": "shatri",
+      "folder": "Abu_Bakr_Ash-Shaatree_128kbps",
+      "name": "أبو بكر الشاطري",
+      "short": "الشاطري",
+      "audioUrlPattern": "https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps/{SSS}{AAA}.mp3",
+      "timing": {
+        "provider": "auto",
+        "quranAlignFile": "data/timing/shatri.json"
+      },
+      "photo": "wasl2/reciters/shatri.png"
+    }
+  ],
+  "rotation": {
+    "mode": "per-ayah",
+    "note": "Each complete ayah is recited by the next reciter in the list (ayah index mod count), so consecutive ayat always change voice; a long ayah split into parts keeps one reciter."
+  },
+  "render": {
+    "mode": "passage",
+    "design": "wasl-player",
+    "note": "Videos are rendered at publish time, one per post, in the «wasl player» design (src/themes/WaslPlayer.tsx)."
   }
 }

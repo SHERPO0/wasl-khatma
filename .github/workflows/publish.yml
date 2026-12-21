@@ -18,6 +18,9 @@ on:
       at:
         description: 'reset: when the opening video goes out (ISO UTC)'
         default: ''
+      align:
+        description: 'requeue: make platforms share a position, e.g. facebook=instagram'
+        default: ''
       range:
         description: 'preview: passage to render in the new «wasl player» design, e.g. 36:50-36:59 (nothing is published)'
         default: '36:50-36:59'
@@ -39,7 +42,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,7 +75,7 @@ jobs:
             check) node scripts/publish.mjs --check ;;
             status) node scripts/publish.mjs --status ;;
             fb-now) node scripts/fb-now.mjs ;;
-            requeue) node scripts/requeue.mjs && node scripts/publish.mjs ;;
+            requeue) ALIGN="${{ inputs.align }}" node scripts/requeue.mjs && node scripts/publish.mjs ;;
             analytics) node scripts/analytics.mjs ;;
             preview) node scripts/render-passage.mjs "${{ inputs.range }}" out/preview.mp4 ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;

@@ -33,4 +33,12 @@ for (const [platform, st] of Object.entries(state.platforms)) {
   st.dayStart = undefined;
   console.log(`${platform}: rewound to ${first} (${removed.length} removed)`);
 }
+// ALIGN="facebook=instagram": the first platform continues from the second's position (so both post the same video)
+for (const pair of (process.env.ALIGN || '').split(',').filter(Boolean)) {
+  const [a, b] = pair.split('=');
+  if (state.platforms[a] && state.platforms[b]) {
+    state.platforms[a].next = state.platforms[b].next; state.platforms[a].part = state.platforms[b].part || 0; state.platforms[a].dayStart = undefined;
+    console.log(`${a}: aligned to ${b} at ${ayahs[state.platforms[b].next]?.key}`);
+  }
+}
 fs.writeFileSync(STATE, JSON.stringify(state, null, 2));

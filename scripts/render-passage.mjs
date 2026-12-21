@@ -5,7 +5,7 @@ import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
 import { loadConfig } from './lib/config.mjs';
-import { buildPassageProps } from './lib/passage.mjs';
+import { buildPassageProps, planPost } from './lib/passage.mjs';
 
 const [range = '36:50-36:59', outArg] = process.argv.slice(2);
 const [fromKey, toKey = fromKey] = range.split('-');
@@ -15,12 +15,14 @@ const i0 = ayahs.findIndex((a) => a.key === fromKey), i1 = ayahs.findIndex((a) =
 if (i0 < 0 || i1 < i0) throw new Error(`bad range ${range}`);
 const list = ayahs.slice(i0, i1 + 1);
 if (new Set(list.map((a) => a.surah)).size > 1) throw new Error('a passage stays inside one surah');
+if (!range.includes('-')) console.log('planning the post that starts at', fromKey);
 
 const name = `passage-${fromKey.replace(':', '-')}_${toKey.replace(':', '-')}`;
 const out = outArg || `out/${name}.mp4`;
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const t0 = Date.now();
-const props = await buildPassageProps(list, cfg, { name });
+// a single key (e.g. 36:50) = exactly what the publisher would post from there (under a minute, rotating reciters)
+const props = range.includes('-') ? await buildPassageProps(list, cfg, { name }) : (await planPost(ayahs, i0, cfg, { name })).props;
 console.log(`▶ ${range}: ${list.length} ayat · ${props.duration.toFixed(1)} s`);
 const bx = process.env.CHROME_PATH ? { browserExecutable: process.env.CHROME_PATH } : {};
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
