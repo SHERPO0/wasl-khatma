@@ -22,6 +22,44 @@ export function reciterFor(ayah, cfg) {
 }
 
 /**
+ * per-post rotation: the reciter of the video that starts at ayah index `from`.  `plan` (kept in state) maps a start
+ * to { r, to }: a start that was planned before keeps its reciter (so every platform posts the same video); a new one
+ * gets a reciter different from the video that ended just before it — the surah's preference first, else the next in order.
+ */
+export function chooseReciter(from, cfg, plan, ayahs) {
+  const list = cfg.reciters;
+  if (plan[from]) return plan[from].r;
+  const order = (cfg.rotation?.order || list.map((r) => r.id)).map((id) => list.findIndex((r) => r.id === id)).filter((i) => i >= 0);
+  const prevEntry = Object.values(plan).find((e) => e.to === from - 1);
+  const prev = prevEntry ? prevEntry.r : -1;
+  const prefs = (cfg.rotation?.prefs?.[String(ayahs[from].surah)] || []).map((id) => list.findIndex((r) => r.id === id)).filter((i) => i >= 0 && i !== prev);
+  if (prefs.length) return prefs[0];
+  if (prev < 0) return order[from % order.length];
+  return order[(order.indexOf(prev) + 1) % order.length];
+}
+
+// ── higher-bitrate uploads of the same recordings: used only when they line up with the timed recording ─────────
+function envelope(file) {
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { maxBuffer: 1 << 28 });
+  const n = raw.length >> 1, F = 80, env = []; // 10 ms frames
+  for (let i = 0; i + F <= n; i += F) { let q = 0; for (let j = 0; j < F; j++) { const v = raw.readInt16LE((i + j) * 2); q += v * v; } env.push(Math.sqrt(q / F)); }
+  return env;
+}
+/** how many seconds `b` runs later than `a`, and how well they match (Pearson r at that lag) */
+function lagOf(a, b) {
+  const z = (x) => { const mu = x.reduce((s, v) => s + v, 0) / x.length; return x.map((v) => v - mu); };
+  const A = z(a), B = z(b);
+  let best = { lag: 0, r: -1 };
+  for (let L = -30; L <= 30; L++) {
+    let sab = 0, saa = 0, sbb = 0;
+    for (let i = Math.max(0, -L); i < A.length && i + L < B.length; i++) { const x = A[i], y = B[i + L]; sab += x * y; saa += x * x; sbb += y * y; }
+    const r = sab / Math.sqrt(saa * sbb || 1);
+    if (r > best.r) best = { lag: L / 100, r };
+  }
+  return best;
+}
+
+/**
  * Audio profiles. «standard» = what is live (loudness match only).  «warm» = a gentle mastering chain made for phone
  * speakers and earbuds: no echo or reverb, nothing added to the recitation, no change to pitch or tempo; it only
  * removes rumble, softens harsh «s» sounds and top end, adds a little body, evens out the level, then breathes
@@ -58,9 +96,22 @@ function spread(words, dur) {
 export async function ayahClip(ayah, cfg) {
   const r = reciterFor(ayah, cfg);
   const rc = { ...cfg, reciter: { ...cfg.reciter, ...r } };
-  const audio = await buildClipAudio(ayah, rc, { outDir: 'public/audio' });
+  let audio = await buildClipAudio(ayah, rc, { outDir: 'public/audio' });
+  let shift = 0;
+  if (r.hqAudioUrlPattern && process.env.HQ_AUDIO !== '0') {
+    // the word timing was measured on the lower-bitrate file: use the better upload only when it lines up with it
+    try {
+      const hc = { ...rc, reciter: { ...rc.reciter, id: `${r.id}-hq`, audioUrlPattern: r.hqAudioUrlPattern, audioMirrors: r.hqAudioMirrors || [] } };
+      const lo = audio;
+      const hi = await buildClipAudio(ayah, hc, { outDir: 'public/audio' });
+      const m = lagOf(envelope(lo.ayahFile), envelope(hi.ayahFile));
+      if (m.r > 0.85 && Math.abs(m.lag) <= 0.15 && Math.abs(hi.ayahDuration - lo.ayahDuration) < 0.2) { audio = hi; shift = m.lag; }
+      else { console.warn(`  ${ayah.key} ${r.id}: HQ upload does not line up (lag ${m.lag}s, r ${m.r.toFixed(2)}) — using the timed file`); audio = await buildClipAudio(ayah, rc, { outDir: 'public/audio' }); }
+    } catch (e) { console.warn(`  ${ayah.key} ${r.id}: HQ upload unavailable (${e.message.slice(0, 80)}) — using the timed file`); audio = await buildClipAudio(ayah, rc, { outDir: 'public/audio' }); }
+  }
   const timing = buildTimeline(ayah, audio, rc);
-  return { ayah, audio, timing, reciter: r };
+  if (shift) timing.words = timing.words.map(([a, b]) => [Math.max(0, a + shift), Math.max(0.05, b + shift)]);
+  return { ayah, audio, timing, reciter: r, hqShift: shift };
 }
 
 /** cut points of a long ayah into `parts` pieces, at the reciter's pauses nearest to equal shares */

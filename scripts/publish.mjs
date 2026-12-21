@@ -15,7 +15,7 @@ import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
-import { planPost, reciterFor } from './lib/passage.mjs';
+import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
 
 const cfg = loadConfig();
@@ -266,11 +266,19 @@ async function renderMediaFor(from, part = 0) {
   const id = `${from}#${part}`;
   if (rendered.has(id)) return rendered.get(id);
   const name = `post-${ayahs[from].key.replace(':', '-')}-${part}`;
-  const plan = await planPost(ayahs, from, cfg, { part, maxSeconds: 58, name });
-  const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}.mp4`);
+  // one reciter per video, a different one from the video before (stored so every platform gets the same video)
+  let pc = cfg;
+  if (cfg.rotation?.mode === 'per-post') {
+    state.reciterPlan ??= {};
+    const r = chooseReciter(from, cfg, state.reciterPlan, ayahs);
+    pc = { ...cfg, rotation: { ...cfg.rotation, index: r } };
+  }
+  const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name });
+  if (pc !== cfg) { const last = !plan.parts || plan.part >= plan.parts - 1; state.reciterPlan[from] = { r: pc.rotation.index, to: last ? plan.indices.at(-1) : from - 0.5 }; }
+  const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}.mp4`);
   if (!fs.existsSync(file)) { const t0 = Date.now(); await renderPassage(plan.props, file); console.log(`  rendered ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
   fs.rmSync(path.join('public', plan.props.audio), { force: true });
-  const reciters = [...new Set(plan.indices.map((i) => reciterFor(ayahs[i], cfg).short))];
+  const reciters = [...new Set(plan.indices.map((i) => reciterFor(ayahs[i], pc).short))];
   const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, reciters };
   rendered.set(id, m);
   return m;
@@ -406,7 +414,7 @@ for (const job of jobs) {
     }
     const m = await buildMedia(job.platform, st.next, job.dueAt, st.part || 0);
     const list = m.indices.map((i) => ayahs[i]);
-    const cap = chunkCaptions(list, m.reciters ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: `بأصوات: ${m.reciters.join(' · ')}` } } : cfg);
+    const cap = chunkCaptions(list, m.reciters ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: m.reciters.length === 1 ? `بصوت الشيخ ${m.reciters[0]}` : `بأصوات: ${m.reciters.join(' · ')}` } } : cfg);
     if (m.parts) { const tag = ` (${toArabicDigits(m.part + 1)}/${toArabicDigits(m.parts)})`; cap.ytTitle = cap.ytTitle.replace(' #shorts', `${tag} #shorts`).slice(0, 100); cap.full = cap.full.replace('\n\n', `${tag}\n\n`); }
     if (job.platform === 'facebook') {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });

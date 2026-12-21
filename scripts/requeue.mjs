@@ -33,8 +33,13 @@ for (const [platform, st] of Object.entries(state.platforms)) {
   st.dayStart = undefined;
   console.log(`${platform}: rewound to ${first} (${removed.length} removed)`);
 }
+// ALIGN="restart": every platform starts the khatma again from Al-Fatiha (and the reciter plan starts fresh)
+if ((process.env.ALIGN || '').split(',').includes('restart')) {
+  for (const [platform, st] of Object.entries(state.platforms)) { st.next = 0; st.part = 0; st.dayStart = undefined; console.log(`${platform}: restarting from 1:1`); }
+  state.reciterPlan = {};
+}
 // ALIGN="facebook=instagram": the first platform continues from the second's position (so both post the same video)
-for (const pair of (process.env.ALIGN || '').split(',').filter(Boolean)) {
+for (const pair of (process.env.ALIGN || '').split(',').filter((x) => x.includes('='))) {
   const [a, b] = pair.split('=');
   if (state.platforms[a] && state.platforms[b]) {
     state.platforms[a].next = state.platforms[b].next; state.platforms[a].part = state.platforms[b].part || 0; state.platforms[a].dayStart = undefined;

@@ -54,8 +54,8 @@
   },
   "schedule": {
     "timezone": "Africa/Cairo",
-    "windowStart": "06:00",
-    "windowEnd": "23:45",
+    "windowStart": "03:30",
+    "windowEnd": "23:00",
     "renderLeadDays": 0,
     "engagementNote": "Relative audience activity per local hour (Africa/Cairo), 06..23. Posts of each day are placed so each slot carries an equal share of the day's activity: denser in peaks, sparser in lulls. Built from Buffer 2026 (9.6M IG / 7.1M TikTok posts), Sprout & Metricool studies, and MENA patterns: post-Fajr/morning scroll, lunch, after Maghrib, and the Egyptian prime time after Isha until midnight. Tune per platform from each app's own analytics after a few weeks.",
     "engagement": {
@@ -144,16 +144,16 @@
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 12,
-      "note": "Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute, same video as Facebook. Buffer allows 50 per 24 h.",
+      "dailyCap": 14,
+      "note": "Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute, same video as Facebook. Buffer allows 50 per 24 h.",
       "everyMinutes": 90,
       "underMinute": true
     },
     "tiktok": {
       "enabled": true,
-      "dailyCap": 12,
+      "dailyCap": 14,
       "underMinute": true,
-      "note": "Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute. TikTok/Buffer allow 15 per 24 h.",
+      "note": "Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute. TikTok/Buffer allow 15 per 24 h.",
       "everyMinutes": 90
     },
     "youtube": {
@@ -170,8 +170,8 @@
     "facebook": {
       "enabled": true,
       "pageId": "908404495695101",
-      "dailyCap": 12,
-      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). Every 90 min from 06:00 to 23:30 Cairo (12 a day), under a minute; Meta allows 30 API reels per 24 h.",
+      "dailyCap": 14,
+      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute; Meta allows 30 API reels per 24 h.",
       "everyMinutes": 90,
       "underMinute": true
     }
@@ -261,7 +261,11 @@
         "provider": "auto",
         "quranAlignFile": "data/timing/husary.json"
       },
-      "photo": "wasl2/reciters/husary.png"
+      "photo": "wasl2/reciters/husary.png",
+      "hqAudioUrlPattern": "https://everyayah.com/data/Husary_128kbps/{SSS}{AAA}.mp3",
+      "hqAudioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Husary_128kbps/{SSS}{AAA}.mp3"
+      ]
     },
     {
       "id": "abdulbasit-murattal",
@@ -273,7 +277,11 @@
         "provider": "auto",
         "quranAlignFile": "data/timing/abdulbasit-murattal.json"
       },
-      "photo": "wasl2/reciters/abdulbasit-murattal.png"
+      "photo": "wasl2/reciters/abdulbasit-murattal.png",
+      "hqAudioUrlPattern": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/{SSS}{AAA}.mp3",
+      "hqAudioMirrors": [
+        "https://mirrors.quranicaudio.com/everyayah/Abdul_Basit_Murattal_192kbps/{SSS}{AAA}.mp3"
+      ]
     },
     {
       "id": "tablawi",
@@ -289,12 +297,20 @@
     }
   ],
   "rotation": {
-    "mode": "per-ayah",
-    "note": "Each complete ayah is recited by the next reciter in the list (ayah index mod count), so consecutive ayat always change voice; a long ayah split into parts keeps one reciter."
+    "mode": "per-post",
+    "order": [
+      "minshawi-murattal",
+      "husary",
+      "abdulbasit-murattal",
+      "tablawi"
+    ],
+    "prefs": {},
+    "note": "One reciter per video; the next video always has a different one (next in `order`). `prefs` can name preferred reciters per surah, e.g. {\"36\": [\"minshawi-murattal\", \"abdulbasit-murattal\"]}: the first one in that list that differs from the previous video is used. The choice is stored per start in state/publish.json (reciterPlan), so every platform posting from the same ayah posts the same video."
   },
   "render": {
     "mode": "passage",
     "design": "wasl-player",
     "note": "Videos are rendered at publish time, one per post, in the «wasl player» design (src/themes/WaslPlayer.tsx)."
-  }
+  },
+  "audioProfile": "warm"
 }
