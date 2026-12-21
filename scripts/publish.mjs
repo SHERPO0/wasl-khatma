@@ -367,7 +367,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (st.dayStart?.date !== today) st.dayStart = { date: today, next: st.next, part: st.part || 0 };
   const pending = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).length;
   let free = MAX_QUEUE - pending;
-  const lastDue = Math.max(now + 20 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
+  const lastDue = Math.max(now + 12 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
   const left = isShort(platform) ? shortLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
   const youtube = platform === 'youtube';
   const used = {};
