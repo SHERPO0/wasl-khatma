@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -20,6 +20,9 @@ on:
         default: ''
       align:
         description: 'requeue: make platforms share a position, e.g. facebook=instagram'
+        default: ''
+      keep:
+        description: 'requeue: how many of the earliest queued posts to leave alone, e.g. tiktok:1'
         default: ''
       range:
         description: 'preview: passage to render in the new «wasl player» design, e.g. 36:50-36:59 (nothing is published)'
@@ -75,12 +78,16 @@ jobs:
             check) node scripts/publish.mjs --check ;;
             status) node scripts/publish.mjs --status ;;
             fb-now) node scripts/fb-now.mjs ;;
-            requeue) ALIGN="${{ inputs.align }}" node scripts/requeue.mjs && node scripts/publish.mjs ;;
-            analytics) node scripts/analytics.mjs ;;
+            requeue) ALIGN="${{ inputs.align }}" KEEP="${{ inputs.keep }}" node scripts/requeue.mjs && node scripts/publish.mjs ;;
+            analytics) node scripts/analytics.mjs && node scripts/learn.mjs ;;
             preview) node scripts/render-passage.mjs "${{ inputs.range }}" out/preview.mp4 ;;
+            hook-review) node scripts/review-hooks.mjs "${{ inputs.range }}" ;;
             sound-review) node scripts/review-sound.mjs 36:58 "${{ inputs.range }}" ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
-            *)     node scripts/publish.mjs ;;
+            *)
+              # once a day: read yesterday's results and update what the next posts lean towards (never blocks publishing)
+              node -e 'const l=require("./state/learning.json"); process.exit(Date.now()-new Date(l.at)<20*3600e3?0:1)' 2>/dev/null || { node scripts/analytics.mjs > /tmp/analytics.log 2>&1 && node scripts/learn.mjs || echo "learning skipped: $(tail -c 300 /tmp/analytics.log)"; }
+              node scripts/publish.mjs ;;
           esac
       - name: Upload preview
         if: inputs.mode == 'preview'
@@ -105,9 +112,9 @@ jobs:
           git add state/
           git diff --cached --quiet || (git commit -m "publish: $(date -u +%FT%H:%M)" && git pull --rebase -q && git push)
       - name: Sound review set on the previews branch
-        if: inputs.mode == 'sound-review'
+        if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review'
         run: |
-          d="$(mktemp -d)"; cp out/review/*.m4a out/review/report.json "$d"/
+          d="$(mktemp -d)"; cp out/review/*.m4a out/review/report.json "$d"/ 2>/dev/null || true
           for f in out/review/*.mp4; do ffmpeg -y -hide_banner -loglevel error -i "$f" -vf scale=720:-2 -c:v libx264 -crf 27 -preset veryfast -c:a aac -b:a 160k -movflags +faststart "$d/$(basename "$f")"; done
           cd "$d" && git init -q && git checkout -q -b previews
           git config user.name "khatma-bot" && git config user.email "khatma-bot@users.noreply.github.com"

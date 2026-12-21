@@ -144,17 +144,33 @@
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 14,
-      "note": "Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute, same video as Facebook. Buffer allows 50 per 24 h.",
-      "everyMinutes": 90,
-      "underMinute": true
+      "dailyCap": 4,
+      "note": "Same video as Facebook. 4 a day, under a minute, at times drawn from slotPool: the hours that do best come up more (scripts/lib/learn.mjs).",
+      "underMinute": true,
+      "slotPool": [
+        "06:30",
+        "09:30",
+        "12:30",
+        "15:30",
+        "18:00",
+        "20:30",
+        "22:30"
+      ]
     },
     "tiktok": {
       "enabled": true,
-      "dailyCap": 14,
+      "dailyCap": 4,
       "underMinute": true,
-      "note": "Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute. TikTok/Buffer allow 15 per 24 h.",
-      "everyMinutes": 90
+      "note": "4 a day, under a minute, at times drawn from slotPool: the hours that do best come up more (scripts/lib/learn.mjs).",
+      "slotPool": [
+        "06:30",
+        "09:30",
+        "12:30",
+        "15:30",
+        "18:00",
+        "20:30",
+        "22:30"
+      ]
     },
     "youtube": {
       "enabled": true,
@@ -170,10 +186,18 @@
     "facebook": {
       "enabled": true,
       "pageId": "908404495695101",
-      "dailyCap": 14,
-      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). Every 90 min from 03:30 to 23:00 Cairo (14 a day), under a minute; Meta allows 30 API reels per 24 h.",
-      "everyMinutes": 90,
-      "underMinute": true
+      "dailyCap": 4,
+      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). 4 a day, under a minute, at times drawn from slotPool: the hours that do best come up more (scripts/lib/learn.mjs).",
+      "underMinute": true,
+      "slotPool": [
+        "06:30",
+        "09:30",
+        "12:30",
+        "15:30",
+        "18:00",
+        "20:30",
+        "22:30"
+      ]
     }
   },
   "publisher": {
@@ -203,7 +227,7 @@
     "leadLines": [
       "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي · الحصري · عبد الباسط · الطبلاوي",
       "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»",
-      "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل ساعة ونص",
+      "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل يوم",
       "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر",
       "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها"
     ]
@@ -305,12 +329,20 @@
       "tablawi"
     ],
     "prefs": {},
-    "note": "One reciter per video; the next video always has a different one (next in `order`). `prefs` can name preferred reciters per surah, e.g. {\"36\": [\"minshawi-murattal\", \"abdulbasit-murattal\"]}: the first one in that list that differs from the previous video is used. The choice is stored per start in state/publish.json (reciterPlan), so every platform posting from the same ayah posts the same video."
+    "note": "One reciter per video; the next video always has a different one (drawn by the learning loop: voices people stay with and like come up more). `prefs` can name preferred reciters per surah, e.g. {\"36\": [\"minshawi-murattal\", \"abdulbasit-murattal\"]}: the first one in that list that differs from the previous video is used. The choice is stored per start in state/publish.json (reciterPlan), so every platform posting from the same ayah posts the same video."
   },
   "render": {
     "mode": "passage",
     "design": "wasl-player",
     "note": "Videos are rendered at publish time, one per post, in the «wasl player» design (src/themes/WaslPlayer.tsx)."
   },
-  "audioProfile": "warm"
+  "audioProfile": "warm",
+  "hooks": {
+    "enabled": false,
+    "arms": [
+      "line",
+      "words"
+    ],
+    "note": "How the first ~3 s open (src/themes/Opening.tsx). line = the opening line large from frame 0; words = one giant word at a time, in recited order. Drawn per video by the learning loop. enabled:false → videos start straight on the player."
+  }
 }

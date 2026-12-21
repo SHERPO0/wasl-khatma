@@ -20,7 +20,7 @@ const ayat = ayahs.slice(i0, i1 + 1).map((a) => {
 });
 const props = {
   surahName: strip(ayahs[i0].surahName), reciterName: 'محمد صديق المنشاوي', photo: 'wasl2/photo.png', audio: null,
-  duration: t, ayat, swash: 10, nameSwash: 6, fonts: { quranFamily: cfg.visual.font.quranFamily, quranFile: cfg.visual.font.quranFile, fallbackQuranFile: cfg.visual.font.fallbackQuranFile, fallbackRange: cfg.visual.font.fallbackRange },
+  duration: t, ayat, swash: 10, nameSwash: 6, hook: process.env.HOOK || null, fonts: { quranFamily: cfg.visual.font.quranFamily, quranFile: cfg.visual.font.quranFile, fallbackQuranFile: cfg.visual.font.fallbackQuranFile, fallbackRange: cfg.visual.font.fallbackRange },
 };
 fs.mkdirSync(outDir, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
@@ -29,7 +29,8 @@ const composition = await selectComposition({ serveUrl, id: 'Passage', inputProp
 const at = (s) => Math.round(s * 30);
 const only = process.env.SHOTS ? process.env.SHOTS.split(',') : null;
 const shots0 = { first: 0, mid1: at(ayat[0].start + (ayat[0].end - ayat[0].start) * 0.55), long: at(Math.max(...ayat.map((a) => a.end - a.start)) ? ayat.reduce((m, a) => (a.end - a.start > m.end - m.start ? a : m)).start + 2.2 : 10), late: at(t * 0.8) };
-const shots = Object.fromEntries(Object.entries(shots0).filter(([k]) => !only || only.includes(k)));
+for (const f of (process.env.FRAMES || '').split(',').filter(Boolean)) shots0[`f${f}`] = Number(f);
+const shots = Object.fromEntries(Object.entries(shots0).filter(([k]) => (process.env.FRAMES ? k.startsWith('f') && k !== 'first' : !only || only.includes(k))));
 for (const [name, frame] of Object.entries(shots)) {
   await renderStill({ serveUrl, composition, inputProps: props, frame, output: path.join(outDir, `${name}.png`), chromiumOptions: { gl: 'swiftshader' }, ...bx });
   console.log('✔', name, frame);

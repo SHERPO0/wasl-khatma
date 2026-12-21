@@ -9,10 +9,12 @@ const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
 const token = process.env.FB_PAGE_TOKEN;
 const V = process.env.FB_GRAPH_VERSION || 'v27.0';
+const KEEP = Object.fromEntries((process.env.KEEP || '').split(',').filter(Boolean).map((x) => x.split(':'))); // KEEP="tiktok:1": leave that many of the earliest
 const now = Date.now() + 5 * 60000; // leave alone anything due in the next 5 minutes
 
 for (const [platform, st] of Object.entries(state.platforms)) {
   const future = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  for (const s of future.splice(0, Number(KEEP[platform]) || 0)) s.extra = true; // kept, and not counted in the day's cap
   if (!future.length) continue;
   const removed = [];
   for (const s of [...future].reverse()) { // latest first, so a failure leaves a clean, ordered queue

@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, sta
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { shapeLine } from '../kashida';
 import { toArabicDigits } from '../theme';
+import { Opening, openingProgress, type Hook } from './Opening';
 
 // «wasl player» — design direction v2 (Figma: Design Direction 1:631).
 // A leather radio/player on red felt: the screen shows the reciter, surah, ayah range, a live voice wave and
@@ -31,6 +32,7 @@ export type PassageProps = {
   ayat: PassageAyah[];
   swash?: number;         // TS Hikayat SWSH axis (0–10) for surah + range
   nameSwash?: number;     // SWSH for the reciter's name
+  hook?: Hook | null;     // how the first seconds open (see Opening.tsx); null → straight on the player
   fonts: { quranFamily: string; quranFile: string; fallbackQuranFile?: string; fallbackRange?: string };
 };
 
@@ -205,6 +207,7 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const lit = openingProgress(props.hook, props.ayat, t); // 0 during the opening → 1 on the player
   const first = props.ayat[0]?.ayah ?? 1;
   const last = props.ayat.at(-1)?.ayah ?? first;
   const range = (first === last ? `الآية ${toArabicDigits(first)}` : `الآيات من ${toArabicDigits(first)} إلى ${toArabicDigits(last)}`) + (props.partLabel ? ` ${props.partLabel}` : '');
@@ -214,7 +217,9 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
     <AbsoluteFill style={{ backgroundColor: '#5a1416' }}>
       <Img src={A('bg.jpg')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
       {/* basmala, fixed in every clip */}
-      <Img src={A('basmala.svg')} style={{ position: 'absolute', left: 540 - 84 - 668, top: -35, width: 1336, height: 693 }} />
+      <Img src={A('basmala.svg')} style={{ position: 'absolute', left: 540 - 84 - 668, top: -35, width: 1336, height: 693, opacity: 0.32 + 0.68 * lit }} />
+      {/* everything on the player waits behind the opening, then lights up in place */}
+      <AbsoluteFill style={lit < 1 ? { opacity: lit, transform: `scale(${0.93 + 0.07 * lit})`, transformOrigin: '50% 53%' } : undefined}>
 
       {/* the device */}
       {/* In the Figma render the strokes sit under the children (the white 3.3 px device stroke is fully covered, the
@@ -277,13 +282,17 @@ export const WaslPlayer: React.FC<PassageProps> = (props) => {
       </div>
 
       {/* the ayah, written with the recitation inside the dark slot */}
-      <AyahSlot ayat={props.ayat} t={t} family={props.fonts.quranFamily} ready={ready} />
+      <div style={{ opacity: props.hook ? interpolate(lit, [0.5, 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1 }}>
+        <AyahSlot ayat={props.ayat} t={t} family={props.fonts.quranFamily} ready={ready} />
+      </div>
 
       <div style={{ position: 'absolute', left: -242.71, top: -217.41, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell497.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
       <div style={{ position: 'absolute', left: 527.93, top: 555.38, width: 663.007, height: 663.007 }}><div style={{ position: 'absolute', inset: '-64.94%' }}><Img src={A('ell498.svg')} style={{ width: '100%', height: '100%', display: 'block' }} /></div></div>
       {/* brand mark: the design had it at y 1608, under TikTok's (1600+) and Instagram's (1500+) bottom UI, so it is
           stamped into the leather under the ayah slot instead, like a maker's badge (inside every platform's safe zone) */}
       <Img src={A('logo.svg')} style={{ position: 'absolute', left: 'calc(50% + 13px)', transform: 'translateX(-50%)', top: 1384, width: 118, height: 32, opacity: 0.85, filter: 'drop-shadow(0 1px 0 rgba(255,235,225,0.18)) drop-shadow(0 -1px 0 rgba(0,0,0,0.45))' }} />
+      </AbsoluteFill>
+      {props.hook && lit < 1 && <Opening hook={props.hook} ayat={props.ayat} t={t} family={props.fonts.quranFamily} ready={ready} surahName={props.surahName} labelStyle={hikayat(6)} />}
       {props.audio && <Audio src={staticFile(props.audio)} />}
     </AbsoluteFill>
   );

@@ -1,0 +1,99 @@
+import React, { useMemo } from 'react';
+import { AbsoluteFill, Easing, interpolate } from 'remotion';
+import { toArabicDigits } from '../theme';
+import type { PassageAyah } from './WaslPlayer';
+
+// The first ~3 seconds. The recitation starts on frame 0 (see passage.mjs: leading silence is trimmed) and its first
+// words are written large on the red felt, then settle into the player's slot while the player lights up.
+//   line  — the whole opening line, readable from the very first frame, lit word by word with the voice
+//   words — one giant word at a time, in the recited order (never a word picked out of its place in the ayah)
+export type Hook = 'line' | 'words';
+
+const BOX = { left: 120, width: 840, cy: 960 };   // inside TikTok's and Instagram's safe zones
+const SLOT_CY = 550 + 574.7 + 108;                // centre of the player's ayah slot
+const REVEAL = 0.6;
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+const MAX_WORDS = { line: 6, words: 4 };
+const opened = (hook: Hook, a: PassageAyah) => (a.phrases[0] ?? []).slice(0, MAX_WORDS[hook]);
+
+/** when the large text hands over to the player (seconds) */
+export function openingEnd(hook: Hook | null | undefined, ayat: PassageAyah[]) {
+  const a = ayat[0];
+  if (!hook || !a?.words) return 0;
+  const idx = opened(hook, a);
+  const end = a.start + (a.words[idx.at(-1) ?? 0]?.[1] ?? 2);
+  return Math.max(1.6, Math.min(3.6, end));
+}
+/** 0 while the opening is up → 1 when the player is fully lit */
+export const openingProgress = (hook: Hook | null | undefined, ayat: PassageAyah[], t: number) => {
+  const T = openingEnd(hook, ayat);
+  return T ? interpolate(t, [T - 0.1, T - 0.1 + REVEAL], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }) : 1;
+};
+
+export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; family: string; ready: boolean; surahName: string; labelStyle: React.CSSProperties }> = ({ hook, ayat, t, family, ready, surahName, labelStyle }) => {
+  const a = ayat[0];
+  const idx = opened(hook, a);
+  const p = openingProgress(hook, ayat, t);
+  const lay = useMemo(() => {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const at = (s: string) => { ctx.font = `100px ${family}`; return ctx.measureText(s).width / 100; };
+    if (hook === 'words') return { lines: idx.map((i) => [i]), size: idx.map((i) => Math.min(370, (BOX.width * 0.94) / at(a.display[i]))) };
+    // balanced lines of at most three words
+    const n = Math.max(1, Math.ceil(idx.length / 3));
+    let best: { lines: number[][]; w: number } | null = null;
+    const cut = (rest: number[], k: number, acc: number[][]) => {
+      if (k === 1) { const ls = [...acc, rest]; const w = Math.max(...ls.map((l) => at(l.map((i) => a.display[i]).join(' ')))); if (!best || w < best.w) best = { lines: ls, w }; return; }
+      for (let c = 1; c <= rest.length - k + 1; c++) cut(rest.slice(c), k - 1, [...acc, rest.slice(0, c)]);
+    };
+    cut(idx, n, []);
+    const b = best as unknown as { lines: number[][]; w: number };
+    const size = Math.min(190, BOX.width / b.w);
+    return { lines: b.lines, size: b.lines.map(() => size) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [a.key, hook, ready, family]);
+  if (p >= 1) return null;
+
+  const word = (i: number) => a.words?.[i] ?? [0, 0.3];
+  const local = t - a.start;
+  const light = (i: number) => { const [s, e] = word(i); return interpolate(local, [s - 0.04, Math.max(s + 0.18, Math.min(e, s + 0.45))], [0, 1], clamp); };
+  // the block shrinks and drops into the slot
+  const scale = interpolate(p, [0, 1], [1, 0.4]);
+  const dy = interpolate(p, [0, 1], [0, SLOT_CY - BOX.cy]);
+  const fade = interpolate(p, [0.45, 0.95], [1, 0], clamp);
+  const text = (i: number, size: number, ghost: number) => (
+    <span key={i} style={{ display: 'inline-block', fontSize: size, opacity: ghost + (1 - ghost) * light(i), textShadow: `0 0 ${50 * light(i)}px rgba(218,216,205,0.32), 0 6px 30px rgba(0,0,0,0.5)` }}>{a.display[i]}</span>
+  );
+
+  let body: React.ReactNode;
+  if (hook === 'line') {
+    const lh = lay.size[0] * 1.62;
+    body = lay.lines.map((l, k) => (
+      <div key={k} style={{ position: 'absolute', left: 0, width: BOX.width, top: (k - lay.lines.length / 2) * lh, height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: lay.size[0] * 0.24, whiteSpace: 'nowrap' }}>
+        {l.map((i) => text(i, lay.size[k], 0.5))}
+      </div>
+    ));
+  } else {
+    // the word being recited sits in the centre; the ones before it move up and stay legible, so the order is kept
+    const STEP = 400;
+    const pos = idx.reduce((c, i, k) => (k === 0 ? 0 : c + interpolate(local, [word(i)[0] - 0.12, word(i)[0] + 0.2], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) })), 0);
+    body = idx.map((i, k) => {
+      const d = k - pos; // 0 = centre
+      if (d > 0.99) return null;
+      const o = d > 0 ? 1 - d : interpolate(d, [-1.6, -1, 0], [0, 0.5, 1], clamp);
+      return (
+        <div key={i} style={{ position: 'absolute', left: 0, width: BOX.width, top: d * STEP * (d < 0 ? 0.8 : 0.5) - 300, height: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: o, transform: `scale(${d < 0 ? interpolate(d, [-1, 0], [0.42, 1], clamp) : 1 + d * 0.12})` }}>
+          {text(i, lay.size[k], k === 0 ? 0.85 : 0.9)}
+        </div>
+      );
+    });
+  }
+  const isBasmala = a.key.startsWith('basmala');
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ opacity: 1 - p, background: 'radial-gradient(ellipse 95% 60% at 50% 50%, rgba(30,6,8,0.20) 0%, rgba(30,6,8,0.62) 100%)' }} />
+      <div dir="rtl" style={{ position: 'absolute', left: BOX.left, width: BOX.width, top: BOX.cy, height: 0, fontFamily: family, lineHeight: 1, color: '#DAD8CD', opacity: fade, transform: `translateY(${dy}px) scale(${scale})`, transformOrigin: '50% 0' }}>{body}</div>
+      <p dir="rtl" style={{ ...labelStyle, position: 'absolute', margin: 0, left: BOX.left, width: BOX.width, top: 1330, textAlign: 'center', fontSize: 44, color: '#DAD8CD', opacity: 0.72 * (1 - p) }}>سورة {surahName}{isBasmala ? '' : ` · ${toArabicDigits(a.ayah)}`}</p>
+    </AbsoluteFill>
+  );
+};

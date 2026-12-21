@@ -17,6 +17,7 @@ import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
+import { logPost, readLearning, pick, pickMany } from './lib/learn.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
@@ -100,6 +101,8 @@ if (cfg.publisher.hold) { console.log('publisher on hold (config publisher.hold)
 
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { platforms: {} };
 const now = Date.now();
+const LEARN = readLearning();
+const localTime = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: cfg.schedule.timezone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 const localDate = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: cfg.schedule.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 const minutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
@@ -199,6 +202,20 @@ function daySlots(dateStr, remainingPosts, cap, platform) {
   const count = Math.min(cap, Math.ceil(remainingPosts / daysLeft), remainingPosts);
   const fixed = cfg.platforms[platform]?.times;
   if (fixed?.length) return fixed.slice(0, count).map((t) => zonedToUtcIso(dateStr, t, cfg.schedule.timezone));
+  // A few posts a day at the times that work best: the day's times are drawn from the pool once (a day ahead, kept in
+  // state) — good hours come up more, the others are still tried now and then. The activity curve is the first guess.
+  const pool = cfg.platforms[platform]?.slotPool;
+  if (pool?.length) {
+    const plan = ((state.slotPlan ??= {})[platform] ??= {});
+    const n = Math.min(cap, remainingPosts);
+    if (!plan[dateStr] || plan[dateStr].length < n) {
+      const curve = cfg.schedule.engagement?.[platform] || {};
+      const priors = Object.fromEntries(pool.map((s) => [s, 0.35 + 0.15 * (curve[String(Number(s.slice(0, 2)))] ?? 1)]));
+      plan[dateStr] = pickMany(pool, n, LEARN.factors?.slot?.[platform], priors);
+      for (const d of Object.keys(plan)) if (d < localDate(new Date(now - 7 * DAY).toISOString())) delete plan[d];
+    }
+    return plan[dateStr].map((s) => zonedToUtcIso(dateStr, s, cfg.schedule.timezone));
+  }
   const w0 = minutes(cfg.schedule.windowStart), w1 = minutes(cfg.schedule.windowEnd);
   // Steady rhythm (e.g. every 60 min): one post every N minutes from the window's start, as many as the cap allows.
   // This is not paced to the khatma's end date; it simply posts at that rhythm until the khatma is done.
@@ -270,16 +287,19 @@ async function renderMediaFor(from, part = 0) {
   let pc = cfg;
   if (cfg.rotation?.mode === 'per-post') {
     state.reciterPlan ??= {};
-    const r = chooseReciter(from, cfg, state.reciterPlan, ayahs);
+    const r = chooseReciter(from, cfg, state.reciterPlan, ayahs, LEARN.factors?.reciter || {});
     pc = { ...cfg, rotation: { ...cfg.rotation, index: r } };
   }
-  const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name });
+  // the opening is drawn once per video and kept, so every platform tests the same thing on the same ayat
+  let hook = null;
+  if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pick(cfg.hooks.arms, LEARN.factors?.hook);
+  const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name, hook });
   if (pc !== cfg) { const last = !plan.parts || plan.part >= plan.parts - 1; state.reciterPlan[from] = { r: pc.rotation.index, to: last ? plan.indices.at(-1) : from - 0.5 }; }
-  const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}.mp4`);
+  const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}-${hook || 'none'}.mp4`);
   if (!fs.existsSync(file)) { const t0 = Date.now(); await renderPassage(plan.props, file); console.log(`  rendered ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
   fs.rmSync(path.join('public', plan.props.audio), { force: true });
   const reciters = [...new Set(plan.indices.map((i) => reciterFor(ayahs[i], pc).short))];
-  const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, reciters };
+  const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, reciters, reciter: reciterFor(ayahs[plan.indices[0]], pc).id, hook: hook || 'none' };
   rendered.set(id, m);
   return m;
 }
@@ -376,7 +396,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
     .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; })
     .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
       const d = localDate(iso);
-      used[d] ??= st.scheduled.filter((x) => localDate(x.dueAt) === d).length;
+      used[d] ??= st.scheduled.filter((x) => localDate(x.dueAt) === d && !x.extra).length;
       if (used[d] >= p.dailyCap) return false;
       used[d]++; return true;
     });
@@ -396,6 +416,7 @@ if (!dry) {
     for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
   }
 }
+const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds) }); };
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
 const done = [];
 const blocked = new Set();
@@ -420,6 +441,7 @@ for (const job of jobs) {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
       if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
       st.scheduled.push({ key: m.key, dueAt: r.scheduled ? job.dueAt : new Date().toISOString(), postId: r.videoId });
+      ledger(job, m, r.videoId);
       fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
       done.push(`facebook ${m.key} → ${job.dueAt}`);
       console.log(`  ✔ facebook ${m.key} (${list.length} ayat, ${m.seconds.toFixed(0)}s) ${r.scheduled ? 'scheduled at ' + job.dueAt : 'published now'}`);
@@ -432,6 +454,7 @@ for (const job of jobs) {
     });
     if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
     st.scheduled.push({ key: m.key, dueAt: job.dueAt, postId: post.id });
+    ledger(job, m, post.id);
     fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
     done.push(`${job.platform} ${m.key} → ${job.dueAt}`);
     console.log(`  ✔ ${job.platform} ${m.key} (${list.length} ayat, ${m.seconds.toFixed(0)}s) at ${job.dueAt}`);

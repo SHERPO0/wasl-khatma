@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { buildClipAudio, probeDuration } from './audio.mjs';
+import { buildClipAudio, probeDuration, speechBounds } from './audio.mjs';
+import { pick } from './learn.mjs';
 import { buildTimeline } from './timing.mjs';
 
 const BASMALA = ['بِسۡمِ', 'ٱللَّهِ', 'ٱلرَّحۡمَٰنِ', 'ٱلرَّحِيمِ'];
@@ -26,7 +27,7 @@ export function reciterFor(ayah, cfg) {
  * to { r, to }: a start that was planned before keeps its reciter (so every platform posts the same video); a new one
  * gets a reciter different from the video that ended just before it — the surah's preference first, else the next in order.
  */
-export function chooseReciter(from, cfg, plan, ayahs) {
+export function chooseReciter(from, cfg, plan, ayahs, arms = null) {
   const list = cfg.reciters;
   if (plan[from]) return plan[from].r;
   const order = (cfg.rotation?.order || list.map((r) => r.id)).map((id) => list.findIndex((r) => r.id === id)).filter((i) => i >= 0);
@@ -34,6 +35,8 @@ export function chooseReciter(from, cfg, plan, ayahs) {
   const prev = prevEntry ? prevEntry.r : -1;
   const prefs = (cfg.rotation?.prefs?.[String(ayahs[from].surah)] || []).map((id) => list.findIndex((r) => r.id === id)).filter((i) => i >= 0 && i !== prev);
   if (prefs.length) return prefs[0];
+  // the audience's vote: reciters people stay with and like come up more often (never the same voice twice in a row)
+  if (arms) { const id = pick(order.filter((i) => i !== prev).map((i) => list[i].id), arms); return list.findIndex((r) => r.id === id); }
   if (prev < 0) return order[from % order.length];
   return order[(order.indexOf(prev) + 1) % order.length];
 }
@@ -132,7 +135,7 @@ function partWindow(file, part, parts) {
  * clips: from ayahClip(), consecutive ayat of one surah.  window: [a, b] seconds (only for one long ayah's part).
  * Returns props for the «Passage» composition; the joined audio lands in public/audio/<name>.m4a
  */
-export function passagePropsFromClips(clips, cfg, { name = 'passage', window = null, partLabel = null } = {}) {
+export function passagePropsFromClips(clips, cfg, { name = 'passage', window = null, partLabel = null, hook = null } = {}) {
   const out = path.join('public/audio', `${name}.m4a`);
   // one track, every reciter brought to the same loudness (EBU R128) so the voice change is never a volume jump
   const inputs = clips.flatMap((c) => ['-i', path.join('public', c.audio.file)]);
@@ -141,13 +144,24 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
   const norm = clips.map((_, i) => `[${i}:a]${P.chain},aresample=48000${gap && i < clips.length - 1 ? `,apad=pad_dur=${gap}` : ''}[n${i}]`).join(';');
   const cat = `${clips.map((_, i) => `[n${i}]`).join('')}concat=n=${clips.length}:v=0:a=1[c]`;
   const total = clips.reduce((s, c) => s + c.audio.duration, 0) + gap * (clips.length - 1);
-  const ends = P.fadeIn ? `afade=t=in:d=${P.fadeIn},afade=t=out:st=${Math.max(0, total - P.fadeOut).toFixed(3)}:d=${P.fadeOut}` : 'anull';
+  const ends = P.fadeIn ? `afade=t=in:d=${hook ? 0.03 : P.fadeIn},afade=t=out:st=${Math.max(0, total - P.fadeOut).toFixed(3)}:d=${P.fadeOut}` : 'anull';
   const trim = window ? `;[c]atrim=${window[0].toFixed(3)}:${window[1].toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st=${Math.max(0, window[1] - window[0] - 0.25).toFixed(3)}:d=0.25[a]` : `;[c]${ends}[a]`;
   execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...inputs, '-filter_complex', `${norm};${cat}${trim}`, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', out]);
 
+  // with an opening, the voice starts on the first frame: cut the silence before it (never the recitation itself)
+  let lead = 0;
+  if (hook) {
+    lead = Math.max(0, Math.min(1.5, speechBounds(out, probeDuration(out)).start - 0.06));
+    if (lead > 0.03) {
+      const tmp = out.replace(/\.m4a$/, '-t.m4a');
+      execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', out, '-af', `atrim=start=${lead.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.04`, '-c:a', 'aac', '-b:a', '192k', tmp]);
+      fs.renameSync(tmp, out);
+    } else lead = 0;
+  }
+
   const ayat = [];
   let t = 0;
-  const shift = window ? window[0] : 0;
+  const shift = (window ? window[0] : 0) + lead;
   for (const { ayah, audio, timing, reciter } of clips) {
     const b = audio.basmalahEnd || 0;
     const who = { reciterName: reciter.name, photo: photoOf(reciter) };
@@ -172,6 +186,7 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
     ayat: ayat.filter((a) => a.end > 0 && a.start < duration),
     swash: 10,
     nameSwash: 6,
+    hook,
     fonts: { quranFamily: f.quranFamily, quranFile: f.quranFile, fallbackQuranFile: f.fallbackQuranFile, fallbackRange: f.fallbackRange },
   };
 }
@@ -181,14 +196,14 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
  * the same surah as fit in `maxSeconds` (real audio length, per reciter), or one part of an ayah that alone is longer.
  * Returns { props, indices, key, seconds, part, parts }
  */
-export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, name = 'post', upTo = Infinity } = {}) {
+export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, name = 'post', upTo = Infinity, hook = null } = {}) {
   const first = await ayahClip(ayahs[from], cfg);
   if (first.audio.duration > maxSeconds) {
     const parts = Math.ceil(first.audio.duration / (maxSeconds - 6));
     const p = Math.min(part, parts - 1);
     const window = partWindow(path.join('public', first.audio.file), p, parts);
     const label = `(${'٠١٢٣٤٥٦٧٨٩'[p + 1] ?? p + 1}/${'٠١٢٣٤٥٦٧٨٩'[parts] ?? parts})`;
-    const props = passagePropsFromClips([first], cfg, { name, window, partLabel: label });
+    const props = passagePropsFromClips([first], cfg, { name, window, partLabel: label, hook });
     fs.rmSync(path.join('public', first.audio.file), { force: true });
     return { props, indices: [from], key: `${ayahs[from].key}#${p + 1}/${parts}`, seconds: props.duration, part: p, parts };
   }
@@ -200,7 +215,7 @@ export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, na
     if (total + gap + c.audio.duration > maxSeconds) { fs.rmSync(path.join('public', c.audio.file), { force: true }); break; }
     clips.push(c); total += gap + c.audio.duration;
   }
-  const props = passagePropsFromClips(clips, cfg, { name });
+  const props = passagePropsFromClips(clips, cfg, { name, hook });
   for (const c of clips) fs.rmSync(path.join('public', c.audio.file), { force: true });
   const indices = clips.map((c) => c.ayah.index);
   return { props, indices, key: `${ayahs[indices[0]].key}-${ayahs[indices.at(-1)].key}`, seconds: props.duration };
