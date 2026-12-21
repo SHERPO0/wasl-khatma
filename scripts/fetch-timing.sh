@@ -22,7 +22,7 @@ for pair in $need; do
   src=$(find "$tmp" -type f -iname "${folder}*" | grep -iv '\.zip$' | head -1)
   if [ -z "$src" ]; then echo "::warning::no quran-align timing for $folder"; continue; fi
   case "$src" in *.gz) gunzip -c "$src" > "$out" ;; *) cp "$src" "$out" ;; esac
-  node -e "const d=JSON.parse(require('fs').readFileSync('$out','utf8')); const ok=d.filter(r=>r.segments&&r.segments.length).length; console.log('$id: rows', d.length, 'with segments', ok); if(ok<6000) { require('fs').rmSync('$out'); console.log('::warning::$id timing incomplete, dropped'); }"
+  node -e "const fs=require('fs'); try { const d=JSON.parse(fs.readFileSync('$out','utf8')); const ok=d.filter(r=>r.segments&&r.segments.length).length; console.log('$id: rows', d.length, 'with segments', ok, '← $src'); if(ok<6000) throw new Error('incomplete'); } catch (e) { fs.rmSync('$out',{force:true}); console.log('::warning::$id timing unusable ('+e.message+') from $src'); }" || true
 done
 # the old single-reciter path, still read by the per-ayah pipeline
 [ -s data/timing/minshawi-murattal.json ] || true

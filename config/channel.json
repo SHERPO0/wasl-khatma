@@ -201,10 +201,10 @@
     ],
     "footer": "",
     "leadLines": [
-      "ختمة «وصل» بأصوات كبار القرّاء 🤍 كل آية بصوت",
+      "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي · الحصري · عبد الباسط · الطبلاوي",
       "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»",
       "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل ساعة ونص",
-      "استمع وتدبّر 🤍 كل آية بصوت قارئ مختلف",
+      "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر",
       "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها"
     ]
   },
@@ -264,18 +264,6 @@
       "photo": "wasl2/reciters/husary.png"
     },
     {
-      "id": "alafasy",
-      "folder": "Alafasy_128kbps",
-      "name": "مشاري راشد العفاسي",
-      "short": "العفاسي",
-      "audioUrlPattern": "https://everyayah.com/data/Alafasy_128kbps/{SSS}{AAA}.mp3",
-      "timing": {
-        "provider": "auto",
-        "quranAlignFile": "data/timing/alafasy.json"
-      },
-      "photo": "wasl2/reciters/alafasy.png"
-    },
-    {
       "id": "abdulbasit-murattal",
       "folder": "Abdul_Basit_Murattal_64kbps",
       "name": "عبد الباسط عبد الصمد",
@@ -288,18 +276,6 @@
       "photo": "wasl2/reciters/abdulbasit-murattal.png"
     },
     {
-      "id": "sudais",
-      "folder": "Abdurrahmaan_As-Sudais_192kbps",
-      "name": "عبد الرحمن السديس",
-      "short": "السديس",
-      "audioUrlPattern": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/{SSS}{AAA}.mp3",
-      "timing": {
-        "provider": "auto",
-        "quranAlignFile": "data/timing/sudais.json"
-      },
-      "photo": "wasl2/reciters/sudais.png"
-    },
-    {
       "id": "tablawi",
       "folder": "Mohammad_al_Tablaway_128kbps",
       "name": "محمد محمود الطبلاوي",
@@ -310,42 +286,6 @@
         "quranAlignFile": "data/timing/tablawi.json"
       },
       "photo": "wasl2/reciters/tablawi.png"
-    },
-    {
-      "id": "shuraim",
-      "folder": "Saood_ash-Shuraym_128kbps",
-      "name": "سعود الشريم",
-      "short": "الشريم",
-      "audioUrlPattern": "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/{SSS}{AAA}.mp3",
-      "timing": {
-        "provider": "auto",
-        "quranAlignFile": "data/timing/shuraim.json"
-      },
-      "photo": "wasl2/reciters/shuraim.png"
-    },
-    {
-      "id": "rifai",
-      "folder": "Hani_Rifai_192kbps",
-      "name": "هاني الرفاعي",
-      "short": "الرفاعي",
-      "audioUrlPattern": "https://everyayah.com/data/Hani_Rifai_192kbps/{SSS}{AAA}.mp3",
-      "timing": {
-        "provider": "auto",
-        "quranAlignFile": "data/timing/rifai.json"
-      },
-      "photo": "wasl2/reciters/rifai.png"
-    },
-    {
-      "id": "shatri",
-      "folder": "Abu_Bakr_Ash-Shaatree_128kbps",
-      "name": "أبو بكر الشاطري",
-      "short": "الشاطري",
-      "audioUrlPattern": "https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps/{SSS}{AAA}.mp3",
-      "timing": {
-        "provider": "auto",
-        "quranAlignFile": "data/timing/shatri.json"
-      },
-      "photo": "wasl2/reciters/shatri.png"
     }
   ],
   "rotation": {
