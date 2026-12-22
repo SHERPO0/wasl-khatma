@@ -16,6 +16,8 @@ for (const r of a.facebook || []) results.set(`facebook|${r.id}`, { views: r.vie
 for (const [service, rows] of Object.entries(a.buffer || {})) {
   if (!Array.isArray(rows) || service === 'postFields') continue;
   for (const r of rows) {
+    // Buffer refreshes numbers about once a day: until it has looked at least 24 h after the post went out, they say nothing
+    if (!r.sentAt || !r.metricsUpdatedAt || new Date(r.metricsUpdatedAt) - new Date(r.sentAt) < 24 * H) continue;
     const m = Object.fromEntries((r.metrics || []).map((x) => [x.type, x.value]));
     const signs = (m.averageTimeWatched || 0) + (m.reactions || 0) + (m.shares || 0) + (m.comments || 0);
     // Buffer sometimes reports 0 views next to real watch time or likes: that is a missing number, not a zero
