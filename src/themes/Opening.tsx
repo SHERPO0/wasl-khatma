@@ -35,10 +35,11 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
   const a = ayat[0];
   const idx = opened(hook, a);
   const p = openingProgress(hook, ayat, t);
+  const CY = BOX.cy + (hook === 'words' ? 80 : 0); // room for the previous word under the basmala
   const lay = useMemo(() => {
     const ctx = document.createElement('canvas').getContext('2d')!;
     const at = (s: string) => { ctx.font = `100px ${family}`; return ctx.measureText(s).width / 100; };
-    if (hook === 'words') return { lines: idx.map((i) => [i]), size: idx.map((i) => Math.min(370, (BOX.width * 0.94) / at(a.display[i]))) };
+    if (hook === 'words') return { lines: idx.map((i) => [i]), size: idx.map((i) => Math.min(320, (BOX.width * 0.94) / at(a.display[i]))) };
     // balanced lines of at most three words
     const n = Math.max(1, Math.ceil(idx.length / 3));
     let best: { lines: number[][]; w: number } | null = null;
@@ -59,7 +60,7 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
   const light = (i: number) => { const [s, e] = word(i); return interpolate(local, [s - 0.04, Math.max(s + 0.18, Math.min(e, s + 0.45))], [0, 1], clamp); };
   // the block shrinks and drops into the slot
   const scale = interpolate(p, [0, 1], [1, 0.4]);
-  const dy = interpolate(p, [0, 1], [0, SLOT_CY - BOX.cy]);
+  const dy = interpolate(p, [0, 1], [0, SLOT_CY - CY]);
   const fade = interpolate(p, [0.45, 0.95], [1, 0], clamp);
   const text = (i: number, size: number, ghost: number) => (
     <span key={i} style={{ display: 'inline-block', fontSize: size, opacity: ghost + (1 - ghost) * light(i), textShadow: `0 0 ${50 * light(i)}px rgba(218,216,205,0.32), 0 6px 30px rgba(0,0,0,0.5)` }}>{a.display[i]}</span>
@@ -75,7 +76,7 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
     ));
   } else {
     // the word being recited sits in the centre; the ones before it move up and stay legible, so the order is kept
-    const STEP = 400;
+    const STEP = 440;
     const pos = idx.reduce((c, i, k) => (k === 0 ? 0 : c + interpolate(local, [word(i)[0] - 0.12, word(i)[0] + 0.2], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) })), 0);
     body = idx.map((i, k) => {
       const d = k - pos; // 0 = centre
@@ -92,8 +93,8 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: 1 - p, background: 'radial-gradient(ellipse 95% 60% at 50% 50%, rgba(30,6,8,0.20) 0%, rgba(30,6,8,0.62) 100%)' }} />
-      <div dir="rtl" style={{ position: 'absolute', left: BOX.left, width: BOX.width, top: BOX.cy, height: 0, fontFamily: family, lineHeight: 1, color: '#DAD8CD', opacity: fade, transform: `translateY(${dy}px) scale(${scale})`, transformOrigin: '50% 0' }}>{body}</div>
-      <p dir="rtl" style={{ ...labelStyle, position: 'absolute', margin: 0, left: BOX.left, width: BOX.width, top: 1330, textAlign: 'center', fontSize: 44, color: '#DAD8CD', opacity: 0.72 * (1 - p) }}>سورة {surahName}{isBasmala ? '' : ` · ${toArabicDigits(a.ayah)}`}</p>
+      <div dir="rtl" style={{ position: 'absolute', left: BOX.left, width: BOX.width, top: CY, height: 0, fontFamily: family, lineHeight: 1, color: '#DAD8CD', opacity: fade, transform: `translateY(${dy}px) scale(${scale})`, transformOrigin: '50% 0' }}>{body}</div>
+      <p dir="rtl" style={{ ...labelStyle, position: 'absolute', margin: 0, left: BOX.left, width: BOX.width, top: 1370, textAlign: 'center', fontSize: 44, color: '#DAD8CD', opacity: 0.72 * (1 - p) }}>سورة {surahName}{isBasmala ? null : <span style={{ fontFeatureSettings: 'normal' }}>{`، الآية ${toArabicDigits(a.ayah)}`}</span>}</p>
     </AbsoluteFill>
   );
 };
