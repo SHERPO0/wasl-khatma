@@ -1,39 +1,53 @@
 {
-  "at": "2026-12-21T23:30:07.545Z",
+  "at": "2026-12-22T11:25:48.295Z",
   "facebook": [
+    {
+      "id": "1909608370224529",
+      "at": "2026-12-22T05:05:17+0000",
+      "len": 47.766,
+      "views": 0,
+      "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر"
+    },
+    {
+      "id": "29709232192070662",
+      "at": "2026-12-22T02:19:08+0000",
+      "len": 39.233,
+      "views": 3,
+      "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل يوم (٢/٢)"
+    },
     {
       "id": "3521462644703951",
       "at": "2026-12-21T15:25:35+0000",
       "len": 33.941,
-      "views": 0,
+      "views": 5,
       "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل ساعة ونص (١/"
     },
     {
       "id": "2074746549881485",
       "at": "2026-12-21T15:23:17+0000",
       "len": 44.9,
-      "views": 0,
+      "views": 2,
       "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»"
     },
     {
       "id": "1551926776848225",
       "at": "2026-12-21T13:35:11+0000",
       "len": 44.566,
-      "views": 0,
+      "views": 1,
       "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها"
     },
     {
       "id": "1536611551732136",
       "at": "2026-12-21T11:18:09+0000",
       "len": 50.566,
-      "views": 0,
+      "views": 1,
       "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل ساعة ونص"
     },
     {
       "id": "2160110205378294",
       "at": "2026-12-21T10:13:09+0000",
       "len": 50.3,
-      "views": 1,
+      "views": 2,
       "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»"
     },
     {
@@ -47,28 +61,28 @@
       "id": "4511309979086621",
       "at": "2026-12-21T07:02:30+0000",
       "len": 31.866,
-      "views": 2,
+      "views": 3,
       "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر"
     },
     {
       "id": "3324180744446985",
       "at": "2026-12-21T04:59:17+0000",
       "len": 46.3,
-      "views": 2,
+      "views": 3,
       "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي · الحصري · "
     },
     {
       "id": "1507959557787177",
       "at": "2026-12-21T03:37:53+0000",
       "len": 38.1,
-      "views": 9,
+      "views": 10,
       "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها"
     },
     {
       "id": "1162437053444333",
       "at": "2026-12-21T01:39:12+0000",
       "len": 40.3,
-      "views": 3,
+      "views": 4,
       "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل»"
     },
     {
@@ -82,7 +96,7 @@
       "id": "1538660961441919",
       "at": "2026-12-21T01:18:48+0000",
       "len": 44.6,
-      "views": 2,
+      "views": 3,
       "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي · الحصري · "
     },
     {
@@ -823,6 +837,138 @@
       }
     ],
     "tiktok": [
+      {
+        "id": "6b2a043b8ce2727aa120c7c5",
+        "status": "sent",
+        "sentAt": "2026-12-22T10:30:57.989Z",
+        "dueAt": "2026-12-22T10:30:00.000Z",
+        "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
+        "metricsUpdatedAt": "2026-12-22T05:01:47.954Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The total time people spent watching your video, added up over every view.",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b298cede4b3323f71855d79",
+        "status": "sent",
+        "sentAt": "2026-12-22T01:30:55.313Z",
+        "dueAt": "2026-12-22T01:30:00.000Z",
+        "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
+        "metricsUpdatedAt": "2026-12-21T20:32:45.937Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The total time people spent watching your video, added up over every view.",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
       {
         "id": "6b2944efe417e4e05b084f88",
         "status": "sent",
@@ -5379,6 +5525,24 @@
       }
     ],
     "instagram": [
+      {
+        "id": "6b29deab8ce2727aa1144ffe",
+        "status": "sent",
+        "sentAt": "2026-12-22T07:31:59.002Z",
+        "dueAt": "2026-12-22T07:30:00.000Z",
+        "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر",
+        "metricsUpdatedAt": "2026-12-22T02:21:31.925Z",
+        "metrics": null
+      },
+      {
+        "id": "6b29de1bb3b57be55d106777",
+        "status": "sent",
+        "sentAt": "2026-12-22T04:30:43.957Z",
+        "dueAt": "2026-12-22T04:30:00.000Z",
+        "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
+        "metricsUpdatedAt": "2026-12-22T02:19:07.848Z",
+        "metrics": null
+      },
       {
         "id": "6b2944eee417e4e05b084f86",
         "status": "sent",
