@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, orphans]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -47,7 +47,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
+      # the tip of main when the job starts, not the commit it was dispatched from: a run that waited behind another one
+      # must see the state that run saved, or it would schedule posts twice
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - name: System packages
@@ -81,6 +84,7 @@ jobs:
             requeue) ALIGN="${{ inputs.align }}" KEEP="${{ inputs.keep }}" node scripts/requeue.mjs && node scripts/publish.mjs ;;
             analytics) node scripts/analytics.mjs && node scripts/learn.mjs ;;
             preview) node scripts/render-passage.mjs "${{ inputs.range }}" out/preview.mp4 ;;
+            orphans) node scripts/orphans.mjs "${{ inputs.range }}" ;;
             hook-review) node scripts/review-hooks.mjs "${{ inputs.range }}" ;;
             sound-review) node scripts/review-sound.mjs 36:58 "${{ inputs.range }}" ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
