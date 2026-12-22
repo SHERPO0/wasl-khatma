@@ -294,7 +294,7 @@ async function renderMediaFor(from, part = 0) {
   let hook = null;
   if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pick(cfg.hooks.arms, LEARN.factors?.hook);
   const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name, hook });
-  if (pc !== cfg) { const last = !plan.parts || plan.part >= plan.parts - 1; state.reciterPlan[from] = { r: pc.rotation.index, to: last ? plan.indices.at(-1) : from - 0.5 }; }
+  if (pc !== cfg) state.reciterPlan[from] = { r: pc.rotation.index, to: plan.indices.at(-1) };
   const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}-${hook || 'none'}.mp4`);
   if (!fs.existsSync(file)) { const t0 = Date.now(); await renderPassage(plan.props, file); console.log(`  rendered ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
   fs.rmSync(path.join('public', plan.props.audio), { force: true });
