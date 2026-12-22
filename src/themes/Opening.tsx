@@ -15,7 +15,14 @@ const REVEAL = 0.6;
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const MAX_WORDS = { line: 6, words: 4 };
-const opened = (hook: Hook, a: PassageAyah) => (a.phrases[0] ?? []).slice(0, MAX_WORDS[hook]);
+/** the words the reciter is saying when the video starts — a video can start in the middle of a long ayah (part ٢/٢) */
+const opened = (hook: Hook, a: PassageAyah) => {
+  const all = a.phrases.flat();
+  const at = Math.max(0, all.findIndex((i) => { const w = a.words?.[i]; return !!w && a.start + (w[0] + w[1]) / 2 > 0; }));
+  const line = a.phrases.find((ph) => ph.includes(all[at])) ?? [];
+  const rest = line.slice(line.indexOf(all[at]));
+  return (rest.length >= 2 ? rest : all.slice(at, at + 3)).slice(0, MAX_WORDS[hook]);
+};
 
 /** when the large text hands over to the player (seconds) */
 export function openingEnd(hook: Hook | null | undefined, ayat: PassageAyah[]) {

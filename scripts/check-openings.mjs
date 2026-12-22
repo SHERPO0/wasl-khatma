@@ -10,7 +10,7 @@ import { planPost } from './lib/passage.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
-const CASES = [['2:26', 1, 'line', 1], ['2:26', 1, 'words', 1], ['3:1', 0, 'line', 0], ['3:1', 0, 'words', 0], ['108:1', 0, 'words', 2], ['2:27', 0, 'line', 3], ['2:27', 0, 'words', 3], ['2:282', 0, 'line', 0]];
+const CASES = [['2:26', 1, 'line', 1], ['2:26', 1, 'words', 1], ['3:1', 0, 'line', 0], ['3:1', 0, 'words', 0], ['2:282', 1, 'line', 2], ['2:27', 0, 'line', 3], ['2:27', 0, 'words', 3], ['2:282', 2, 'words', 3]];
 const report = [], plans = [];
 for (const [key, part, hook, r] of CASES) {
   process.env.RECITER_INDEX = String(r);
@@ -18,7 +18,7 @@ for (const [key, part, hook, r] of CASES) {
   plans.push(p.props);
   const a = p.props.ayat[0];
   report.push({ key, part, hook, reciter: cfg.reciters[r].short, seconds: +p.seconds.toFixed(1), ayat: p.props.ayat.map((x) => x.key), start: +a.start.toFixed(2),
-    firstWords: (a.phrases[0] || []).slice(0, 4).map((i) => [a.display[i], ...(a.words?.[i] || []).map((x) => +(x + a.start).toFixed(2))].join(' ')) });
+    firstWords: a.phrases.flat().filter((i) => a.words?.[i] && a.start + (a.words[i][0] + a.words[i][1]) / 2 > 0).slice(0, 5).map((i) => [a.display[i], ...(a.words?.[i] || []).map((x) => +(x + a.start).toFixed(2))].join(' ')) });
 }
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
 fs.mkdirSync('out/review', { recursive: true });
