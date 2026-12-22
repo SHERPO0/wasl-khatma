@@ -58,3 +58,5 @@
 {"platform":"youtube","postId":"6b2a3830080fe2ef03ae9b3b","key":"2:1-2:3","dueAt":"2026-12-22T14:05:00.000Z","slot":"16:05","reciter":"husary","hook":"line","seconds":45}
 {"platform":"instagram","postId":"6b2a4c7bb846f8e2d7885254","key":"2:29-2:29","dueAt":"2026-12-22T16:00:00.000Z","slot":"18:00","reciter":"tablawi","hook":"words","seconds":25}
 {"platform":"facebook","postId":"2807883852986263","key":"2:29-2:29","dueAt":"2026-12-22T16:00:00.000Z","slot":"18:00","reciter":"tablawi","hook":"words","seconds":25}
+{"platform":"instagram","postId":"6b2a804e819b3ab22ac18805","key":"2:30-2:30","dueAt":"2026-12-22T18:30:00.000Z","slot":"20:30","reciter":"husary","hook":"line","seconds":54}
+{"platform":"tiktok","postId":"6b2a8099eaf3700089979ee3","key":"2:29-2:29","dueAt":"2026-12-22T18:30:00.000Z","slot":"20:30","reciter":"tablawi","hook":"words","seconds":25}
