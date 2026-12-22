@@ -338,7 +338,7 @@
   },
   "audioProfile": "warm",
   "hooks": {
-    "enabled": false,
+    "enabled": true,
     "arms": [
       "line",
       "words"
