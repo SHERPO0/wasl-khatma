@@ -48,7 +48,7 @@
   "views": 16
  },
  "facebook|1147540791456956": {
-  "views": 0
+  "views": 1
  },
  "facebook|1178944701164169": {
   "views": 4
@@ -57,8 +57,8 @@
   "views": 7
  },
  "youtube|6b28e21e3f4646b74e227974": {
-  "views": 411,
-  "reactions": 33,
+  "views": 420,
+  "reactions": 35,
   "comments": 0
  },
  "tiktok|6b298cede4b3323f71855d79": {
@@ -216,11 +216,11 @@
   "watch": 0
  },
  "instagram|6b287e77f2c012c1b794d8ea": {
-  "views": 117,
+  "views": 119,
   "reactions": 11,
   "comments": 0,
   "shares": 0,
-  "watch": 3.3
+  "watch": 3.27
  },
  "instagram|6b287deff2c012c1b794ac22": {
   "views": 2,
@@ -237,7 +237,7 @@
   "watch": 3.76
  },
  "facebook|1486819489586311": {
-  "views": 0
+  "views": 2
  },
  "instagram|6b2a4c7bb846f8e2d7885254": {
   "views": 1,
@@ -247,11 +247,11 @@
   "watch": 1.09
  },
  "instagram|6b29deab8ce2727aa1144ffe": {
-  "views": null,
+  "views": 1,
   "reactions": 0,
   "comments": 0,
   "shares": 0,
-  "watch": 0.83
+  "watch": 1.24
  },
  "instagram|6b29de1bb3b57be55d106777": {
   "views": 3,
@@ -275,6 +275,51 @@
   "watch": 4.2
  },
  "instagram|6b292a2c4241eed151a489a1": {
+  "views": 0,
+  "reactions": 0,
+  "comments": 0,
+  "shares": 0,
+  "watch": 0
+ },
+ "facebook|3076895222653367": {
+  "views": 2
+ },
+ "facebook|1203029835532200": {
+  "views": 1
+ },
+ "facebook|1931653541338703": {
+  "views": 2
+ },
+ "facebook|1480504763681799": {
+  "views": 1
+ },
+ "youtube|6b2a3830080fe2ef03ae9b3b": {
+  "views": 1681,
+  "reactions": 161,
+  "comments": 1
+ },
+ "tiktok|6b2a37a3080fe2ef03ae5c3a": {
+  "views": 92,
+  "reactions": 29,
+  "comments": 0,
+  "shares": 0,
+  "watch": 2.48
+ },
+ "tiktok|6b2a043b8ce2727aa120c7c5": {
+  "views": 0,
+  "reactions": 0,
+  "comments": 0,
+  "shares": 0,
+  "watch": 0
+ },
+ "instagram|6b2b274ba30292cd833bdb93": {
+  "views": 0,
+  "reactions": 0,
+  "comments": 0,
+  "shares": 0,
+  "watch": 0
+ },
+ "instagram|6b2a804e819b3ab22ac18805": {
   "views": 0,
   "reactions": 0,
   "comments": 0,
