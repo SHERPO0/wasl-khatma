@@ -122,14 +122,7 @@
     },
     "youtube": {
       "next": 16,
-      "scheduled": [
-        {
-          "key": "2:7-2:9",
-          "dueAt": "2026-12-24T14:05:00.000Z",
-          "postId": "6b2cdb4bcf4001168b65d915",
-          "ok": true
-        }
-      ],
+      "scheduled": [],
       "part": 0,
       "dayStart": {
         "date": "2026-12-25",
@@ -157,7 +150,9 @@
           "id": "kahf-2026-12-25-1",
           "key": "18:1-18:3",
           "dueAt": "2026-12-25T14:05:00.000Z",
-          "postId": "6b2e71e820526577bb5b86a2"
+          "postId": "6b2e71e820526577bb5b86a2",
+          "sentAt": "2026-12-25T14:08:54.299Z",
+          "ok": true
         }
       ]
     },
