@@ -1,5 +1,6 @@
 // Renders one passage in the «wasl player» design to an mp4.
 //   node scripts/render-passage.mjs 36:50-36:59 [out/passage.mp4]
+//   node scripts/render-passage.mjs 2:49+line+tablawi    the post that starts there, with this opening and reciter
 import fs from 'node:fs';
 import path from 'node:path';
 import { bundle } from '@remotion/bundler';
@@ -7,9 +8,11 @@ import { renderMedia, selectComposition } from '@remotion/renderer';
 import { loadConfig } from './lib/config.mjs';
 import { buildPassageProps, planPost } from './lib/passage.mjs';
 
-const [range = '36:50-36:59', outArg] = process.argv.slice(2);
+const [asked = '36:50-36:59', outArg] = process.argv.slice(2);
+const [range, hook = null, voice = null] = asked.split('+');
 const [fromKey, toKey = fromKey] = range.split('-');
 const cfg = loadConfig();
+if (voice) cfg.rotation = { ...cfg.rotation, index: Math.max(0, cfg.reciters.findIndex((r) => r.id.startsWith(voice))) };
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
 const i0 = ayahs.findIndex((a) => a.key === fromKey), i1 = ayahs.findIndex((a) => a.key === toKey);
 if (i0 < 0 || i1 < i0) throw new Error(`bad range ${range}`);
@@ -22,7 +25,7 @@ const out = outArg || `out/${name}.mp4`;
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const t0 = Date.now();
 // a single key (e.g. 36:50) = exactly what the publisher would post from there (under a minute, rotating reciters)
-const props = range.includes('-') ? await buildPassageProps(list, cfg, { name }) : (await planPost(ayahs, i0, cfg, { name })).props;
+const props = range.includes('-') ? await buildPassageProps(list, cfg, { name }) : (await planPost(ayahs, i0, cfg, { name, hook })).props;
 console.log(`▶ ${range}: ${list.length} ayat · ${props.duration.toFixed(1)} s`);
 const bx = process.env.CHROME_PATH ? { browserExecutable: process.env.CHROME_PATH } : {};
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
