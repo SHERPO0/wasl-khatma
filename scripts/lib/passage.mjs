@@ -3,10 +3,11 @@
 // the photo and the name change with each ayah; a long ayah cut into parts keeps its one reciter.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { buildClipAudio, probeDuration, speechBounds } from './audio.mjs';
 import { pickFair, tally } from './learn.mjs';
 import { buildTimeline } from './timing.mjs';
+import { breakCost } from './quran.mjs';
 
 const BASMALA = ['بِسۡمِ', 'ٱللَّهِ', 'ٱلرَّحۡمَٰنِ', 'ٱلرَّحِيمِ'];
 const strip = (s) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/g, '').replace(/ٱ/g, 'ا');
@@ -69,7 +70,7 @@ function lagOf(a, b) {
  * between ayat.
  */
 const PROFILES = {
-  standard: { chain: 'loudnorm=I=-16:TP=-1.5:LRA=11', gap: 0, fadeIn: 0, fadeOut: 0 },
+  standard: { chain: 'loudnorm=I=-16:TP=-1.5:LRA=11', gap: 0, fadeIn: 0 },
   warm: {
     chain: [
       'highpass=f=70',                                   // rumble and handling noise
@@ -80,7 +81,7 @@ const PROFILES = {
       'acompressor=threshold=-22dB:ratio=2:attack=20:release=250:makeup=1.5', // softer peaks, steadier level
       'loudnorm=I=-14:TP=-1.5:LRA=9',
     ].join(','),
-    gap: 0.45, fadeIn: 0.3, fadeOut: 0.9,
+    gap: 0.55, fadeIn: 0.3,
   },
 };
 export const audioProfile = (cfg) => PROFILES[process.env.AUDIO_PROFILE || cfg.audioProfile || 'standard'] || PROFILES.standard;
@@ -118,34 +119,77 @@ export async function ayahClip(ayah, cfg) {
 }
 
 const STOP_SIGN = /[\u06D6-\u06D8\u06DA\u06DB]$/;
-/**
- * Cuts a long ayah into `parts` pieces, always between two words: at a breath of the reciter near the equal share, rather at
- * a stop sign of the mushaf, and never so far from it that a piece runs over a minute.
- */
-export function partCuts(clip, parts, maxSeconds = 58) {
-  const { ayah, audio, timing } = clip;
-  const d = audio.duration, share = d / parts;
-  const reach = Math.min((maxSeconds - share) / 2, share * 0.4);
-  const gaps = timing.words.slice(0, -1).map(([, e], i) => ({ i, a: e, b: Math.max(e, timing.words[i + 1][0]) }))
-    .map((g) => ({ ...g, t: (g.a + g.b) / 2, len: g.b - g.a, stop: STOP_SIGN.test(ayah.display[g.i]) }));
-  const cuts = [{ t: 0 }];
-  for (let j = 1; j < parts; j++) {
-    const target = share * j;
-    const cost = (g) => Math.abs(g.t - target) / share + (g.len >= 0.2 ? 0 : 0.6) - (g.stop ? 0.2 : 0) - Math.min(g.len, 1) * 0.1;
-    const near = gaps.filter((g) => Math.abs(g.t - target) <= reach && g.t > cuts.at(-1).t + 5);
-    const pool = near.length ? near : [...gaps].sort((x, y) => Math.abs(x.t - target) - Math.abs(y.t - target)).slice(0, 1);
-    cuts.push([...pool].sort((x, y) => cost(x) - cost(y))[0]);
-  }
-  return [...cuts, { t: d }];
+const fileOf = (clip) => path.join('public', clip.audio.file);
+
+/** loudness of a clip in 10 ms steps, with the level of the voice and of the recording's own background */
+function levels(clip) {
+  if (clip.levels) return clip.levels;
+  const env = envelope(fileOf(clip));
+  const sorted = [...env].sort((a, b) => a - b);
+  const voice = sorted[Math.floor(env.length * 0.7)] || 1, noise = sorted[Math.floor(env.length * 0.04)] || 0;
+  const at = (i, w = 4) => { let q = 0, n = 0; for (let k = i - w; k <= i + w; k++) if (env[k] !== undefined) { q += env[k]; n++; } return n ? q / n : 0; };
+  return (clip.levels = { n: env.length, at, quiet: Math.max(noise * 1.8, voice * 0.12), still: Math.max(noise * 1.5, voice * 0.045) });
 }
 
-/** when the voice ends inside a clip: its last word, or where the silence after it begins (echo included), whichever is later */
-export function voiceEnd(clip) {
-  const d = clip.audio.duration;
-  const word = clip.timing.words?.at(-1)?.[1] ?? 0;
-  const quiet = speechBounds(path.join('public', clip.audio.file), d).end;
-  return Math.min(d, quiet < d - 0.01 ? Math.max(word, quiet) : word ? word + 0.15 : d);
+/** the quietest moment around each word's end, and how long that quiet lasts: where the reciter really pauses */
+function pausesOf(clip) {
+  const { n, at, quiet } = levels(clip);
+  const w = clip.timing.words;
+  return w.slice(0, -1).map(([, end], i) => {
+    const next = Math.max(end, w[i + 1][0]);
+    let best = Math.round(end * 100), v = Infinity;
+    for (let f = Math.round((end - 0.25) * 100); f <= (Math.min(next, end + 1.2) + 0.2) * 100; f++) { const x = at(f); if (x < v) { v = x; best = f; } }
+    let a = best, b = best;
+    if (v <= quiet) { while (a > 0 && at(a - 1) <= quiet) a--; while (b < n - 1 && at(b + 1) <= quiet) b++; }
+    // a long gap in the timing that is not silent: the reciter went back a few words after his breath
+    return { i, t: (a + b) / 200, len: (b - a) / 100, stop: STOP_SIGN.test(clip.ayah.display[i]), again: next - end > Math.max(2, (b - a) / 100 + 1.2) };
+  });
 }
+
+/**
+ * Cuts a long ayah into pieces under a minute: always between two words, where the reciter pauses, best at a stop sign of the
+ * mushaf, never after a word that leans on the next one, and in as few, as even pieces as that allows.
+ */
+export function partCuts(clip, maxSeconds = 58) {
+  const d = clip.audio.duration, end = Math.min(d, voiceBounds(clip).end + TAIL);
+  const pts = [{ t: 0 }, ...pausesOf(clip), { t: end }];
+  const share = end / Math.ceil(end / (maxSeconds - 6));
+  const cost = (p) => (p.len >= 0.2 ? 0 : p.len >= 0.1 ? 0.8 : 3) + (p.stop ? 0 : 0.35 + Math.max(0, breakCost(clip.ayah.words, p.i))) + (p.again ? 0.6 : 0) - Math.min(p.len || 0, 1) * 0.1;
+  const best = [{ c: 0, from: -1 }];
+  for (let k = 1; k < pts.length; k++) {
+    best[k] = { c: Infinity, from: 0 };
+    for (let s = k - 1; s >= 0; s--) {
+      const len = pts[k].t - pts[s].t;
+      if (len > maxSeconds) break;
+      const c = best[s].c + 0.5 + ((len - share) / share) ** 2 * 0.8 + (len < 12 ? 1 : 0) + (k < pts.length - 1 ? cost(pts[k]) : 0);
+      if (c < best[k].c) best[k] = { c, from: s };
+    }
+  }
+  const out = [];
+  for (let k = pts.length - 1; k >= 0; k = best[k].from) out.unshift(pts[k]);
+  return out;
+}
+
+const TAIL = 0.6; // seconds kept after the last word, faded
+/**
+ * Where the voice starts and ends inside a clip's file: when its level rises over the recording's own background for the first
+ * time and falls back for the last (the echo of the last word included), never inside the timed words.
+ */
+export function voiceBounds(clip) {
+  if (clip.voice) return clip.voice;
+  const { n, at, still } = levels(clip);
+  const d = clip.audio.duration, w = clip.timing.words || [];
+  let a = 0, b = n - 1;
+  while (a < n && !(at(a, 1) > still && at(a + 3, 1) > still)) a++;
+  while (b > a && !(at(b, 1) > still && at(b - 3, 1) > still)) b--;
+  const first = clip.audio.basmalahEnd ? 0 : w[0]?.[0] ?? 0, last = w.at(-1)?.[1] ?? d;
+  return (clip.voice = { start: Math.max(0, clip.audio.basmalahEnd ? a / 100 : Math.min(a / 100, first)), end: Math.min(d, Math.max((b + 1) / 100, last)) });
+}
+/** the piece of a clip's file that goes in the video: the voice with a breath around it, not the dead air some recordings have */
+const pieceOf = (clip, { first = false, last = false, hook = false } = {}) => {
+  const v = voiceBounds(clip);
+  return { a: first && !hook ? 0 : Math.max(0, v.start - (first ? 0.06 : 0.15)), b: Math.min(clip.audio.duration, v.end + (last ? TAIL : 0.35)) };
+};
 
 /**
  * clips: from ayahClip(), consecutive ayat of one surah.  window: [a, b] seconds (only for one long ayah's part).
@@ -157,15 +201,19 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
   const inputs = clips.flatMap((c) => ['-i', path.join('public', c.audio.file)]);
   const P = audioProfile(cfg);
   const gap = window ? 0 : P.gap;
-  const norm = clips.map((_, i) => `[${i}:a]${P.chain},aresample=48000${gap && i < clips.length - 1 ? `,apad=pad_dur=${gap}` : ''}[n${i}]`).join(';');
+  const pieces = clips.map((c, i) => (window ? { a: 0, b: c.audio.duration } : pieceOf(c, { first: i === 0, last: i === clips.length - 1, hook })));
+  const norm = clips.map((_, i) => `[${i}:a]${window ? '' : `atrim=${pieces[i].a.toFixed(3)}:${pieces[i].b.toFixed(3)},asetpts=PTS-STARTPTS,`}${P.chain},aresample=48000${gap && i < clips.length - 1 ? `,apad=pad_dur=${gap}` : ''}[n${i}]`).join(';');
   const cat = `${clips.map((_, i) => `[n${i}]`).join('')}concat=n=${clips.length}:v=0:a=1[c]`;
-  const total = clips.reduce((s, c) => s + c.audio.duration, 0) + gap * (clips.length - 1);
-  // the fade starts only after the last word has fully ended; a recording that stops right on it gets a short tail
-  const spoken = window ? 0 : total - clips.at(-1).audio.duration + voiceEnd(clips.at(-1));
-  const fadeAt = Math.max(0, total - (P.fadeOut || 0), spoken + 0.05);
-  const pad = Math.max(0, fadeAt + 0.45 - total);
-  const ends = P.fadeIn ? `apad=pad_dur=${pad.toFixed(3)},afade=t=in:d=${hook ? 0.03 : P.fadeIn},afade=t=out:st=${fadeAt.toFixed(3)}:d=${(total + pad - fadeAt).toFixed(3)}` : 'anull';
-  const trim = window ? `;[c]atrim=${window[0].toFixed(3)}:${window[1].toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.06,afade=t=out:st=${Math.max(0, window[1] - window[0] - 0.1).toFixed(3)}:d=0.1[a]` : `;[c]${ends}[a]`;
+  const total = pieces.reduce((s, p) => s + p.b - p.a, 0) + gap * (clips.length - 1);
+  // the closing fade starts only when the last word has fully ended; a recording that stops right on it gets a short tail
+  const lastVoice = voiceBounds(clips.at(-1)).end;
+  const closes = !window || window[1] > lastVoice; // the last part of a long ayah ends like any other video
+  const len = window ? window[1] - window[0] : total;
+  const spoken = window ? lastVoice - window[0] : total - (pieces.at(-1).b - lastVoice);
+  const fadeAt = closes ? spoken + 0.05 : len - 0.1;
+  const pad = closes ? Math.max(0, spoken + TAIL - len) : 0;
+  const cutOut = window ? `atrim=${window[0].toFixed(3)}:${window[1].toFixed(3)},asetpts=PTS-STARTPTS,` : '';
+  const trim = `;[c]${cutOut}apad=pad_dur=${pad.toFixed(3)},afade=t=in:d=${hook || window ? 0.04 : P.fadeIn || 0.04},afade=t=out:st=${Math.max(0, fadeAt).toFixed(3)}:d=${(len + pad - fadeAt).toFixed(3)}[a]`;
   execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...inputs, '-filter_complex', `${norm};${cat}${trim}`, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', out]);
 
   // with an opening, the voice starts on the first frame: cut the silence before it (never the recitation itself)
@@ -182,17 +230,18 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
   const ayat = [];
   let t = 0;
   const shift = (window ? window[0] : 0) + lead;
-  for (const { ayah, audio, timing, reciter } of clips) {
+  for (const [i, { ayah, audio, timing, reciter }] of clips.entries()) {
     const b = audio.basmalahEnd || 0;
+    t -= pieces[i].a; // times below are on the clip's own file
     const who = { reciterName: reciter.name, photo: photoOf(reciter) };
-    if (b > 0) ayat.push({ key: `basmala-${ayah.surah}`, ayah: ayah.ayah, start: t - shift, end: t + b - shift, display: BASMALA, phrases: [[0, 1, 2, 3]], words: spread(BASMALA, b), ...who });
+    if (b > 0) ayat.push({ key: `basmala-${ayah.surah}`, ayah: ayah.ayah, start: t - shift, end: t + b - shift, display: BASMALA, phrases: [[0, 1, 2, 3]], groups: [[0, 1], [2], [3]], words: spread(BASMALA, b), ...who });
     ayat.push({
-      key: ayah.key, ayah: ayah.ayah, start: t + b - shift, end: t + audio.duration - shift,
+      key: ayah.key, ayah: ayah.ayah, start: t + b - shift, end: t + pieces[i].b - shift,
       display: ayah.display, phrases: ayah.phrases, groups: ayah.groups,
       words: timing.words.map(([s, e]) => [Math.max(0, s - b), Math.max(0.05, e - b)]),
       ...who,
     });
-    t += audio.duration + gap;
+    t += pieces[i].b + gap;
   }
   const duration = probeDuration(out);
   const f = cfg.visual.font;
@@ -218,10 +267,11 @@ export function passagePropsFromClips(clips, cfg, { name = 'passage', window = n
  */
 export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, name = 'post', upTo = Infinity, hook = null } = {}) {
   const first = await ayahClip(ayahs[from], cfg);
-  if (first.audio.duration > maxSeconds) {
-    const parts = Math.ceil(first.audio.duration / (maxSeconds - 6));
+  const lengthOf = (c, o) => { const p = pieceOf(c, o); return p.b - p.a; };
+  if (lengthOf(first, { first: true, last: true, hook }) > maxSeconds) {
+    const cuts = partCuts(first, maxSeconds);
+    const parts = cuts.length - 1;
     const p = Math.min(part, parts - 1);
-    const cuts = partCuts(first, parts, maxSeconds);
     const window = [cuts[p].t, cuts[p + 1].t];
     const label = `(${'٠١٢٣٤٥٦٧٨٩'[p + 1] ?? p + 1}/${'٠١٢٣٤٥٦٧٨٩'[parts] ?? parts})`;
     const props = passagePropsFromClips([first], cfg, { name, window, partLabel: label, hook });
@@ -232,11 +282,11 @@ export async function planPost(ayahs, from, cfg, { part = 0, maxSeconds = 58, na
   }
   const clips = [first];
   const gap = audioProfile(cfg).gap;
-  let total = first.audio.duration;
+  let total = lengthOf(first, { first: true, hook });
   for (let i = from + 1; i < ayahs.length && i <= upTo && ayahs[i].surah === ayahs[from].surah; i++) {
     const c = await ayahClip(ayahs[i], cfg);
-    if (total + gap + c.audio.duration > maxSeconds) { fs.rmSync(path.join('public', c.audio.file), { force: true }); break; }
-    clips.push(c); total += gap + c.audio.duration;
+    if (total + gap + lengthOf(c, { last: true }) > maxSeconds) { fs.rmSync(path.join('public', c.audio.file), { force: true }); break; }
+    clips.push(c); total += gap + lengthOf(c);
   }
   const props = passagePropsFromClips(clips, cfg, { name, hook });
   for (const c of clips) fs.rmSync(path.join('public', c.audio.file), { force: true });
