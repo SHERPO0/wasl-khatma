@@ -16,10 +16,11 @@ export function specialsOn(cfg, date, platform) {
   const out = [];
   for (const s of cfg.specials?.items || []) {
     if (s.enabled === false || s.weekday !== weekday) continue;
-    const only = s[platform]; // e.g. youtube: { post: 0, time: "11:00" } where the platform takes one video a day
+    // youtube: { post: 0, time: "daily" } — a platform that takes one video per 24 hours gets this one, at its usual daily time
+    const only = s[platform];
     s.posts.forEach((p, k) => {
       if (only && only.post !== k) return;
-      const time = only?.time || p.time;
+      const time = only ? (only.time === 'daily' ? cfg.platforms[platform].times[0] : only.time) : p.time;
       const [untilTime, plus] = s.until.split('+'); // "04:00+1" = 4 am the next day
       const until = zonedToUtcIso(addDays(date, plus ? Number(plus) : 0), untilTime, tz);
       out.push({ id: `${s.id}-${date}-${k + 1}`, special: s, post: p, k, date, time, single: Boolean(only) || s.posts.length === 1, dueAt: zonedToUtcIso(date, time, tz), until });

@@ -12,7 +12,7 @@ import { letterCount, toArabicDigits } from './lib/quran.mjs';
 import { publishReel, reelStatus } from './lib/facebook.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { account, enums, inputFields, queryFields, gql, dailyLimits, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
+import { account, enums, inputFields, queryFields, gql, channelPosts, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
 import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
@@ -360,8 +360,11 @@ async function buildMedia(platform, from, dueIso, part = 0) {
 // A post that failed at send time (lost authorization, rejected video…) rewinds its platform to that passage,
 // removes the posts queued after it (order is sacred) and, for an authorization problem, pauses the platform
 // for 6 hours (then it tries again by itself; reconnecting the channel in Buffer fixes it for good).
-const failed = [];
+const failed = [];   // problems that need a look: the run ends red and GitHub sends a mail
+const healed = [];   // problems this run already fixed by itself (scheduled again): only logged
 const paused = new Set();
+const specialTrouble = new Map(); // fixed videos that failed at send time: settled below, once we know if they can go out again
+const isLimit = (msg) => /posting limit|limit of \d+ posts|per 24 hours/i.test(msg || '');
 if (!dry && !process.env.MOCK_BUFFER) {
   const isDue = (x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000;
   const bufferIds = Object.entries(state.platforms).filter(([p]) => p !== 'facebook').flatMap(([, st]) => st.scheduled.filter(isDue).map((x) => x.postId));
@@ -373,6 +376,7 @@ if (!dry && !process.env.MOCK_BUFFER) {
     for (const x of due) {
       const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : statuses[x.postId];
       if (!p) continue;
+      if (p.sentAt) x.sentAt = p.sentAt;
       if (p.status === 'sent') { x.ok = true; continue; }
       if (p.status !== 'error') continue;
       const msg = p.error?.message || 'unknown error';
@@ -382,8 +386,10 @@ if (!dry && !process.env.MOCK_BUFFER) {
       st.next = ayahs.findIndex((a) => a.key === x.key.split(/[-#]/)[0]);
       st.part = x.key.includes('#') ? Number(x.key.split('#')[1].split('/')[0]) - 1 : 0;
       st.dayStart = undefined;
-      failed.push(`${platform} ${x.key}: ${msg.slice(0, 140)}`);
-      if (/authori|reconnect|permission|token|expired/i.test(msg)) {
+      // the failed copy would stay in Buffer with a «Retry» button; it is posted again from here, so it is removed there
+      if (platform !== 'facebook') await deletePost(x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
+      (isLimit(msg) ? healed : failed).push(`${platform} ${x.key}: ${msg.slice(0, 140)}`);
+      if (!isLimit(msg) && /authori|reconnect|permission|token|expired/i.test(msg)) {
         st.paused = { until: new Date(now + 6 * 3600000).toISOString(), reason: msg.slice(0, 120) };
         paused.add(platform);
       }
@@ -396,21 +402,85 @@ if (!dry && !process.env.MOCK_BUFFER) {
   const sStat = all.length ? await postStatuses(all.filter((a) => a.platform !== 'facebook').map((a) => a.x.postId)) : {};
   for (const { platform, x } of all) {
     const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : sStat[x.postId];
+    if (p?.sentAt) x.sentAt = p.sentAt;
     if (p?.status === 'sent') x.ok = true;
-    else if (p?.status === 'error') { x.failed = true; console.error(`  ✖ ${platform} ${x.id} failed at send time: ${p.error?.message}`); failed.push(`${platform} ${x.id}: ${String(p.error?.message).slice(0, 140)}`); }
+    else if (p?.status === 'error') {
+      const msg = String(p.error?.message);
+      x.failed = true;
+      if (isLimit(msg)) x.limit = true; // too soon after another post, not a problem with the video: does not count as a try
+      console.error(`  ✖ ${platform} ${x.id} failed at send time: ${msg}`);
+      if (platform !== 'facebook') await deletePost(x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
+      specialTrouble.set(`${platform} ${x.id}`, msg.slice(0, 140));
+    }
   }
   fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
 }
 
+// ── Buffer's limits are per rolling 24 hours, not per calendar day ─────────────────────────────────────
+// YouTube on the free plan: 1 Short in any 24 hours (config: platforms.youtube.maxPer24h; 3 on a paid plan). A post that
+// breaks it is accepted when scheduled and fails when its time comes, so the spacing is checked here, against the
+// channel's real history in Buffer. Buffer forgives a previous post that went out a few minutes late, so the same
+// time every day is fine: times are compared by when posts were due.
+const H24 = DAY;
+const busy = {}; // platform → times (ms) of posts that went out in the last two days or are queued
+async function loadBusy(platform, channel) {
+  if (busy[platform]) return busy[platform];
+  const st = state.platforms[platform] || {};
+  const own = [...(st.scheduled || []), ...(st.specials || []).filter((x) => !x.failed)].map((x) => new Date(x.dueAt).getTime());
+  let live = [];
+  if (!process.env.MOCK_BUFFER && !channel.direct) {
+    try { live = (await channelPosts(org.id, channel.id)).map((p) => new Date(p.dueAt || p.sentAt).getTime()); }
+    catch (e) { console.warn(`${platform}: could not read the channel's history (${e.message.slice(0, 100)}), using our own record`); }
+  }
+  return (busy[platform] = [...new Set(live.length ? live : own)].filter((t) => t > now - 2 * DAY).sort((a, b) => a - b));
+}
+/** the first moment from `t` on that keeps every 24-hour window within the limit, or null if that is more than `slack` later */
+function nextFree(platform, t, slack) {
+  const max = cfg.platforms[platform]?.maxPer24h;
+  if (!max) return t;
+  const times = busy[platform] || [];
+  const ok = (x) => [x, ...times.filter((u) => u > x && u < x + H24)].every((end) => [...times, x].filter((u) => u > end - H24 && u <= end).length <= max);
+  for (const c of [t, ...times.map((u) => u + H24).filter((u) => u > t).sort((a, b) => a - b)]) { if (c > t + slack) return null; if (ok(c)) return c; }
+  return null;
+}
+const SLACK = 20 * 60000; // a slot may move this much to keep the distance; more than that and the day is skipped
+
 // ── Which slots to fill ─────────────────────────────────────────────────────────────────────────────
-const jobs = [];
 const today = todayIn(cfg.schedule.timezone);
 const tomorrow = todayIn(cfg.schedule.timezone, 1);
+const active = []; // platforms that can post now: [platform, settings, channel, state]
 for (const [platform, p] of Object.entries(cfg.platforms)) {
   if (!p.enabled || paused.has(platform)) continue;
   const channel = channels.find((c) => c.service === SERVICE[platform] && !c.isDisconnected);
   if (!channel) { console.warn(`no connected Buffer channel for ${platform}, skipped`); continue; }
-  const st = (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] });
+  active.push([platform, p, channel, (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] })]);
+}
+
+// 1) the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)
+const specialJobs = [];
+for (const [platform, p, channel, st] of active) {
+  st.specials = (st.specials || []).filter((x) => new Date(x.dueAt).getTime() > now - 8 * DAY);
+  for (const x of [todayIn(cfg.schedule.timezone, -1), today, tomorrow].flatMap((d) => specialsOn(cfg, d, platform))) {
+    const mine = st.specials.filter((y) => y.id === x.id);
+    if (mine.some((y) => !y.failed) || mine.filter((y) => !y.limit).length >= 2 || mine.length >= 5) continue; // done, or already tried twice
+    let t = Math.max(new Date(x.dueAt).getTime(), now + 12 * 60000);
+    if (t > now + HORIZON_H * 3600000 || t > new Date(x.until).getTime()) continue;
+    if (p.maxPer24h) {
+      await loadBusy(platform, channel);
+      const f = nextFree(platform, t, new Date(x.until).getTime() - t); // may move as late as the video still makes sense
+      if (f === null) { console.warn(`${platform}: ${x.id} does not fit: ${p.maxPer24h} post(s) per 24 h and another one is too close`); continue; }
+      t = f; busy[platform].push(t);
+    }
+    specialJobs.push({ platform, channel, dueAt: new Date(t).toISOString(), x });
+    if (specialTrouble.has(`${platform} ${x.id}`)) { healed.push(`${platform} ${x.id}: ${specialTrouble.get(`${platform} ${x.id}`)} → again at ${new Date(t).toISOString()}`); specialTrouble.delete(`${platform} ${x.id}`); }
+  }
+}
+for (const [k, msg] of specialTrouble) failed.push(`${k}: ${msg}`); // could not be planned again in its day
+specialJobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+
+// 2) the khatma
+const jobs = [];
+for (const [platform, p, channel, st] of active) {
   st.scheduled = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now - DAY); // keep a day of history
   // Khatmas run back to back forever: when one ends, the next starts from Al-Fatiha on the next run.
   if (st.next >= TOTAL) { st.khatma = (st.khatma || 1) + 1; st.next = 0; st.part = 0; st.dayStart = undefined; console.log(`${platform}: khatma ${st.khatma - 1} complete — starting khatma ${st.khatma}`); }
@@ -419,7 +489,6 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   let free = MAX_QUEUE - pending;
   const lastDue = Math.max(now + 12 * 60000, ...st.scheduled.filter((s) => !s.failed).map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
   const left = isShort(platform) ? shortLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
-  const youtube = platform === 'youtube';
   const used = {};
   const todaySlots = daySlots(today, left, p.dailyCap, platform);
   const slots = [...todaySlots, ...daySlots(tomorrow, left - todaySlots.length, p.dailyCap, platform)]
@@ -430,51 +499,45 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
       if (used[d] >= p.dailyCap - specialsOn(cfg, d, platform).length) return false;
       used[d]++; return true;
     });
-  for (const dueAt of slots) { if (free-- <= 0) break; jobs.push({ platform, channel, dueAt }); }
+  for (const iso of slots) {
+    if (free-- <= 0) break;
+    let t = new Date(iso).getTime();
+    if (p.maxPer24h) {
+      await loadBusy(platform, channel);
+      const f = nextFree(platform, t, SLACK);
+      if (f === null) { console.warn(`${platform}: slot ${iso} skipped: another post is less than 24 h before it (${p.maxPer24h} per 24 h)`); continue; }
+      t = f; busy[platform].push(t);
+    }
+    jobs.push({ platform, channel, dueAt: new Date(t).toISOString() });
+  }
 }
 jobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
-// the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)
-const specialJobs = [];
-for (const [platform, p] of Object.entries(cfg.platforms)) {
-  if (!p.enabled || paused.has(platform)) continue;
-  const channel = channels.find((c) => c.service === SERVICE[platform] && !c.isDisconnected);
-  if (!channel) continue;
-  const st = state.platforms[platform];
-  st.specials = (st.specials || []).filter((x) => new Date(x.dueAt).getTime() > now - 8 * DAY);
-  for (const x of [todayIn(cfg.schedule.timezone, -1), today, tomorrow].flatMap((d) => specialsOn(cfg, d, platform))) {
-    const mine = st.specials.filter((y) => y.id === x.id);
-    if (mine.some((y) => !y.failed) || mine.length >= 2) continue; // done, or already tried twice
-    const t = Math.max(new Date(x.dueAt).getTime(), now + 12 * 60000);
-    if (t > now + HORIZON_H * 3600000 || t > new Date(x.until).getTime()) continue;
-    const dueAt = new Date(t).toISOString();
-    if (platform === 'youtube' && localDate(dueAt) !== x.date) continue; // YouTube's one a day belongs to the next day by then
-    specialJobs.push({ platform, channel, dueAt, x });
-  }
-}
 console.log(`${dry ? '[dry run] ' : ''}${jobs.length} posts to schedule · ${passages.length} passages in the khatma`);
 if (specialJobs.length) console.log(`fixed weekly videos: ${specialJobs.map((j) => `${j.platform} ${j.x.id} at ${j.dueAt}`).join(' · ')}`);
-if (!jobs.length && !specialJobs.length) { if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers)); if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
+
+/** the end of every run: what healed is only logged; what needs a person turns the run red (GitHub mails it) */
+async function finish(done = []) {
+  if (!dry) fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+  if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers));
+  for (const h of healed) console.log(`healed: ${h}`);
+  const progress = Object.entries(state.platforms).map(([p, s]) => `${p}: ${s.next}/${TOTAL}`).join(' · ');
+  if (done.length || failed.length) await notify(`📖 وصل: اتجدول ${done.length}${failed.length ? ` · فشل ${failed.length}\n${failed.join('\n')}` : ''}\n${progress}`);
+  if (failed.length) { console.error(`needs a look:\n  ${failed.join('\n  ')}`); process.exitCode = 1; }
+}
+if (!jobs.length && !specialJobs.length) { await finish(); process.exit(); }
 
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
-// Buffer's per-day posting limits, read for the day of each post (not just today)
-const limits = {};
-if (!dry) {
-  const ids = [...new Set([...jobs, ...specialJobs].filter((j) => !j.channel.direct && j.platform === 'youtube').map((j) => j.channel.id))]; // only YouTube's Buffer limit is tight; our own caps keep the rest well under theirs (saves API quota)
-  for (const d of ids.length ? [...new Set([...jobs, ...specialJobs].filter((j) => j.platform === 'youtube').map((j) => localDate(j.dueAt)))] : []) {
-    const l = await dailyLimits(ids, d);
-    for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
-  }
-}
+/** rendering takes minutes: a time that has nearly passed by now moves to a couple of minutes ahead */
+const stillAhead = (iso) => new Date(Math.max(new Date(iso).getTime(), Date.now() + 2 * 60000)).toISOString();
 const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds), ...(job.x ? { special: job.x.special.id } : {}) }); };
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
 const done = [];
-specialJobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 const specialMedia = new Map();
 for (const job of specialJobs) {
-  const { platform, channel, dueAt, x } = job;
+  const { platform, channel, x } = job;
+  let { dueAt } = job;
   const st = state.platforms[platform];
   try {
-    if (limits[`${channel.id}|${localDate(dueAt)}`]?.isAtLimit) { console.warn(`${platform}: Buffer daily posting limit reached for ${localDate(dueAt)}, ${x.id} skipped`); continue; }
     if (dry) { console.log(`  would schedule ${x.id} (${x.post.range}) on ${platform} at ${dueAt} · ${reciterOrder(cfg, x).map((r) => cfg.reciters[r].short)[0]} · ${openingOf(cfg, x)}`); continue; }
     if (!specialMedia.has(x.id)) specialMedia.set(x.id, await renderSpecial(x));
     const m = specialMedia.get(x.id);
@@ -482,6 +545,7 @@ for (const job of specialJobs) {
     const cc = captionCfg(cfg, x);
     const cap = chunkCaptions(list, { ...cc, reciter: { ...cc.reciter, nameOnScreen: `بصوت الشيخ ${m.reciters[0]}` } });
     cap.ytTitle = `${x.special.ytTitle} #shorts`.slice(0, 100);
+    dueAt = job.dueAt = stillAhead(dueAt);
     let postId;
     if (platform === 'facebook') postId = (await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt })).videoId;
     else {
@@ -505,7 +569,6 @@ for (const job of jobs) {
   if (blocked.has(job.platform) || st.next >= TOTAL) continue;
   const label = ayahs[st.next].key;
   try {
-    if (limits[`${job.channel.id}|${localDate(job.dueAt)}`]?.isAtLimit) { console.warn(`${job.platform}: Buffer daily posting limit reached for ${localDate(job.dueAt)}`); continue; }
     if (dry) {
       const u = unitPlan(job.platform, st.next, job.dueAt, st.part || 0);
       const secs = u.reduce((a, x) => a + x.estSeconds, 0);
@@ -517,6 +580,7 @@ for (const job of jobs) {
     const list = m.indices.map((i) => ayahs[i]);
     const cap = chunkCaptions(list, m.reciters ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: m.reciters.length === 1 ? `بصوت الشيخ ${m.reciters[0]}` : `بأصوات: ${m.reciters.join(' · ')}` } } : cfg);
     if (m.parts) { const tag = ` (${toArabicDigits(m.part + 1)}/${toArabicDigits(m.parts)})`; cap.ytTitle = cap.ytTitle.replace(' #shorts', `${tag} #shorts`).slice(0, 100); cap.full = cap.full.replace('\n\n', `${tag}\n\n`); }
+    job.dueAt = stillAhead(job.dueAt);
     if (job.platform === 'facebook') {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
       if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
@@ -544,9 +608,5 @@ for (const job of jobs) {
     blocked.add(job.platform); // keep mushaf order: stop this platform until the next run
   }
 }
-if (!dry) fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
 await closePassageBrowser();
-if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers));
-const progress = Object.entries(state.platforms).map(([p, s]) => `${p}: ${s.next}/${TOTAL}`).join(' · ');
-if (done.length || failed.length) await notify(`📖 وصل: اتجدول ${done.length}${failed.length ? ` · فشل ${failed.length}\n${failed.join('\n')}` : ''}\n${progress}`);
-if (failed.length) process.exitCode = 1;
+await finish(done);

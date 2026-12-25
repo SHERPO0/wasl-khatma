@@ -75,6 +75,12 @@ export async function queryFields(re) {
   return d.__schema.queryType.fields.filter((f) => re.test(f.name)).map((f) => ({ name: f.name, args: f.args.map((a) => `${a.name}: ${unwrap(a.type).name}`), returns: unwrap(f.type).name }));
 }
 
+/** A channel's latest posts that went out or are queued: [{ id, status, dueAt, sentAt }] (posts made by hand in Buffer too). */
+export async function channelPosts(organizationId, channelId, first = 8) {
+  const d = await gql('query($input: PostsInput!, $n: Int!) { posts(input: $input, first: $n) { edges { node { id status dueAt sentAt } } } }', { n: first, input: { organizationId, filter: { channelIds: [channelId], status: ['sent', 'scheduled'] } } });
+  return d.posts.edges.map((e) => e.node);
+}
+
 export async function dailyLimits(channelIds, date) {
   try {
     const d = await gql('query($input: DailyPostingLimitsInput!) { dailyPostingLimits(input: $input) { channelId isAtLimit limit scheduled sent } }', { input: { channelIds, date } });
@@ -139,13 +145,13 @@ export async function deletePost(id) {
 /** Status of many posts in ONE request (GraphQL aliases): { id → { id, status, error } }. */
 export async function postStatuses(ids) {
   if (!ids.length) return {};
-  const q = `query { ${ids.map((id, i) => `p${i}: post(input: { id: ${JSON.stringify(id)} }) { id status error { message } }`).join(' ')} }`;
+  const q = `query { ${ids.map((id, i) => `p${i}: post(input: { id: ${JSON.stringify(id)} }) { id status dueAt sentAt error { message } }`).join(' ')} }`;
   try { const d = await gql(q); return Object.fromEntries(ids.map((id, i) => [id, d[`p${i}`]])); }
   catch { const out = {}; for (const id of ids) out[id] = await postStatus(id); return out; } // one bad id must not hide the rest
 }
 
 /** Status of one post: { id, status: scheduled|sent|error|…, error: { message } } or null. */
 export async function postStatus(id) {
-  try { return (await gql('query($input: PostInput!) { post(input: $input) { id status error { message } } }', { input: { id } })).post; }
+  try { return (await gql('query($input: PostInput!) { post(input: $input) { id status dueAt sentAt error { message } } }', { input: { id } })).post; }
   catch { return null; }
 }
