@@ -154,7 +154,7 @@ export function partCuts(clip, maxSeconds = 58) {
   const d = clip.audio.duration, end = Math.min(d, voiceBounds(clip).end + TAIL);
   const pts = [{ t: 0 }, ...pausesOf(clip), { t: end }];
   const share = end / Math.ceil(end / (maxSeconds - 6));
-  const cost = (p) => (p.len >= 0.2 ? 0 : p.len >= 0.1 ? 0.8 : 3) + (p.stop ? 0 : 0.35 + Math.max(0, breakCost(clip.ayah.words, p.i))) + (p.again ? 0.6 : 0) - Math.min(p.len || 0, 1) * 0.1;
+  const cost = (p) => (p.len >= 0.4 ? 0 : p.len >= 0.25 ? 0.6 : p.len >= 0.12 ? 1.5 : 3) + (p.stop ? 0 : 0.5 + Math.max(0, breakCost(clip.ayah.words, p.i))) + (p.again ? 0.6 : 0) - Math.min(p.len || 0, 1) * 0.1;
   const best = [{ c: 0, from: -1 }];
   for (let k = 1; k < pts.length; k++) {
     best[k] = { c: Infinity, from: 0 };
