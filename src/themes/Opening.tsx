@@ -14,19 +14,21 @@ export type Hook = 'line' | 'words';
 const BOX = { left: 120, width: 840, cy: 960 };   // inside TikTok's and Instagram's safe zones
 const SLOT_CY = 550 + 574.7 + 108;                // centre of the player's ayah slot
 const REVEAL = 0.6;
+const STOP = /[\u06D6-\u06D8\u06DA\u06DB]$/;
 const GAP = 0.26;                                 // white space between the large words, in em
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 /**
  * What the reciter is saying when the video starts, in pieces of words that belong together — a video can start in the
- * middle of a long ayah (part ٢/٢). line: the whole opening line; words: its first three pieces.
+ * middle of a long ayah (part ٢/٢). It runs up to a stop sign or six words, so the opening says something whole.
+ * line: all of it; words: its first three pieces.
  */
 const openedGroups = (hook: Hook, a: PassageAyah): number[][] => {
   const all = a.phrases.flat();
   const at = Math.max(0, all.findIndex((i) => { const w = a.words?.[i]; return !!w && a.start + (w[0] + w[1]) / 2 > 0; }));
-  const line = a.phrases.find((ph) => ph.includes(all[at])) ?? [];
-  const rest = line.slice(line.indexOf(all[at]));
-  const take = new Set(rest.length >= 2 ? rest : all.slice(at, at + 3));
+  const k0 = Math.max(0, a.phrases.findIndex((ph) => ph.includes(all[at])));
+  const take = new Set(a.phrases[k0].slice(a.phrases[k0].indexOf(all[at])));
+  for (let k = k0 + 1; k < a.phrases.length && take.size + a.phrases[k].length <= 6 && !STOP.test(a.display[a.phrases[k - 1].at(-1)!]); k++) a.phrases[k].forEach((i) => take.add(i));
   const pieces = (a.groups ?? all.map((i) => [i])).map((g) => g.filter((i) => take.has(i))).filter((g) => g.length);
   return hook === 'words' ? pieces.slice(0, 3) : pieces;
 };
@@ -53,11 +55,11 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
   const starts = new Set(groups.map((g) => g[0]));
   const show = (i: number) => brandText(withoutStop(a.display[i]));
   const p = openingProgress(hook, ayat, t);
-  const CY = BOX.cy + (hook === 'words' ? 80 : 0); // room for the previous word under the basmala
+  const CY = BOX.cy + (hook === 'words' ? 95 : 0); // room for the previous word under the basmala
   const lay = useMemo(() => {
     const ctx = document.createElement('canvas').getContext('2d')!;
     const ink = inkMeasure(ctx, family);
-    if (hook === 'words') { const w = groups.map((g) => g.map(show)); return { lines: groups, size: w.map((g) => Math.min(320, (BOX.width * 0.94) / lineWidth(g, ink, GAP, 0))), gaps: w.map((g) => gapsOf(g, ink, GAP, 0)) }; }
+    if (hook === 'words') { const w = groups.map((g) => g.map(show)); return { lines: groups, size: w.map((g) => Math.min(285, (BOX.width * 0.94) / lineWidth(g, ink, GAP, 0))), gaps: w.map((g) => gapsOf(g, ink, GAP, 0)) }; }
     // balanced lines of about three words, cut only between pieces (never «من» | «آل فرعون»)
     const n = Math.max(1, Math.min(groups.length, Math.ceil(idx.length / 3)));
     let best: { lines: number[][]; w: number } | null = null;
@@ -99,9 +101,9 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
     body = groups.map((g, k) => {
       const d = k - pos; // 0 = centre
       if (d > 0.99) return null;
-      const o = d > 0 ? 1 - d : interpolate(d, [-1.6, -1, 0], [0, 0.5, 1], clamp);
+      const o = d > 0 ? Math.max(0, 1 - 1.8 * d) : interpolate(d, [-1.6, -1, 0], [0, 0.5, 1], clamp);
       return (
-        <div key={g[0]} style={{ position: 'absolute', left: 0, width: BOX.width, top: d * STEP * (d < 0 ? 0.8 : 0.5) - 300, height: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: o, transform: `scale(${d < 0 ? interpolate(d, [-1, 0], [0.42, 1], clamp) : 1 + d * 0.12})` }}>
+        <div key={g[0]} style={{ position: 'absolute', left: 0, width: BOX.width, top: d * STEP * (d < 0 ? 0.87 : 0.9) - 300, height: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: o, transform: `scale(${d < 0 ? interpolate(d, [-1, 0], [0.42, 1], clamp) : 1 + d * 0.12})` }}>
           {g.map((i, j) => text(i, lay.size[k], g.length > 1 ? 0.55 : 0.88, lay.gaps[k][j]))}
         </div>
       );

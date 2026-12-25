@@ -248,7 +248,7 @@
     "showWaqfMarks": true,
     "showAyahNumber": true,
     "showProgress": false,
-    "maxWordsPerScreen": 6,
+    "maxWordsPerScreen": 8,
     "maxLettersPerScreen": 24,
     "tailSeconds": 0.6,
     "theme": "wasl",

@@ -35,6 +35,8 @@ const set = (s) => new Set(s.split(' '));
 const LEANS = set('من ومن فمن في وفي على وعلى فعلى الى والى عن وعن ما وما فما مما ومما بما وبما فيما وفيما كما لا ولا فلا الا والا لم ولم فلم لن ولن فلن لما ولما فلما ان وان فان أن وأن فأن إن وإن فإن إنا إنما وإنما أنما إنه وإنه أنه إنهم وإنهم أنهم الذي والذي الذين والذين للذين فالذين التي والتي الاتي كل وكل بكل لكل اذا واذا فاذا إذا وإذا فإذا إذ وإذ اذ واذ ثم او أو أم ام بل حتى لو ولو فلو لولا فلولا قد وقد فقد لقد ولقد هل فهل غير وغير بغير بعد وبعد قبل وقبل بين وبين عند وعند مع دون ودون تحت فوق كيف فكيف لعل ليت أي أيها يأيها يأيتها ذي ذا ذو ذات أولي أولوا أولو بني يبني آل ءال يوم ويوم يومئذ مثل كمثل قال وقال فقال قالوا وقالوا فقالوا قل وقل فقل كان وكان كانوا وكانوا سوف فسوف بعض بعضهم إلى وإلى فإلى إلا وإلا هو وهو هم وهم هي وهي هذا وهذا ذلك وذلك يليتني إنكم وإنكم فإنكم أنكم وأنكم إني وإني فإني أني وأني إنها وإنها فإنها أنها فإنه فإنهم فإنما وأنهم وأنه إننا وإننا لكن ولكن لكنه لعلكم لعلهم ولعلكم أولم أفلم أفلا ألم ألا أليس كأن كأنما كأنهم كأنه ليس وليس نحن ونحن أنتم أنت وأنت حيث وحيث ماذا وماذا لماذا ممن عما كلما بئس لبئس فبئس نعم متى أنى أينما مهما تلك وتلك أولئك وأولئك هؤلاء هأنتم إياه أحد إحدى سواء وسواء أكثر أول خير أشد أفمن أومن أرأيت أرءيت ولئن لئن فلئن أما وأما فأما إما وإما لقوم');
 const TANWIN = /[\u064B-\u064D\u08F0-\u08F2]/;
 const STATE = /^و(أنتم|هم|هو|هي|أنت|أنا|نحن)$/; // «لا تقربوا الصلاة | وأنتم سكارى»: the state belongs to the «لا» before it
+// words that hang on what comes before them: a line never starts with «به» or «عليهم», nor with the Name after its verb
+const HANGS = new RegExp('^(الله|(ب|ل|من|علي|إلي|في|عن)(ه|هم|هما|هن|ها|كم|كما|ك|نا)|لي|بي|مني|عني|علي|إلي)$');
 const NUMBER = /^[وفب]?(مائة|مئة|ألف|ألفا|عشرة|عشر|عشرين|(ثلاث|أربع|خمس|سبع|تسع|ثمان)(ة|ين|ون|ي)?|ستة|ستين|اثنا|اثنتا|اثني|اثنتي)$/;
 const VERB = /^[وفسل]*[يت].{2,}ون(ه|ها|هم|كم|ك|نا|ني)?$/; // present-tense verbs of a group: their object usually follows
 /** cost of ending a line after word i (0 = free, 1 = avoid) */
@@ -47,10 +49,35 @@ export function breakCost(words, i) {
   if (!c && NUMBER.test(a) && !/^و/.test(b)) c = 0.7;                                     // أربعين ليلة
   if (!c && /\u0653[\u06E5\u06E6]?$/.test(words[i])) c = 0.35;                            // a long vowel read into the next word: وأغرقنآ ءال
   if (!c && VERB.test(a) && !LEANS.has(b) && !/^[وف]/.test(b)) c = 0.45;                  // يذبّحون أبناءَكم
-  if (/^(الا|إلا)$/.test(b)) c += 1.2;                                   // never «لا إله» | «إلا هو»
+  if (/^و?الذين$/.test(a) && b === 'قالوا') c = 0.3;                                // الذين | قالوا …
+  if (/^(الا|إلا|غير(ه|ي|ك|نا))$/.test(b)) c += 1.2;                                   // never «لا إله» | «إلا هو»
   else if (/^و./.test(b) || /^فَ[ٱأإ]/.test(words[i + 1])) c -= 0.25;
+  else if (HANGS.test(b)) c += 0.5;
+  else if (/^[ف]?(قال|قالوا|قالت|قل)$/.test(b)) c -= 0.35;
   else if (LEANS.has(b)) c -= 0.12;
   return c;
+}
+
+// Words that must stay on one screen, because half of them says the opposite or stands as a claim on its own:
+// «قالوا اتخذ الله ولدا» never without «قالوا», «الله لا يهدي القوم الظالمين», «ما لكم من إله غيره».
+const TOGETHER = [
+  /(?:^| )[وف]?(?:قالوا|يقولون) (?:اتخذ (?:الله|الرحمن) ولدا|إن الله (?:هو المسيح ابن مريم|ثالث ثلثة|فقير ونحن أغنياء))/g,
+  /(?:^| )وقالت (?:اليهود (?:يد الله مغلولة|عزير ابن الله)|النصرى المسيح ابن الله)/g,
+  /(?:^| )(?:(?:[وف]?[إأ]ن|إلا|لكن|ولكن) )?[وف]?الله لا (?:إله إلا هو|\S+ \S+(?: \S+)?)/g,
+  /(?:^| )ما لكم من إله غيره/g, /(?:^| )من إله غير\S*(?: الله)?/g,
+  /(?:^| )(?:[وف]?ما كان|[وف]?ما) (?:الله|ربك|لنبي|محمد) \S+(?: وأنت فيهم| وهم يستغفرون)?/g,
+  /(?:^| )\S*[ينأ]حي و\S*ميت/g,
+  /(?:^| )(?:فقال )?أنا ربكم الأعلى/g, /(?:^| )(?:قال )?إني كفرت بما أشركتمون/g, /(?:^| )(?:نحن )?أبنؤا الله وأحبؤه/g,
+];
+/** word positions (inside `chunk`) after which the line may not end */
+function boundPairs(words, chunk) {
+  const b = chunk.map((i) => bare(words[i])), text = b.join(' '), bound = new Set();
+  const startOf = []; let c = 0; for (const w of b) { startOf.push(c); c += w.length + 1; }
+  for (const re of TOGETHER) for (const m of text.matchAll(re)) {
+    const from = m.index + (m[0].startsWith(' ') ? 1 : 0), to = m.index + m[0].length;
+    startOf.forEach((s, k) => { if (s >= from && k + 1 < b.length && startOf[k + 1] < to) bound.add(k); });
+  }
+  return bound;
 }
 
 /** Split [0..n) into lines: at every stop sign, then long pieces into even lines that end where the meaning allows. */
@@ -72,6 +99,7 @@ export function splitPhrases(words, waqfAfter, { maxWords, maxLetters }) {
     if (n <= maxWords && total <= maxLetters) { out.push(chunk); continue; }
     const pieces = Math.max(2, Math.ceil(n / maxWords), Math.ceil(total / maxLetters));
     const even = total / pieces;
+    const bound = boundPairs(words, chunk);
     // best[k] = [cost, start of the last line] for the first k words
     const best = [[0, 0]];
     for (let k = 1; k <= n; k++) {
@@ -80,7 +108,7 @@ export function splitPhrases(words, waqfAfter, { maxWords, maxLetters }) {
         const L = sum[k] - sum[s];
         const over = Math.max(0, L - maxLetters) + 4 * Math.max(0, k - s - maxWords);
         if (over && s < k - 1 && L > maxLetters * 1.5) break;
-        const c = best[s][0] + 0.12 + ((L - even) / even) ** 2 + over * 0.6 + (k - s === 1 ? 0.5 : 0) + (k < n ? breakCost(words, chunk[k - 1]) + (STATE.test(bare(words[chunk[k]])) && chunk.slice(s, k).some((i) => /^[وف]?لا$/.test(bare(words[i]))) ? 0.8 : 0) : 0);
+        const c = best[s][0] + 0.12 + ((L - even) / even) ** 2 + over * 0.6 + (k - s === 1 ? 0.5 : 0) + (k < n ? breakCost(words, chunk[k - 1]) + (STATE.test(bare(words[chunk[k]])) && chunk.slice(s, k).some((i) => /^[وف]?(لا|ما|لم|لن)$/.test(bare(words[i]))) ? 0.8 : 0) + (bound.has(k - 1) ? 6 : 0) : 0);
         if (c < best[k][0]) best[k] = [c, s];
       }
     }
