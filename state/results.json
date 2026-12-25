@@ -57,8 +57,8 @@
   "views": 7
  },
  "youtube|6b28e21e3f4646b74e227974": {
-  "views": 420,
-  "reactions": 35,
+  "views": 422,
+  "reactions": 37,
   "comments": 0
  },
  "tiktok|6b298cede4b3323f71855d79": {
@@ -77,10 +77,10 @@
  },
  "tiktok|6b2944656d39ae9691375ab1": {
   "views": 113,
-  "reactions": 26,
+  "reactions": 27,
   "comments": 0,
   "shares": 1,
-  "watch": 2.4
+  "watch": 2.41
  },
  "tiktok|6b292b0f130e91c2ae007f4d": {
   "views": null,
@@ -133,7 +133,7 @@
  },
  "tiktok|6b28cc3cf2c012c1b7ae7705": {
   "views": null,
-  "reactions": 0,
+  "reactions": 1,
   "comments": 0,
   "shares": 0,
   "watch": 2.29
@@ -282,20 +282,20 @@
   "watch": 0
  },
  "facebook|3076895222653367": {
-  "views": 2
+  "views": 3
  },
  "facebook|1203029835532200": {
-  "views": 1
+  "views": 2
  },
  "facebook|1931653541338703": {
   "views": 2
  },
  "facebook|1480504763681799": {
-  "views": 1
+  "views": 2
  },
  "youtube|6b2a3830080fe2ef03ae9b3b": {
-  "views": 1681,
-  "reactions": 161,
+  "views": 1695,
+  "reactions": 163,
   "comments": 1
  },
  "tiktok|6b2a37a3080fe2ef03ae5c3a": {
@@ -303,14 +303,14 @@
   "reactions": 29,
   "comments": 0,
   "shares": 0,
-  "watch": 2.48
+  "watch": 2.46
  },
  "tiktok|6b2a043b8ce2727aa120c7c5": {
-  "views": 0,
+  "views": null,
   "reactions": 0,
   "comments": 0,
   "shares": 0,
-  "watch": 0
+  "watch": 5.22
  },
  "instagram|6b2b274ba30292cd833bdb93": {
   "views": 0,
@@ -325,5 +325,49 @@
   "comments": 0,
   "shares": 0,
   "watch": 0
+ },
+ "facebook|1735622601521703": {
+  "views": 0
+ },
+ "facebook|1665824482223920": {
+  "views": 0
+ },
+ "facebook|1766648061704614": {
+  "views": 1
+ },
+ "facebook|2251495919108394": {
+  "views": 6
+ },
+ "facebook|1491635883074188": {
+  "views": 0
+ },
+ "facebook|952319474610302": {
+  "views": 2
+ },
+ "youtube|6b2b8a06f246ed45ed068504": {
+  "views": 454,
+  "reactions": 36,
+  "comments": 0
+ },
+ "tiktok|6b2b5a8ea7f3c17585be41c5": {
+  "views": 115,
+  "reactions": 44,
+  "comments": 0,
+  "shares": 0,
+  "watch": 3.36
+ },
+ "tiktok|6b2a95a0b3666b0b01a3730f": {
+  "views": 149,
+  "reactions": 61,
+  "comments": 0,
+  "shares": 0,
+  "watch": 3.28
+ },
+ "tiktok|6b2a8099eaf3700089979ee3": {
+  "views": 130,
+  "reactions": 47,
+  "comments": 0,
+  "shares": 0,
+  "watch": 2.53
  }
 }
