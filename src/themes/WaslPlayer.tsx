@@ -19,6 +19,7 @@ export type PassageAyah = {
   end: number;
   display: string[];
   phrases: number[][];
+  groups?: number[][];    // words that belong together (على عبده), used by the large opening text
   words?: [number, number][]; // seconds relative to this ayah's start
   reciterName?: string;   // who recites this ayah (the voice changes every ayah)
   photo?: string | null;  // their photo (bloom applied), or null → a name medallion
@@ -119,31 +120,34 @@ const SLOT = { left: 80 + 130.5 + 52, top: 550 + 574.7 + 22, width: 659 - 104, h
 
 const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready: boolean }> = ({ ayat, t, family, ready }) => {
   const cur = ayat.find((a) => t >= a.start - 0.02 && t < a.end + 0.02) ?? ayat.filter((a) => t >= a.start).at(-1) ?? ayat[0];
-  const layout = useMemo(() => {
-    const ctx = document.createElement('canvas').getContext('2d')!;
-    const ink = inkMeasure(ctx, family);
+  // one text size for the whole video, so it does not jump from ayah to ayah; only an ayah with very long lines goes below it
+  const { ink, fit, common } = useMemo(() => {
+    const m = inkMeasure(document.createElement('canvas').getContext('2d')!, family);
+    const f = (a: PassageAyah) => Math.max(36, Math.min(66, Math.floor(SLOT.width / Math.max(...a.phrases.map((p) => lineWidth(p.map((i) => brandText(a.display[i])), m))))));
+    return { ink: m, fit: f, common: Math.min(66, ...ayat.map(f).filter((s) => s >= 54)) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ayat[0]?.key, ready, family]);
+  const lines = useMemo(() => {
     const phrases = cur.phrases.map((p) => p.map((i) => brandText(cur.display[i])));
-    const widest = Math.max(...phrases.map((w) => lineWidth(w, ink)));
-    const size = Math.max(36, Math.min(66, Math.floor(SLOT.width / widest)));
-    const lineH = size * 1.72;
-    const perPage = Math.max(1, Math.floor(SLOT.height / lineH));
-    const m = (s: string) => lineWidth(s.split(' '), ink) * size;
-    const nat = phrases.map((w) => m(w.join(' ')));
+    const base = Math.min(common, fit(cur));
+    const perPage = Math.max(1, Math.floor(SLOT.height / (base * 1.72)));
+    // a line alone on its page may be drawn a little larger when it is short, so it fills the screen it sits on
+    const sizes = phrases.map((w) => (perPage > 1 ? base : Math.max(base, Math.min(74, Math.round(base * 1.28), Math.floor((SLOT.width * 0.86) / lineWidth(w, ink))))));
+    const nat = phrases.map((w, k) => lineWidth(w, ink) * sizes[k]);
     const target = (pg: number) => Math.min(SLOT.width, Math.max(...nat.filter((_, k) => Math.floor(k / perPage) === pg)) * 1.06);
-    const lines = phrases.map((w, k) => {
-      const sh = shapeLine(w, target(Math.floor(k / perPage)), m);
+    return phrases.map((w, k) => {
+      const sh = shapeLine(w, target(Math.floor(k / perPage)), (s) => lineWidth(s.split(' '), ink) * sizes[k]);
       const idx = cur.phrases[k];
       const from = cur.words?.[idx[0]]?.[0] ?? 0;
-      return { text: sh.text, gaps: gapsOf(sh.text.split(' '), ink), ws: sh.wordSpacing, idx, page: Math.floor(k / perPage), from: cur.start + from };
+      return { text: sh.text, gaps: gapsOf(sh.text.split(' '), ink), ws: sh.wordSpacing, idx, page: Math.floor(k / perPage), from: cur.start + from, size: sizes[k] };
     });
-    return { size, lineH, lines };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur.key, ready, family]);
-  const { lines, lineH, size } = layout;
   const page = Math.max(0, ...lines.filter((l) => t >= l.from - 0.01).map((l) => l.page));
   const pl = lines.filter((l) => l.page === page);
   const nextStart = lines.find((l) => l.page === page + 1)?.from ?? Infinity;
   const out = Number.isFinite(nextStart) ? interpolate(t, [nextStart - 0.4, nextStart - 0.02], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
+  const lineH = Math.max(...pl.map((l) => l.size)) * 1.72;
   const top = SLOT.top + (SLOT.height - pl.length * lineH) / 2;
   return (
     <div style={{ opacity: 1 - out, filter: `blur(${out * 4}px)` }}>
@@ -151,7 +155,7 @@ const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready
         const words = l.text.split(' ');
         const timed = cur.words && l.idx.length === words.length;
         return (
-          <div key={`${cur.key}-${page}-${k}`} dir="rtl" style={{ position: 'absolute', left: SLOT.left, width: SLOT.width, top: top + k * lineH, height: lineH, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: family, fontSize: size, lineHeight: 1, whiteSpace: 'pre', color: '#DAD8CD', wordSpacing: l.ws || 0, textShadow: '0 0 22px rgba(218,216,205,0.18)' }}>
+          <div key={`${cur.key}-${page}-${k}`} dir="rtl" style={{ position: 'absolute', left: SLOT.left, width: SLOT.width, top: top + k * lineH, height: lineH, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: family, fontSize: l.size, lineHeight: 1, whiteSpace: 'pre', color: '#DAD8CD', wordSpacing: l.ws || 0, textShadow: '0 0 22px rgba(218,216,205,0.18)' }}>
             {words.map((w, j) => {
               const [a, b] = timed ? cur.words![l.idx[j]] : [0, 0.01];
               const p = interpolate(t - cur.start, [a - 0.03, Math.max(a + 0.2, b)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });

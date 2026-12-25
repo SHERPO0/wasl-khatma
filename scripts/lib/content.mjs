@@ -1,6 +1,6 @@
 // Per-ayah render props and per-platform captions.
 import fs from 'node:fs';
-import { toArabicDigits } from './quran.mjs';
+import { breakCost, toArabicDigits } from './quran.mjs';
 import { buildPassages } from './passages.mjs';
 
 const PALETTE_IDS = ['dawn', 'mist', 'lilac', 'verdant', 'dusk', 'storm', 'night'];
@@ -72,45 +72,71 @@ export function buildProps(ayah, timing, audioFile, cfg, totalAyahs) {
   };
 }
 
-const stripTashkeel = (s) => s.replace(/[ؐ-ًؚ-ٰٟۖ-ࣰۭ-ࣿ]/g, '').replace(/ٱ/g, 'ا');
+// ── Words outside the video ─────────────────────────────────────────────────────────────────────────
+// Captions and titles use today's spelling (ayah.plain, Tanzil): it shows correctly on every phone and is what people search for.
+const bare = (s) => s.replace(/[\u064B-\u0653\u0670]/g, '');
+const stripTashkeel = (s) => bare(s).replace(/ٱ/g, 'ا').replace(/[\u06D6-\u06ED\u08F0-\u08FF]/g, '');
+const ayahText = (a) => a.plain.filter(Boolean).join(' ');
+const STOP_SIGN = /[\u06D6-\u06D8\u06DA\u06DB]$/; // where the mushaf lets the reader stop
 
-export function captions(ayah, cfg) {
-  const text = ayah.display.join(' ');
-  const surahPlain = stripTashkeel(ayah.surahName);
-  const tags = [...cfg.captions.hashtags, `#سورة_${surahPlain.replace(/\s+/g, '_')}`].join(' ');
-  const meta = `سورة ${surahPlain} · الآية ${toArabicDigits(ayah.ayah)}\nالجزء ${toArabicDigits(ayah.juz)} · الصفحة ${toArabicDigits(ayah.page)} · ${cfg.reciter.nameOnScreen.replace(/\.$/, '')}`;
-  const lead = leadLine(ayah, cfg);
-  const full = `${lead ? `${lead}\n\n` : ''}﴿${text}﴾\n\n${meta}${cfg.captions.footer ? `\n\n${cfg.captions.footer}` : ''}\n\n${tags}`;
-  const head = stripTashkeel(ayah.words.slice(0, 8).join(' '));
-  let ytTitle = `${head} | سورة ${surahPlain} ${toArabicDigits(ayah.ayah)}`;
-  if (ytTitle.length > 95) ytTitle = `${head.slice(0, 60)}… | سورة ${surahPlain} ${toArabicDigits(ayah.ayah)}`;
-  return { full, ytTitle: `${ytTitle} #shorts`.slice(0, 100), ytDescription: full, tags: ['قرآن', 'القرآن الكريم', 'ختمة', surahPlain] };
+/**
+ * The opening words of a post, cut only where the meaning allows: at the end of an ayah or at a stop sign, as many as fit.
+ * If neither comes soon enough, where a line would break best, with «…» so it never reads as a finished sentence — and never
+ * inside a negation or a quoted claim («لا تقربوا الصلاة…» ، «وقالت اليهود…»): then the title is just the surah and its reciter.
+ */
+const OPEN = /(^| )[وف]?(لا|ما|لم|لن|ليس|ليسوا|لست|لستم|ألا|لولا|قالوا|قالت|يقولون|تقولون|زعم|زعمتم|كفر|اتخذ) /;
+export function headline(list, fromWord = 0, max = 50) {
+  let text = '', full = '';
+  const cuts = []; // [cost, text]
+  for (const [n, a] of list.entries()) {
+    for (let i = n ? 0 : fromWord; i < a.plain.length; i++) {
+      if (a.plain[i]) text = `${text} ${bare(a.plain[i])}`.trim();
+      if (text.length > max) {
+        if (full.length >= 8) return full;
+        const best = cuts.sort((x, y) => x[0] - y[0] || y[1].length - x[1].length)[0];
+        return best && best[0] < 0.7 ? `${best[1]}…` : '';
+      }
+      if (i === a.plain.length - 1 || STOP_SIGN.test(a.display[i])) full = text;
+      else if (text.length >= 16 && !OPEN.test(`${text} `)) cuts.push([breakCost(a.words, i), text]);
+    }
+  }
+  return full;
 }
 
 // First line of every caption: a short, calm hook (rotates so posts don't repeat the same words).
 export function leadLine(first, cfg) {
   const lines = cfg.captions.leadLines || [];
-  if (!lines.length) return '';
-  return lines[first.index % lines.length];
+  return lines.length ? lines[first.index % lines.length] : '';
 }
 
-// Captions for a run of consecutive ayat (YouTube: several ayat per Short).
-export function chunkCaptions(list, cfg) {
-  if (list.length === 1) return captions(list[0], cfg);
-  const first = list[0], last = list[list.length - 1];
+/** «سورة البقرة ٤–٥» */
+export function rangeLabel(list) {
+  const first = list[0], last = list.at(-1);
   const name = (a) => stripTashkeel(a.surahName);
-  const same = first.surah === last.surah;
-  const whole = same && first.ayah === 1 && last.ayah === last.surahAyahCount;
-  const range = whole ? `سورة ${name(first)} كاملة` : same
-    ? `سورة ${name(first)} ${toArabicDigits(first.ayah)}–${toArabicDigits(last.ayah)}`
-    : `سورة ${name(first)} ${toArabicDigits(first.ayah)} – سورة ${name(last)} ${toArabicDigits(last.ayah)}`;
-  const body = list.map((a) => `${a.display.join(' ')} ﴿${toArabicDigits(a.ayah)}﴾`).join(' ');
-  const surahs = [...new Set(list.map(name))];
-  const tags = [...cfg.captions.hashtags, ...surahs.slice(0, 1).map((s) => `#سورة_${s.replace(/\s+/g, '_')}`)].join(' ');
-  const meta = `${range}\nالجزء ${toArabicDigits(first.juz)} · ${cfg.reciter.nameOnScreen.replace(/\.$/, '')}`;
-  const full = `${leadLine(first, cfg)}\n\n${body}\n\n${meta}\n\n${tags}`;
-  const head = stripTashkeel(first.words.slice(0, 6).join(' '));
-  let ytTitle = `${head} | ${range}`;
-  if (ytTitle.length > 92) ytTitle = `${range} | ${head}`.slice(0, 92);
-  return { full, ytTitle: `${ytTitle} #shorts`.slice(0, 100), ytDescription: full, tags: ['قرآن', 'ختمة', ...surahs] };
+  if (first.surah !== last.surah) return `سورة ${name(first)} ${toArabicDigits(first.ayah)} – سورة ${name(last)} ${toArabicDigits(last.ayah)}`;
+  if (first.ayah === 1 && last.ayah === last.surahAyahCount) return `سورة ${name(first)} كاملة`;
+  return `سورة ${name(first)} ${toArabicDigits(first.ayah)}${last === first ? '' : `–${toArabicDigits(last.ayah)}`}`;
 }
+
+const MAX_TAGS = 5; // Instagram and TikTok (and Buffer for them) refuse a post with more
+/**
+ * Caption, title and tags of one post.
+ * reciter: his short name (المنشاوي) · fromWord: first word heard, when the video starts inside a long ayah · part / parts: of that ayah
+ */
+export function chunkCaptions(list, cfg, { reciter = null, fromWord = 0, part = 0, parts = 0 } = {}) {
+  const first = list[0];
+  const piece = parts ? ` (${toArabicDigits(part + 1)}/${toArabicDigits(parts)})` : '';
+  const range = `${rangeLabel(list)}${piece}`;
+  const body = list.length === 1 && !parts ? `﴿${ayahText(first)}﴾` : list.map((a) => `${ayahText(a)} ﴿${toArabicDigits(a.ayah)}﴾`).join(' ');
+  const surahs = [...new Set(list.map((a) => stripTashkeel(a.surahName)))];
+  const voice = reciter ? `بصوت الشيخ ${reciter}` : cfg.reciter.nameOnScreen.replace(/\.$/, '');
+  const lead = leadLine(first, cfg);
+  const own = [`#سورة_${surahs[0].replace(/\s+/g, '_')}`, ...(reciter ? [`#${reciter.replace(/\s+/g, '_')}`] : [])];
+  const tags = [...cfg.captions.hashtags.slice(0, MAX_TAGS - own.length), ...own].join(' ');
+  const full = [lead, body, `${range}\nالجزء ${toArabicDigits(first.juz)} · ${voice}`, cfg.captions.footer, tags].filter(Boolean).join('\n\n');
+  const head = headline(list, fromWord);
+  const who = reciter ? ` | ${reciter}` : '';
+  const ytTitle = [head && `${head} | ${range}${who} #shorts`, head && `${head} | ${range} #shorts`, `${range}${who} | تلاوة تريح القلب #shorts`].find((t) => t && t.length <= 100);
+  return { full, ytTitle, ytDescription: full, tags: ['قرآن', 'القرآن الكريم', 'ختمة', ...surahs, ...(reciter ? [reciter] : [])] };
+}
+export const captions = (ayah, cfg, opts) => chunkCaptions([ayah], cfg, opts);

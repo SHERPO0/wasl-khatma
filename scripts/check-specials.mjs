@@ -30,7 +30,7 @@ for (let d = -1; d < 7; d++) {
     for (const r of reciterOrder(cfg, x)) {
       const plan = await planPost(ayahs, at(a), { ...cfg, rotation: { ...cfg.rotation, index: r } }, { maxSeconds: 58, upTo: at(b), name: `check-${x.id}`, hook: openingOf(cfg, x) });
       const full = plan.indices.at(-1) === at(b) && !plan.parts;
-      const cap = chunkCaptions(plan.indices.map((i) => ayahs[i]), { ...captionCfg(cfg, x), reciter: { ...cfg.reciter, nameOnScreen: `بصوت الشيخ ${cfg.reciters[r].short}` } });
+      const cap = chunkCaptions(plan.indices.map((i) => ayahs[i]), captionCfg(cfg, x), { reciter: cfg.reciters[r].short });
       report.posts.push({ id: x.id, dueAt: x.dueAt, until: x.until, key: plan.key, reciter: cfg.reciters[r].short, hook: openingOf(cfg, x), seconds: +plan.seconds.toFixed(1), full, caption: cap.full });
       if (full) { serveUrlP.push(plan.props); break; }
     }

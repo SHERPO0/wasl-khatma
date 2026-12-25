@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, special-check, orphans, details]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, special-check, cut-check, orphans, details]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -49,9 +49,9 @@ jobs:
     steps:
       # the tip of main when the job starts, not the commit it was dispatched from: a run that waited behind another one
       # must see the state that run saved, or it would schedule posts twice
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { ref: main }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - name: System packages
         # resilient to a broken third-party apt source on the runner image (e.g. packages.microsoft.com returning 403)
@@ -88,6 +88,7 @@ jobs:
             details) node scripts/post-details.mjs "${{ inputs.range }}" ;;
             special-check) SPECIALS_PREVIEW=1 node scripts/check-specials.mjs ;;
             hook-check) node scripts/check-openings.mjs ;;
+            cut-check) HQ_AUDIO=0 node scripts/check-cuts.mjs ;;
             hook-review) node scripts/review-hooks.mjs "${{ inputs.range }}" ;;
             sound-review) node scripts/review-sound.mjs 36:58 "${{ inputs.range }}" ;;
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
@@ -98,7 +99,7 @@ jobs:
           esac
       - name: Upload preview
         if: inputs.mode == 'preview'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: preview, path: out/preview.mp4, retention-days: 7 }
       - name: Review copy on the previews branch
         # a light 720p copy, pushed to an orphan branch (replaced each time) so it can be fetched with plain git
@@ -119,7 +120,7 @@ jobs:
           git add state/
           git diff --cached --quiet || (git commit -m "publish: $(date -u +%FT%H:%M)" && git pull --rebase -q && git push)
       - name: Sound review set on the previews branch
-        if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review' || inputs.mode == 'hook-check' || inputs.mode == 'special-check'
+        if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review' || inputs.mode == 'hook-check' || inputs.mode == 'special-check' || inputs.mode == 'cut-check'
         run: |
           d="$(mktemp -d)"; cp out/review/*.jpg out/review/*.m4a out/review/report.json "$d"/ 2>/dev/null || true
           shopt -s nullglob; for f in out/review/*.mp4; do ffmpeg -y -hide_banner -loglevel error -i "$f" -vf scale=720:-2 -c:v libx264 -crf 27 -preset veryfast -c:a aac -b:a 160k -movflags +faststart "$d/$(basename "$f")"; done

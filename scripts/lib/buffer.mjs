@@ -139,7 +139,10 @@ export async function deletePost(id) {
     delInfo = { name: del.name, arg: a.name, type: `${t.name}${a.type.kind === 'NON_NULL' ? '!' : ''}`, idKey, sel };
   }
   const v = delInfo.idKey ? { [delInfo.idKey]: id } : id;
-  return gql(`mutation($v: ${delInfo.type}) { ${delInfo.name}(${delInfo.arg}: $v) ${delInfo.sel} }`, { v });
+  const d = await gql(`mutation($v: ${delInfo.type}) { ${delInfo.name}(${delInfo.arg}: $v) ${delInfo.sel} }`, { v });
+  const err = d?.[delInfo.name]?.message; // Buffer answers 200 with an error inside
+  if (err) throw new Error(`Buffer could not delete ${id}: ${err}`);
+  return d;
 }
 
 /** Status of many posts in ONE request (GraphQL aliases): { id → { id, status, error } }. */

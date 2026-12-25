@@ -15,7 +15,7 @@ const ayat = ayahs.slice(i0, i1 + 1).map((a) => {
   const lens = a.display.map((w) => strip(w).length * 0.35 + 0.15);
   let c = 0; const words = lens.map((l) => { const w = [c, c + l]; c += l; return w; });
   const r = cfg.reciters[a.index % cfg.reciters.length];
-  const item = { key: a.key, ayah: a.ayah, start: t, end: t + c + 0.6, display: a.display, phrases: a.phrases, words, reciterName: r.name, photo: fs.existsSync('public/' + r.photo) ? r.photo : (r.id === 'minshawi-murattal' ? 'wasl2/photo.png' : null) };
+  const item = { key: a.key, ayah: a.ayah, start: t, end: t + c + 0.6, display: a.display, phrases: a.phrases, groups: a.groups, words, reciterName: r.name, photo: fs.existsSync('public/' + r.photo) ? r.photo : (r.id === 'minshawi-murattal' ? 'wasl2/photo.png' : null) };
   t = item.end; return item;
 });
 const props = {

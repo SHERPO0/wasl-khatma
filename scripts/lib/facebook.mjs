@@ -38,6 +38,9 @@ export async function publishReel({ pageId, token, file, description, dueAt }) {
   return { videoId, scheduled: schedule };
 }
 
+/** removes a scheduled (or failed) reel of ours */
+export const deleteReel = (videoId, token) => call('DELETE', `${GRAPH}/${videoId}?access_token=${encodeURIComponent(token)}`);
+
 /** Status in the same shape as Buffer's: { status: scheduled|sent|error|processing, error: { message } } */
 export async function reelStatus(videoId, token) {
   try {

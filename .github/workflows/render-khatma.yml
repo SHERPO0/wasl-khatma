@@ -1,10 +1,9 @@
 name: Render full khatma
 
+# Archive of the first design, started by hand only: the posts are rendered one by one by the Publish workflow.
 # Renders all 6236 ayat in 60 parallel parts and publishes them as downloadable zips on a GitHub Release.
 # Re-running with parts = "missing" only renders what is not uploaded yet, so it heals itself after any failure.
 on:
-  schedule:
-    - cron: '30 2 * * *'   # daily self-heal: renders any part that is still missing (does nothing once complete)
   workflow_dispatch:
     inputs:
       tag:
@@ -38,8 +37,8 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Brand font key present
@@ -70,8 +69,8 @@ jobs:
       matrix:
         part: ${{ fromJson(needs.prepare.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - name: System packages
         # resilient to a broken third-party apt source on the runner image (e.g. packages.microsoft.com returning 403)
@@ -114,8 +113,8 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build:data
       - name: Update the release page with download links

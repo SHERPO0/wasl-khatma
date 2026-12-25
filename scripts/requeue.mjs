@@ -3,20 +3,16 @@
 // Nothing is skipped: the pointer goes back to the earliest unsent key.   node scripts/requeue.mjs
 import fs from 'node:fs';
 import { deletePost } from './lib/buffer.mjs';
+import { deleteReel } from './lib/facebook.mjs';
 
 const STATE = 'state/publish.json';
 const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
 const token = process.env.FB_PAGE_TOKEN;
-const V = process.env.FB_GRAPH_VERSION || 'v27.0';
 const KEEP = Object.fromEntries((process.env.KEEP || '').split(',').filter(Boolean).map((x) => x.split(':'))); // KEEP="tiktok:1": leave that many of the earliest
 const now = Date.now() + 5 * 60000; // leave alone anything due in the next 5 minutes
 
-const remove = async (platform, s) => {
-  if (platform !== 'facebook') return deletePost(s.postId);
-  const res = await fetch(`https://graph.facebook.com/${V}/${s.postId}?access_token=${encodeURIComponent(token)}`, { method: 'DELETE' });
-  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 160)}`);
-};
+const remove = (platform, s) => (platform === 'facebook' ? deleteReel(s.postId, token) : deletePost(s.postId));
 
 for (const [platform, st] of Object.entries(state.platforms)) {
   // the weekly fixed videos: a removed one is simply planned again by the next run, inside its own window

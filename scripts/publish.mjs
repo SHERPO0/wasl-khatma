@@ -8,8 +8,8 @@ import { loadConfig } from './lib/config.mjs';
 import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
 import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
-import { letterCount, toArabicDigits } from './lib/quran.mjs';
-import { publishReel, reelStatus } from './lib/facebook.mjs';
+import { letterCount } from './lib/quran.mjs';
+import { publishReel, reelStatus, deleteReel } from './lib/facebook.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, channelPosts, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
@@ -17,7 +17,7 @@ import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
-import { logPost, readLearning, pick, pickMany } from './lib/learn.mjs';
+import { logPost, readLearning, pickFair, tally, pickMany } from './lib/learn.mjs';
 import { specialsOn, clearOf, reciterOrder, openingOf, captionCfg } from './lib/specials.mjs';
 
 const cfg = loadConfig();
@@ -295,14 +295,14 @@ async function renderMediaFor(from, part = 0) {
   }
   // the opening is drawn once per video and kept, so every platform tests the same thing on the same ayat
   let hook = null;
-  if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pick(cfg.hooks.arms, LEARN.factors?.hook);
+  if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pickFair(cfg.hooks.arms, tally(Object.values(state.hookPlan)), LEARN.factors?.hook);
   const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name, hook });
   if (pc !== cfg) state.reciterPlan[from] = { r: pc.rotation.index, to: plan.indices.at(-1) };
   const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}-${hook || 'none'}.mp4`);
   if (!fs.existsSync(file)) { const t0 = Date.now(); await renderPassage(plan.props, file); console.log(`  rendered ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
   fs.rmSync(path.join('public', plan.props.audio), { force: true });
   const reciters = [...new Set(plan.indices.map((i) => reciterFor(ayahs[i], pc).short))];
-  const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, reciters, reciter: reciterFor(ayahs[plan.indices[0]], pc).id, hook: hook || 'none' };
+  const m = { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, part: plan.part, parts: plan.parts, fromWord: plan.fromWord, reciters, reciter: reciterFor(ayahs[plan.indices[0]], pc).id, hook: hook || 'none' };
   rendered.set(id, m);
   return m;
 }
@@ -364,6 +364,7 @@ const failed = [];   // problems that need a look: the run ends red and GitHub s
 const healed = [];   // problems this run already fixed by itself (scheduled again): only logged
 const paused = new Set();
 const specialTrouble = new Map(); // fixed videos that failed at send time: settled below, once we know if they can go out again
+const removePost = (platform, id) => (platform === 'facebook' ? deleteReel(id, FB_TOKEN) : deletePost(id));
 const isLimit = (msg) => /posting limit|limit of \d+ posts|per 24 hours/i.test(msg || '');
 if (!dry && !process.env.MOCK_BUFFER) {
   const isDue = (x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000;
@@ -381,15 +382,27 @@ if (!dry && !process.env.MOCK_BUFFER) {
       if (p.status !== 'error') continue;
       const msg = p.error?.message || 'unknown error';
       console.error(`  ✖ ${platform} ${x.key} failed at send time: ${msg}`);
-      for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { if (platform !== 'facebook') await deletePost(later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
+      for (const later of st.scheduled.filter((y) => y.dueAt > x.dueAt)) { try { await removePost(platform, later.postId); } catch (e) { console.warn(`  could not delete ${later.key}: ${e.message.slice(0, 80)}`); } }
       st.scheduled = st.scheduled.filter((y) => y.dueAt < x.dueAt);
-      st.next = ayahs.findIndex((a) => a.key === x.key.split(/[-#]/)[0]);
-      st.part = x.key.includes('#') ? Number(x.key.split('#')[1].split('/')[0]) - 1 : 0;
+      const [startKey, piece] = x.key.split('#'); // «2:46-2:48» or «2:19#1/2»
+      const [part, parts] = piece ? piece.split('/').map(Number) : [1, 1];
+      st.next = ayahs.findIndex((a) => a.key === startKey.split('-')[0]);
+      st.part = part - 1;
       st.dayStart = undefined;
+      // the same video refused again: a new one is made (another voice and opening); after the third time the khatma moves on
+      const auth = !isLimit(msg) && /authori|reconnect|permission|token|expired/i.test(msg);
+      if (!isLimit(msg) && !auth) {
+        st.tries = { key: x.key, n: (st.tries?.key === x.key ? st.tries.n : 0) + 1 };
+        if (st.tries.n === 2) { delete state.reciterPlan?.[st.next]; delete state.hookPlan?.[`${st.next}#${st.part}`]; }
+        if (st.tries.n >= 3) {
+          if (part < parts) st.part = part; else { st.next = ayahs.findIndex((a) => a.key === startKey.split('-').at(-1)) + 1; st.part = 0; }
+          failed.push(`${platform} ${x.key}: refused ${st.tries.n} times, skipped on this platform`);
+        }
+      }
       // the failed copy would stay in Buffer with a «Retry» button; it is posted again from here, so it is removed there
-      if (platform !== 'facebook') await deletePost(x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
-      (isLimit(msg) ? healed : failed).push(`${platform} ${x.key}: ${msg.slice(0, 140)}`);
-      if (!isLimit(msg) && /authori|reconnect|permission|token|expired/i.test(msg)) {
+      await removePost(platform, x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
+      (auth ? failed : healed).push(`${platform} ${x.key}: ${msg.slice(0, 140)}`); // anything but a lost connection is posted again by itself
+      if (auth) {
         st.paused = { until: new Date(now + 6 * 3600000).toISOString(), reason: msg.slice(0, 120) };
         paused.add(platform);
       }
@@ -409,7 +422,7 @@ if (!dry && !process.env.MOCK_BUFFER) {
       x.failed = true;
       if (isLimit(msg)) x.limit = true; // too soon after another post, not a problem with the video: does not count as a try
       console.error(`  ✖ ${platform} ${x.id} failed at send time: ${msg}`);
-      if (platform !== 'facebook') await deletePost(x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
+      await removePost(platform, x.postId).catch((e) => console.warn(`  could not remove the failed copy: ${e.message.slice(0, 80)}`));
       specialTrouble.set(`${platform} ${x.id}`, msg.slice(0, 140));
     }
   }
@@ -543,7 +556,7 @@ for (const job of specialJobs) {
     const m = specialMedia.get(x.id);
     const list = m.indices.map((i) => ayahs[i]);
     const cc = captionCfg(cfg, x);
-    const cap = chunkCaptions(list, { ...cc, reciter: { ...cc.reciter, nameOnScreen: `بصوت الشيخ ${m.reciters[0]}` } });
+    const cap = chunkCaptions(list, cc, { reciter: m.reciters[0] });
     cap.ytTitle = `${x.special.ytTitle} #shorts`.slice(0, 100);
     dueAt = job.dueAt = stillAhead(dueAt);
     let postId;
@@ -578,8 +591,8 @@ for (const job of jobs) {
     }
     const m = await buildMedia(job.platform, st.next, job.dueAt, st.part || 0);
     const list = m.indices.map((i) => ayahs[i]);
-    const cap = chunkCaptions(list, m.reciters ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: m.reciters.length === 1 ? `بصوت الشيخ ${m.reciters[0]}` : `بأصوات: ${m.reciters.join(' · ')}` } } : cfg);
-    if (m.parts) { const tag = ` (${toArabicDigits(m.part + 1)}/${toArabicDigits(m.parts)})`; cap.ytTitle = cap.ytTitle.replace(' #shorts', `${tag} #shorts`).slice(0, 100); cap.full = cap.full.replace('\n\n', `${tag}\n\n`); }
+    const cap = chunkCaptions(list, m.reciters?.length > 1 ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: `بأصوات: ${m.reciters.join(' · ')}` } } : cfg,
+      { reciter: m.reciters?.length === 1 ? m.reciters[0] : null, fromWord: m.fromWord, part: m.part, parts: m.parts });
     job.dueAt = stillAhead(job.dueAt);
     if (job.platform === 'facebook') {
       const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });

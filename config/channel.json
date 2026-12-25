@@ -221,8 +221,8 @@
     "hashtags": [
       "#قرآن",
       "#القرآن_الكريم",
-      "#ختمة",
-      "#تلاوة"
+      "#تلاوة",
+      "#ختمة"
     ],
     "footer": "",
     "leadLines": [
@@ -248,8 +248,8 @@
     "showWaqfMarks": true,
     "showAyahNumber": true,
     "showProgress": false,
-    "maxWordsPerScreen": 7,
-    "maxLettersPerScreen": 34,
+    "maxWordsPerScreen": 6,
+    "maxLettersPerScreen": 24,
     "tailSeconds": 0.6,
     "theme": "wasl",
     "waslInk": "paper",

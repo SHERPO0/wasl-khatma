@@ -28,7 +28,32 @@ function locate(starts, wordIndex) {
   return lo;
 }
 
-/** Split [0..n) into pieces at waqf marks, then balance long pieces. */
+// Where a line may end. A line never ends on a word that leans on the next one (على ، من ، الذين ، ما …), and rather ends
+// before «و…» or a new clause. Words are compared by their bare letters.
+const bare = (w) => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, '').replace(/ٱ/g, 'ا');
+const set = (s) => new Set(s.split(' '));
+const LEANS = set('من ومن فمن في وفي على وعلى فعلى الى والى عن وعن ما وما فما مما ومما بما وبما فيما وفيما كما لا ولا فلا الا والا لم ولم فلم لن ولن فلن لما ولما فلما ان وان فان أن وأن فأن إن وإن فإن إنا إنما وإنما أنما إنه وإنه أنه إنهم وإنهم أنهم الذي والذي الذين والذين للذين فالذين التي والتي الاتي كل وكل بكل لكل اذا واذا فاذا إذا وإذا فإذا إذ وإذ اذ واذ ثم او أو أم ام بل حتى لو ولو فلو لولا فلولا قد وقد فقد لقد ولقد هل فهل غير وغير بغير بعد وبعد قبل وقبل بين وبين عند وعند مع دون ودون تحت فوق كيف فكيف لعل ليت أي أيها يأيها يأيتها ذي ذا ذو ذات أولي أولوا أولو بني يبني آل ءال يوم ويوم يومئذ مثل كمثل قال وقال فقال قالوا وقالوا فقالوا قل وقل فقل كان وكان كانوا وكانوا سوف فسوف بعض بعضهم إلى وإلى فإلى إلا وإلا هو وهو هم وهم هي وهي هذا وهذا ذلك وذلك يليتني إنكم وإنكم فإنكم أنكم وأنكم إني وإني فإني أني وأني إنها وإنها فإنها أنها فإنه فإنهم فإنما وأنهم وأنه إننا وإننا لكن ولكن لكنه لعلكم لعلهم ولعلكم أولم أفلم أفلا ألم ألا أليس كأن كأنما كأنهم كأنه ليس وليس نحن ونحن أنتم أنت وأنت حيث وحيث ماذا وماذا لماذا ممن عما كلما بئس لبئس فبئس نعم متى أنى أينما مهما تلك وتلك أولئك وأولئك هؤلاء هأنتم إياه أحد إحدى سواء وسواء أكثر أول خير أشد أفمن أومن أرأيت أرءيت ولئن لئن فلئن أما وأما فأما إما وإما لقوم');
+const TANWIN = /[\u064B-\u064D\u08F0-\u08F2]/;
+const STATE = /^و(أنتم|هم|هو|هي|أنت|أنا|نحن)$/; // «لا تقربوا الصلاة | وأنتم سكارى»: the state belongs to the «لا» before it
+const NUMBER = /^[وفب]?(مائة|مئة|ألف|ألفا|عشرة|عشر|عشرين|(ثلاث|أربع|خمس|سبع|تسع|ثمان)(ة|ين|ون|ي)?|ستة|ستين|اثنا|اثنتا|اثني|اثنتي)$/;
+const VERB = /^[وفسل]*[يت].{2,}ون(ه|ها|هم|كم|ك|نا|ني)?$/; // present-tense verbs of a group: their object usually follows
+/** cost of ending a line after word i (0 = free, 1 = avoid) */
+export function breakCost(words, i) {
+  const a = bare(words[i]), b = bare(words[i + 1]);
+  let c = LEANS.has(a) && !(i > 0 && a === 'هو' && /^(الا|إلا)$/.test(bare(words[i - 1]))) ? 1 : 0;
+  const genitive = /\u0650[\u06E5\u06E6]?$/.test(words[i + 1]) || /ين$/.test(b);
+  if (!c && /^(ال|لل)/.test(b) && genitive && !/^(و|ف|ب|ك|ل)?ال/.test(a) && !TANWIN.test(words[i])) c = 0.7; // رسولِ اللهِ ، يومِ الدينِ
+  if (!c && /[كه](ُ|ِ)م(ُ|ِ)$/.test(words[i]) && /^ال/.test(b)) c = 0.7;                 // باتخاذكمُ العجل ، عليهمُ الذلة
+  if (!c && NUMBER.test(a) && !/^و/.test(b)) c = 0.7;                                     // أربعين ليلة
+  if (!c && /\u0653[\u06E5\u06E6]?$/.test(words[i])) c = 0.35;                            // a long vowel read into the next word: وأغرقنآ ءال
+  if (!c && VERB.test(a) && !LEANS.has(b) && !/^[وف]/.test(b)) c = 0.45;                  // يذبّحون أبناءَكم
+  if (/^(الا|إلا)$/.test(b)) c += 1.2;                                   // never «لا إله» | «إلا هو»
+  else if (/^و./.test(b) || /^فَ[ٱأإ]/.test(words[i + 1])) c -= 0.25;
+  else if (LEANS.has(b)) c -= 0.12;
+  return c;
+}
+
+/** Split [0..n) into lines: at every stop sign, then long pieces into even lines that end where the meaning allows. */
 export function splitPhrases(words, waqfAfter, { maxWords, maxLetters }) {
   const chunks = [];
   let cur = [];
@@ -40,26 +65,45 @@ export function splitPhrases(words, waqfAfter, { maxWords, maxLetters }) {
 
   const out = [];
   for (const chunk of chunks) {
-    const letters = chunk.map((i) => letterCount(words[i]));
-    const total = letters.reduce((a, b) => a + b, 0);
-    const pieces = Math.max(1, Math.ceil(chunk.length / maxWords), Math.ceil(total / maxLetters));
-    if (pieces === 1 || chunk.length < 2) { out.push(chunk); continue; }
-    // greedy balanced split by letter mass
-    const target = total / pieces;
-    let acc = 0, piece = [], made = 0;
-    chunk.forEach((wi, k) => {
-      piece.push(wi);
-      acc += letters[k];
-      const remainingWords = chunk.length - k - 1;
-      const remainingPieces = pieces - made - 1;
-      if (remainingPieces > 0 && acc >= target * (made + 1) - letters[k] / 2 && remainingWords >= remainingPieces) {
-        out.push(piece); piece = []; made++;
+    const n = chunk.length;
+    const sum = [0];
+    chunk.forEach((i, k) => sum.push(sum[k] + letterCount(words[i])));
+    const total = sum[n];
+    if (n <= maxWords && total <= maxLetters) { out.push(chunk); continue; }
+    const pieces = Math.max(2, Math.ceil(n / maxWords), Math.ceil(total / maxLetters));
+    const even = total / pieces;
+    // best[k] = [cost, start of the last line] for the first k words
+    const best = [[0, 0]];
+    for (let k = 1; k <= n; k++) {
+      best[k] = [Infinity, k - 1];
+      for (let s = k - 1; s >= 0; s--) {
+        const L = sum[k] - sum[s];
+        const over = Math.max(0, L - maxLetters) + 4 * Math.max(0, k - s - maxWords);
+        if (over && s < k - 1 && L > maxLetters * 1.5) break;
+        const c = best[s][0] + 0.12 + ((L - even) / even) ** 2 + over * 0.6 + (k - s === 1 ? 0.5 : 0) + (k < n ? breakCost(words, chunk[k - 1]) + (STATE.test(bare(words[chunk[k]])) && chunk.slice(s, k).some((i) => /^[وف]?لا$/.test(bare(words[i]))) ? 0.8 : 0) : 0);
+        if (c < best[k][0]) best[k] = [c, s];
       }
-    });
-    if (piece.length) out.push(piece);
+    }
+    const lines = [];
+    for (let k = n; k > 0; k = best[k][1]) lines.unshift(chunk.slice(best[k][1], k));
+    out.push(...lines);
   }
-  // never leave a lone single word if it can join a neighbour inside the same waqf chunk
   return out;
+}
+
+// three names are written in the source in a declined or old spelling (سَبَإٖ ، الشُّورَي ، النَّبَإِ)
+const SURAH_NAME = { 34: 'سَبَأ', 42: 'الشُّورَى', 78: 'النَّبَأ' };
+
+/**
+ * Words that belong together inside a line, for the large opening text: a leaning word goes with the one it leans on, and a
+ * negation with its exception («لا إله إلا هو» is one piece, never «لا إله»).
+ */
+export function groupsOf(words, phrases) {
+  return phrases.flatMap((p) => {
+    const out = [[p[0]]];
+    p.slice(1).forEach((i) => { if (breakCost(words, i - 1) >= 0.7) out.at(-1).push(i); else out.push([i]); });
+    return out;
+  });
 }
 
 export function buildAyahs(m, opts) {
@@ -96,7 +140,7 @@ export function buildAyahs(m, opts) {
         key: `${s.number}:${a}`,
         surah: s.number,
         ayah: a,
-        surahName: s.name_ar,
+        surahName: SURAH_NAME[s.number] || s.name_ar,
         surahNameEn: s.name_en,
         surahAyahCount: s.ayah_count,
         hasBasmalah: s.has_basmalah,
@@ -106,6 +150,7 @@ export function buildAyahs(m, opts) {
         words: plain,
         display,
         phrases,
+        groups: groupsOf(plain, phrases),
       });
     }
   });

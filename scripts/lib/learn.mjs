@@ -21,6 +21,16 @@ export const draw = (arm, prior) => { const p = posterior(arm, prior); return p.
 export function pick(options, arms = {}, priors = {}) {
   return options.map((o) => ({ o, v: draw(arms[o], priors[o] ?? 0.5) })).sort((a, b) => b.v - a.v)[0]?.o;
 }
+/**
+ * the same, but a fair test first: until every option was used on `min` videos, the least used one goes next
+ * (pure chance gave one opening 13 videos and the other 3, which says nothing about either)
+ */
+export function pickFair(options, counts = {}, arms = {}, { min = 12, priors = {} } = {}) {
+  const c = (o) => counts[o] || 0;
+  const low = Math.min(...options.map(c));
+  return pick(low < min ? options.filter((o) => c(o) === low) : options, arms, priors);
+}
+export const tally = (values) => { const n = {}; for (const v of values) n[v] = (n[v] || 0) + 1; return n; };
 /** picks `n` options (for the day's posting times), returned in their original order */
 export function pickMany(options, n, arms = {}, priors = {}) {
   const top = options.map((o) => ({ o, v: draw(arms[o], priors[o] ?? 0.5) })).sort((a, b) => b.v - a.v).slice(0, n).map((x) => x.o);
