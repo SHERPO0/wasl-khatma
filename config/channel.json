@@ -346,7 +346,7 @@
     "note": "How the first ~3 s open (src/themes/Opening.tsx). line = the opening line large from frame 0; words = one giant word at a time, in recited order. Drawn per video by the learning loop. enabled:false → videos start straight on the player."
   },
   "specials": {
-    "enabled": false,
+    "enabled": true,
     "note": "Weekly fixed videos. weekday: 0 Sunday … 4 Thursday, 5 Friday. They replace that day's khatma posts one for one (dailyCap stays) and do not move the khatma. until: last moment a missed one may still go out (\"04:00+1\" = next day). youtube: Buffer free takes 1 a day, so only this post, at this time. voice: offset in the weekly reciter rotation.",
     "items": [
       {
@@ -389,11 +389,11 @@
             "time": "08:00"
           },
           {
-            "range": "18:4-18:8",
+            "range": "18:4-18:6",
             "time": "11:00"
           },
           {
-            "range": "18:9-18:10",
+            "range": "18:7-18:10",
             "time": "15:00"
           }
         ],
