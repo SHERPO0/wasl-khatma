@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { gql, account, deletePost } from './lib/buffer.mjs';
 const del = new Set((process.argv[2] || '').split(',').filter(Boolean));
 const state = JSON.parse(fs.readFileSync('state/publish.json', 'utf8'));
-const known = new Set(Object.values(state.platforms).flatMap((p) => p.scheduled.map((x) => x.postId)));
+const known = new Set(Object.values(state.platforms).flatMap((p) => [...p.scheduled, ...(p.specials || [])].map((x) => x.postId)));
 const { org, channels } = await account();
 for (const ch of channels.filter((c) => !c.isDisconnected)) {
   const d = await gql('query($input: PostsInput!) { posts(input: $input, first: 50) { edges { node { id status dueAt createdAt text } } } }', { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['scheduled'] } } });

@@ -28,7 +28,7 @@ for (const [service, rows] of Object.entries(a.buffer || {})) {
 const ledger = readLedger();
 const mine = new Set(ledger.map((p) => `${p.platform}|${p.postId}`));
 fs.writeFileSync(RESULTS, JSON.stringify(Object.fromEntries([...results].filter(([k]) => mine.has(k))), null, 1));
-const rows = ledger.filter((p) => { const age = now - new Date(p.dueAt).getTime(); return age > JUDGE_AFTER_H * H && age < WINDOW_D * 24 * H; })
+const rows = ledger.filter((p) => !p.special).filter((p) => { const age = now - new Date(p.dueAt).getTime(); return age > JUDGE_AFTER_H * H && age < WINDOW_D * 24 * H; })
   .map((p) => ({ ...p, ...(results.get(`${p.platform}|${p.postId}`) || { views: null }) }));
 const factors = learn(rows);
 const out = { at: new Date().toISOString(), posts: ledger.length, judged: rows.filter((r) => r.views != null).length, seen: rows.filter((r) => r.views >= MIN_VIEWS).length, factors };

@@ -18,6 +18,7 @@ import { notify } from './lib/publish.mjs';
 import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
 import { logPost, readLearning, pick, pickMany } from './lib/learn.mjs';
+import { specialsOn, clearOf, reciterOrder, openingOf, captionCfg } from './lib/specials.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
@@ -195,7 +196,9 @@ const shortLeft = (ayahIdx, part = 0) => (ayahIdx >= TOTAL ? 0 : shortUnits.leng
 
 // Engagement-weighted slots: each post of the day gets an equal share of the audience's activity curve,
 // so posts are denser in peak hours (after Isha) and sparser in lulls. Curves live in config/channel.json.
-function daySlots(dateStr, remainingPosts, cap, platform) {
+function daySlots(dateStr, remainingPosts, fullCap, platform) {
+  const fixedToday = specialsOn(cfg, dateStr, platform); // the day's fixed videos take the place of khatma posts
+  const cap = Math.max(0, fullCap - fixedToday.length);
   const day = new Date(`${dateStr}T00:00:00Z`).getTime();
   if (day < start || remainingPosts <= 0) return [];
   const daysLeft = Math.max(1, Math.round((end - day) / DAY));
@@ -204,8 +207,8 @@ function daySlots(dateStr, remainingPosts, cap, platform) {
   if (fixed?.length) return fixed.slice(0, count).map((t) => zonedToUtcIso(dateStr, t, cfg.schedule.timezone));
   // A few posts a day at the times that work best: the day's times are drawn from the pool once (a day ahead, kept in
   // state) — good hours come up more, the others are still tried now and then. The activity curve is the first guess.
-  const pool = cfg.platforms[platform]?.slotPool;
-  if (pool?.length) {
+  const pool = clearOf(cfg.platforms[platform]?.slotPool || [], fixedToday);
+  if (pool.length) {
     const plan = ((state.slotPlan ??= {})[platform] ??= {});
     const n = Math.min(cap, remainingPosts);
     if (!plan[dateStr] || plan[dateStr].length < n) {
@@ -304,6 +307,24 @@ async function renderMediaFor(from, part = 0) {
   return m;
 }
 
+/** a fixed weekly video: its whole range in one voice, or the next voice if this one would run over a minute */
+async function renderSpecial(x) {
+  const [a, b = a] = x.post.range.split('-');
+  const from = ayahs.findIndex((y) => y.key === a), to = ayahs.findIndex((y) => y.key === b);
+  const hook = openingOf(cfg, x);
+  for (const r of reciterOrder(cfg, x)) {
+    const plan = await planPost(ayahs, from, { ...cfg, rotation: { ...cfg.rotation, index: r } }, { maxSeconds: 58, upTo: to, name: x.id, hook });
+    if (plan.indices.at(-1) !== to || plan.parts) { console.warn(`  ${x.id}: ${cfg.reciters[r].short} runs over a minute, trying the next reciter`); fs.rmSync(path.join('public', plan.props.audio), { force: true }); continue; }
+    const file = path.resolve(`.cache/renders/${x.id}-${r}.mp4`);
+    const t0 = Date.now();
+    await renderPassage(plan.props, file);
+    console.log(`  rendered ${x.id} ${plan.key} (${plan.seconds.toFixed(0)}s) in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+    fs.rmSync(path.join('public', plan.props.audio), { force: true });
+    return { key: plan.key, indices: plan.indices, file, seconds: plan.seconds, reciters: [cfg.reciters[r].short], reciter: cfg.reciters[r].id, hook: hook || 'none' };
+  }
+  throw new Error(`${x.post.range} does not fit under a minute with any reciter`);
+}
+
 // Builds the video of a unit from the per-ayah clips (lossless join; they were rendered to play back to back).
 async function buildMedia(platform, from, dueIso, part = 0) {
   if (PASSAGE) return renderMediaFor(from, part);
@@ -369,6 +390,15 @@ if (!dry && !process.env.MOCK_BUFFER) {
       break;
     }
   }
+  // fixed weekly videos: a failed one is only marked, so it can be tried again the same day; the khatma is not touched
+  const dueS = (x) => !x.ok && !x.failed && new Date(x.dueAt).getTime() < now - 5 * 60000;
+  const all = Object.entries(state.platforms).flatMap(([platform, st]) => (st.specials || []).filter(dueS).map((x) => ({ platform, x })));
+  const sStat = all.length ? await postStatuses(all.filter((a) => a.platform !== 'facebook').map((a) => a.x.postId)) : {};
+  for (const { platform, x } of all) {
+    const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : sStat[x.postId];
+    if (p?.status === 'sent') x.ok = true;
+    else if (p?.status === 'error') { x.failed = true; console.error(`  ✖ ${platform} ${x.id} failed at send time: ${p.error?.message}`); failed.push(`${platform} ${x.id}: ${String(p.error?.message).slice(0, 140)}`); }
+  }
   fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
 }
 
@@ -397,28 +427,78 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
     .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
       const d = localDate(iso);
       used[d] ??= st.scheduled.filter((x) => localDate(x.dueAt) === d && !x.extra).length;
-      if (used[d] >= p.dailyCap) return false;
+      if (used[d] >= p.dailyCap - specialsOn(cfg, d, platform).length) return false;
       used[d]++; return true;
     });
   for (const dueAt of slots) { if (free-- <= 0) break; jobs.push({ platform, channel, dueAt }); }
 }
 jobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+// the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)
+const specialJobs = [];
+for (const [platform, p] of Object.entries(cfg.platforms)) {
+  if (!p.enabled || paused.has(platform)) continue;
+  const channel = channels.find((c) => c.service === SERVICE[platform] && !c.isDisconnected);
+  if (!channel) continue;
+  const st = state.platforms[platform];
+  st.specials = (st.specials || []).filter((x) => new Date(x.dueAt).getTime() > now - 8 * DAY);
+  for (const x of [todayIn(cfg.schedule.timezone, -1), today, tomorrow].flatMap((d) => specialsOn(cfg, d, platform))) {
+    const mine = st.specials.filter((y) => y.id === x.id);
+    if (mine.some((y) => !y.failed) || mine.length >= 2) continue; // done, or already tried twice
+    const t = Math.max(new Date(x.dueAt).getTime(), now + 12 * 60000);
+    if (t > now + HORIZON_H * 3600000 || t > new Date(x.until).getTime()) continue;
+    const dueAt = new Date(t).toISOString();
+    if (platform === 'youtube' && localDate(dueAt) !== x.date) continue; // YouTube's one a day belongs to the next day by then
+    specialJobs.push({ platform, channel, dueAt, x });
+  }
+}
 console.log(`${dry ? '[dry run] ' : ''}${jobs.length} posts to schedule · ${passages.length} passages in the khatma`);
-if (!jobs.length) { if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers)); if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
+if (specialJobs.length) console.log(`fixed weekly videos: ${specialJobs.map((j) => `${j.platform} ${j.x.id} at ${j.dueAt}`).join(' · ')}`);
+if (!jobs.length && !specialJobs.length) { if (!process.env.MOCK_BUFFER) console.log(`Buffer API: ${usage.calls} requests this run`, JSON.stringify(usage.headers)); if (failed.length) { await notify(`📖 وصل: فشل نشر\n${failed.join('\n')}`); process.exitCode = 1; } process.exit(); }
 
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
 // Buffer's per-day posting limits, read for the day of each post (not just today)
 const limits = {};
 if (!dry) {
-  const ids = [...new Set(jobs.filter((j) => !j.channel.direct && j.platform === 'youtube').map((j) => j.channel.id))]; // only YouTube's Buffer limit is tight; our own caps keep the rest well under theirs (saves API quota)
-  for (const d of ids.length ? [...new Set(jobs.filter((j) => j.platform === 'youtube').map((j) => localDate(j.dueAt)))] : []) {
+  const ids = [...new Set([...jobs, ...specialJobs].filter((j) => !j.channel.direct && j.platform === 'youtube').map((j) => j.channel.id))]; // only YouTube's Buffer limit is tight; our own caps keep the rest well under theirs (saves API quota)
+  for (const d of ids.length ? [...new Set([...jobs, ...specialJobs].filter((j) => j.platform === 'youtube').map((j) => localDate(j.dueAt)))] : []) {
     const l = await dailyLimits(ids, d);
     for (const [id, x] of Object.entries(l)) { limits[`${id}|${d}`] = x; console.log(`limit ${d} ${channels.find((c) => c.id === id)?.service}: ${x.sent} sent + ${x.scheduled} scheduled of ${x.limit}${x.isAtLimit ? ' (at limit)' : ''}`); }
   }
 }
-const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds) }); };
+const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds), ...(job.x ? { special: job.x.special.id } : {}) }); };
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
 const done = [];
+specialJobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+const specialMedia = new Map();
+for (const job of specialJobs) {
+  const { platform, channel, dueAt, x } = job;
+  const st = state.platforms[platform];
+  try {
+    if (limits[`${channel.id}|${localDate(dueAt)}`]?.isAtLimit) { console.warn(`${platform}: Buffer daily posting limit reached for ${localDate(dueAt)}, ${x.id} skipped`); continue; }
+    if (dry) { console.log(`  would schedule ${x.id} (${x.post.range}) on ${platform} at ${dueAt} · ${reciterOrder(cfg, x).map((r) => cfg.reciters[r].short)[0]} · ${openingOf(cfg, x)}`); continue; }
+    if (!specialMedia.has(x.id)) specialMedia.set(x.id, await renderSpecial(x));
+    const m = specialMedia.get(x.id);
+    const list = m.indices.map((i) => ayahs[i]);
+    const cc = captionCfg(cfg, x);
+    const cap = chunkCaptions(list, { ...cc, reciter: { ...cc.reciter, nameOnScreen: `بصوت الشيخ ${m.reciters[0]}` } });
+    cap.ytTitle = `${x.special.ytTitle} #shorts`.slice(0, 100);
+    let postId;
+    if (platform === 'facebook') postId = (await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt })).videoId;
+    else {
+      if (!uploaded.has(x.id)) uploaded.set(x.id, await uploadVideo(m.file, org.id));
+      postId = (await createPost({ channelId: channel.id, text: clip(cap.full, platform === 'youtube' ? 4800 : undefined), schedulingType: 'automatic', mode: 'customScheduled', dueAt,
+        assets: [{ video: { id: uploaded.get(x.id) } }], metadata: metadataFor(platform, list[0], cap, m.seconds), needsApproval: false, source: 'wasl-khatma' })).id;
+    }
+    st.specials.push({ id: x.id, key: m.key, dueAt, postId });
+    ledger(job, m, postId);
+    fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+    done.push(`${platform} ${x.id} → ${dueAt}`);
+    console.log(`  ✔ ${platform} ${x.id} ${m.key} (${m.reciters[0]}, ${m.hook}, ${m.seconds.toFixed(0)}s) at ${dueAt}`);
+  } catch (e) {
+    console.error(`  ✖ ${platform} ${x.id}: ${e.message}`); // the khatma goes on; the next run tries again
+    failed.push(`${platform} ${x.id}: ${String(e.message).slice(0, 160)}`);
+  }
+}
 const blocked = new Set();
 for (const job of jobs) {
   const st = state.platforms[job.platform];

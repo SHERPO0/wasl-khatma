@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, orphans, details]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, special-check, orphans, details]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -86,6 +86,7 @@ jobs:
             preview) node scripts/render-passage.mjs "${{ inputs.range }}" out/preview.mp4 ;;
             orphans) node scripts/orphans.mjs "${{ inputs.range }}" ;;
             details) node scripts/post-details.mjs "${{ inputs.range }}" ;;
+            special-check) SPECIALS_PREVIEW=1 node scripts/check-specials.mjs ;;
             hook-check) node scripts/check-openings.mjs ;;
             hook-review) node scripts/review-hooks.mjs "${{ inputs.range }}" ;;
             sound-review) node scripts/review-sound.mjs 36:58 "${{ inputs.range }}" ;;
@@ -118,7 +119,7 @@ jobs:
           git add state/
           git diff --cached --quiet || (git commit -m "publish: $(date -u +%FT%H:%M)" && git pull --rebase -q && git push)
       - name: Sound review set on the previews branch
-        if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review' || inputs.mode == 'hook-check'
+        if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review' || inputs.mode == 'hook-check' || inputs.mode == 'special-check'
         run: |
           d="$(mktemp -d)"; cp out/review/*.jpg out/review/*.m4a out/review/report.json "$d"/ 2>/dev/null || true
           shopt -s nullglob; for f in out/review/*.mp4; do ffmpeg -y -hide_banner -loglevel error -i "$f" -vf scale=720:-2 -c:v libx264 -crf 27 -preset veryfast -c:a aac -b:a 160k -movflags +faststart "$d/$(basename "$f")"; done
