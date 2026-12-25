@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Easing, interpolate } from 'remotion';
 import { toArabicDigits } from '../theme';
+import { brandText, gapsOf, inkMeasure, lineWidth, withoutStop } from '../brandText';
+import { QuranWord } from '../QuranWord';
 import type { PassageAyah } from './WaslPlayer';
 
 // The first ~3 seconds. The recitation starts on frame 0 (see passage.mjs: leading silence is trimmed) and its first
@@ -12,6 +14,7 @@ export type Hook = 'line' | 'words';
 const BOX = { left: 120, width: 840, cy: 960 };   // inside TikTok's and Instagram's safe zones
 const SLOT_CY = 550 + 574.7 + 108;                // centre of the player's ayah slot
 const REVEAL = 0.6;
+const GAP = 0.26;                                 // white space between the large words, in em
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const MAX_WORDS = { line: 6, words: 4 };
@@ -41,23 +44,24 @@ export const openingProgress = (hook: Hook | null | undefined, ayat: PassageAyah
 export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; family: string; ready: boolean; surahName: string; labelStyle: React.CSSProperties }> = ({ hook, ayat, t, family, ready, surahName, labelStyle }) => {
   const a = ayat[0];
   const idx = opened(hook, a);
+  const show = (i: number) => brandText(withoutStop(a.display[i]));
   const p = openingProgress(hook, ayat, t);
   const CY = BOX.cy + (hook === 'words' ? 80 : 0); // room for the previous word under the basmala
   const lay = useMemo(() => {
     const ctx = document.createElement('canvas').getContext('2d')!;
-    const at = (s: string) => { ctx.font = `100px ${family}`; return ctx.measureText(s).width / 100; };
-    if (hook === 'words') return { lines: idx.map((i) => [i]), size: idx.map((i) => Math.min(320, (BOX.width * 0.94) / at(a.display[i]))) };
+    const ink = inkMeasure(ctx, family);
+    if (hook === 'words') return { lines: idx.map((i) => [i]), size: idx.map((i) => Math.min(320, (BOX.width * 0.94) / ink(show(i)).width)), gaps: [] as number[][] };
     // balanced lines of at most three words
     const n = Math.max(1, Math.ceil(idx.length / 3));
     let best: { lines: number[][]; w: number } | null = null;
     const cut = (rest: number[], k: number, acc: number[][]) => {
-      if (k === 1) { const ls = [...acc, rest]; const w = Math.max(...ls.map((l) => at(l.map((i) => a.display[i]).join(' ')))); if (!best || w < best.w) best = { lines: ls, w }; return; }
+      if (k === 1) { const ls = [...acc, rest]; const w = Math.max(...ls.map((l) => lineWidth(l.map(show), ink, GAP, 0))); if (!best || w < best.w) best = { lines: ls, w }; return; }
       for (let c = 1; c <= rest.length - k + 1; c++) cut(rest.slice(c), k - 1, [...acc, rest.slice(0, c)]);
     };
     cut(idx, n, []);
     const b = best as unknown as { lines: number[][]; w: number };
     const size = Math.min(190, BOX.width / b.w);
-    return { lines: b.lines, size: b.lines.map(() => size) };
+    return { lines: b.lines, size: b.lines.map(() => size), gaps: b.lines.map((l) => gapsOf(l.map(show), ink, GAP, 0)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a.key, hook, ready, family]);
   if (p >= 1) return null;
@@ -69,16 +73,16 @@ export const Opening: React.FC<{ hook: Hook; ayat: PassageAyah[]; t: number; fam
   const scale = interpolate(p, [0, 1], [1, 0.4]);
   const dy = interpolate(p, [0, 1], [0, SLOT_CY - CY]);
   const fade = interpolate(p, [0.45, 0.95], [1, 0], clamp);
-  const text = (i: number, size: number, ghost: number) => (
-    <span key={i} style={{ display: 'inline-block', fontSize: size, opacity: ghost + (1 - ghost) * light(i), textShadow: `0 0 ${50 * light(i)}px rgba(218,216,205,0.32), 0 6px 30px rgba(0,0,0,0.5)` }}>{a.display[i]}</span>
+  const text = (i: number, size: number, ghost: number, gap = 0) => (
+    <span key={i} style={{ display: 'inline-block', fontSize: size, opacity: ghost + (1 - ghost) * light(i), textShadow: `0 0 ${50 * light(i)}px rgba(218,216,205,0.32), 0 6px 30px rgba(0,0,0,0.5)`, marginRight: `${gap}em` }}><QuranWord w={show(i)} /></span>
   );
 
   let body: React.ReactNode;
   if (hook === 'line') {
     const lh = lay.size[0] * 1.62;
     body = lay.lines.map((l, k) => (
-      <div key={k} style={{ position: 'absolute', left: 0, width: BOX.width, top: (k - lay.lines.length / 2) * lh, height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: lay.size[0] * 0.24, whiteSpace: 'nowrap' }}>
-        {l.map((i) => text(i, lay.size[k], 0.5))}
+      <div key={k} style={{ position: 'absolute', left: 0, width: BOX.width, top: (k - lay.lines.length / 2) * lh, height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>
+        {l.map((i, j) => text(i, lay.size[k], 0.5, lay.gaps[k][j]))}
       </div>
     ));
   } else {

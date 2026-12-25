@@ -12,17 +12,25 @@ const V = process.env.FB_GRAPH_VERSION || 'v27.0';
 const KEEP = Object.fromEntries((process.env.KEEP || '').split(',').filter(Boolean).map((x) => x.split(':'))); // KEEP="tiktok:1": leave that many of the earliest
 const now = Date.now() + 5 * 60000; // leave alone anything due in the next 5 minutes
 
+const remove = async (platform, s) => {
+  if (platform !== 'facebook') return deletePost(s.postId);
+  const res = await fetch(`https://graph.facebook.com/${V}/${s.postId}?access_token=${encodeURIComponent(token)}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 160)}`);
+};
+
 for (const [platform, st] of Object.entries(state.platforms)) {
+  // the weekly fixed videos: a removed one is simply planned again by the next run, inside its own window
+  for (const s of (st.specials || []).filter((x) => !x.ok && new Date(x.dueAt).getTime() > now)) {
+    try { await remove(platform, s); st.specials = st.specials.filter((x) => x !== s); console.log(`  deleted ${platform} ${s.id} (was ${s.dueAt})`); }
+    catch (e) { console.error(`  ✖ could not delete ${platform} ${s.id}: ${e.message.slice(0, 200)}`); }
+  }
   const future = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   for (const s of future.splice(0, Number(KEEP[platform]) || 0)) s.extra = true; // kept, and not counted in the day's cap
   if (!future.length) continue;
   const removed = [];
   for (const s of [...future].reverse()) { // latest first, so a failure leaves a clean, ordered queue
     try {
-      if (platform === 'facebook') {
-        const res = await fetch(`https://graph.facebook.com/${V}/${s.postId}?access_token=${encodeURIComponent(token)}`, { method: 'DELETE' });
-        if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 160)}`);
-      } else await deletePost(s.postId);
+      await remove(platform, s);
       removed.push(s);
       console.log(`  deleted ${platform} ${s.key} (was ${s.dueAt})`);
     } catch (e) { console.error(`  ✖ could not delete ${platform} ${s.key}: ${e.message.slice(0, 200)}`); break; } // keep order: stop at the first failure

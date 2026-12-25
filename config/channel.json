@@ -243,7 +243,7 @@
       "uiFamily": "WaslNaskh",
       "uiFile": "fonts/AMoshref-NaskhV2-Regular.otf",
       "fallbackQuranFile": "fonts/UthmanicHafs-v-3.0.ttf",
-      "fallbackRange": "U+06E5-06E6"
+      "fallbackRange": ""
     },
     "showWaqfMarks": true,
     "showAyahNumber": true,

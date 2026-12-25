@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { shapeLine } from '../kashida';
+import { brandText, gapsOf, inkMeasure, lineWidth } from '../brandText';
+import { QuranWord } from '../QuranWord';
 import { toArabicDigits } from '../theme';
 import { Opening, openingProgress, type Hook } from './Opening';
 
@@ -119,20 +121,20 @@ const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready
   const cur = ayat.find((a) => t >= a.start - 0.02 && t < a.end + 0.02) ?? ayat.filter((a) => t >= a.start).at(-1) ?? ayat[0];
   const layout = useMemo(() => {
     const ctx = document.createElement('canvas').getContext('2d')!;
-    const at = (s: string, px: number) => { ctx.font = `${px}px ${family}`; return ctx.measureText(s).width; };
-    const phrases = cur.phrases.map((p) => p.map((i) => cur.display[i]));
-    const widest = Math.max(...phrases.map((w) => at(w.join(' '), 100)));
-    const size = Math.max(40, Math.min(66, Math.floor((SLOT.width / widest) * 100)));
+    const ink = inkMeasure(ctx, family);
+    const phrases = cur.phrases.map((p) => p.map((i) => brandText(cur.display[i])));
+    const widest = Math.max(...phrases.map((w) => lineWidth(w, ink)));
+    const size = Math.max(36, Math.min(66, Math.floor(SLOT.width / widest)));
     const lineH = size * 1.72;
     const perPage = Math.max(1, Math.floor(SLOT.height / lineH));
-    const m = (s: string) => at(s, size);
+    const m = (s: string) => lineWidth(s.split(' '), ink) * size;
     const nat = phrases.map((w) => m(w.join(' ')));
     const target = (pg: number) => Math.min(SLOT.width, Math.max(...nat.filter((_, k) => Math.floor(k / perPage) === pg)) * 1.06);
     const lines = phrases.map((w, k) => {
       const sh = shapeLine(w, target(Math.floor(k / perPage)), m);
       const idx = cur.phrases[k];
       const from = cur.words?.[idx[0]]?.[0] ?? 0;
-      return { text: sh.text, ws: sh.wordSpacing, idx, page: Math.floor(k / perPage), from: cur.start + from };
+      return { text: sh.text, gaps: gapsOf(sh.text.split(' '), ink), ws: sh.wordSpacing, idx, page: Math.floor(k / perPage), from: cur.start + from };
     });
     return { size, lineH, lines };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,7 +161,7 @@ const AyahSlot: React.FC<{ ayat: PassageAyah[]; t: number; family: string; ready
               return (
                 <React.Fragment key={j}>
                   {j > 0 ? ' ' : ''}
-                  <span style={{ display: 'inline-block', padding: '0.75em 0.35em', margin: '-0.75em -0.35em', opacity: p <= 0 ? GHOST : 1, WebkitMaskImage: p > 0 && p < 1 ? mask : undefined, maskImage: p > 0 && p < 1 ? mask : undefined }}>{w}</span>
+                  <span style={{ display: 'inline-block', padding: '0.75em 0.35em', margin: `-0.75em ${(l.gaps[j] || 0) - 0.35}em -0.75em -0.35em`, opacity: p <= 0 ? GHOST : 1, WebkitMaskImage: p > 0 && p < 1 ? mask : undefined, maskImage: p > 0 && p < 1 ? mask : undefined }}><QuranWord w={w} /></span>
                 </React.Fragment>
               );
             })}

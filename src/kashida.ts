@@ -16,11 +16,15 @@ const isLetter = (c: string) => /[\u0621-\u064A\u0671-\u06D3\u06FA-\u06FC]/.test
 const STRETCHY = new Set([...'بتثنيىسشصضطظفقكله']);
 const GOOD_FINALS = new Set([...'دذرزنيىلمهةبتق']); // finals that sit well after a stretch
 
+// الحروف المقطعة are spelled letters, not a word: never stretched
+const OPENING_LETTERS = new Set(['الم', 'المص', 'الر', 'المر', 'كهيعص', 'طه', 'طسم', 'طس', 'يس', 'حم', 'عسق']);
+
 type Joint = { word: number; at: number; score: number };
 
 /** good joints inside a word where a tatweel may be inserted, best first (at most 2, never neighbours) */
 function jointsOf(word: string, wi: number, wordCount: number): Joint[] {
-  if (word.includes('لله') || word.includes('ـ')) return [];
+  const bare = word.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/g, '');
+  if (bare.includes('لله') || bare.includes('ـ') || OPENING_LETTERS.has(bare)) return [];
   const chars = [...word];
   const letters: { i: number; c: string }[] = [];
   chars.forEach((c, i) => { if (isLetter(c)) letters.push({ i, c }); });
