@@ -4,12 +4,6 @@
       "next": 55,
       "scheduled": [
         {
-          "key": "2:44-2:45",
-          "dueAt": "2026-12-24T20:30:00.000Z",
-          "postId": "6b2d3e06799bc4be8f20d760",
-          "ok": true
-        },
-        {
           "key": "2:46-2:48",
           "dueAt": "2026-12-25T04:30:00.000Z",
           "postId": "6b2da0ca9b795f9a8dce52c4",
@@ -57,12 +51,6 @@
     "tiktok": {
       "next": 55,
       "scheduled": [
-        {
-          "key": "2:44-2:45",
-          "dueAt": "2026-12-24T20:30:00.000Z",
-          "postId": "6b2d3e06bc1a406ff0a808de",
-          "ok": true
-        },
         {
           "key": "2:46-2:48",
           "dueAt": "2026-12-25T04:30:00.000Z",
