@@ -116,3 +116,5 @@
 {"platform":"facebook","postId":"3543211322517329","key":"2:49-2:50","dueAt":"2026-12-26T04:30:00.000Z","slot":"06:30","reciter":"abdulbasit-murattal","hook":"line","seconds":45}
 {"platform":"facebook","postId":"1544913427491706","key":"2:51-2:53","dueAt":"2026-12-26T07:30:00.000Z","slot":"09:30","reciter":"minshawi-murattal","hook":"line","seconds":35}
 {"platform":"instagram","postId":"6b2f54db2b0a8710741f4d97","key":"2:51-2:53","dueAt":"2026-12-26T10:30:00.000Z","slot":"12:30","reciter":"minshawi-murattal","hook":"line","seconds":35}
+{"platform":"tiktok","postId":"6b2f83b620526577bbb60519","key":"2:49-2:50","dueAt":"2026-12-26T13:30:00.000Z","slot":"15:30","reciter":"abdulbasit-murattal","hook":"line","seconds":45}
+{"platform":"youtube","postId":"6b2f84226a8dfd2bf7254fa5","key":"2:10-2:12","dueAt":"2026-12-26T14:05:00.000Z","slot":"16:05","reciter":"minshawi-murattal","hook":"line","seconds":37}
