@@ -1,0 +1,13 @@
+{
+  "note": "Every look is one ramp from the deepest night to the source of light, mixed in OKLab. The whole picture (sky, distant ranges, water, mist) is painted through it, so a scene in another look is another picture. cream / gold = the lettering in the dark / near the light; ghost = the letters the voice has not reached yet; stars = colour of starlight.",
+  "dawn":    { "ramp": ["#050716","#0D1130","#231846","#4C1D43","#862736","#CC4A30","#F18E4E","#FBC98B","#FFF0D8"], "cream": "#FFF4E2", "gold": "#FFDDA6", "ghost": "#A9A0CF", "stars": "#FFF7EB" },
+  "rose":    { "ramp": ["#0A0714","#1A0E2E","#371747","#652153","#A23A64","#D96568","#F49C87","#FCCEB4","#FFF2E5"], "cream": "#FFF3EA", "gold": "#FFD9BE", "ghost": "#B79CC4", "stars": "#FFF1F0" },
+  "emerald": { "ramp": ["#030A0E","#06191E","#0A2E33","#0F4A4B","#21705F","#5F9F72","#B1C685","#EBDFA6","#FFF8E0"], "cream": "#FDF8E6", "gold": "#F8E6AE", "ghost": "#8FB9B2", "stars": "#F2FFF6" },
+  "petrol":  { "ramp": ["#040C17","#07203A","#0B3A55","#1B5B6C","#557768","#AE8F58","#E9BB72","#FADFA9","#FFF6E2"], "cream": "#FFF7E6", "gold": "#FFE2A8", "ghost": "#8FB2C6", "stars": "#F1F9FF" },
+  "moon":    { "ramp": ["#04060F","#0A1023","#131F41","#213864","#3C5C8B","#6C8DB4","#A6C0D8","#D9E6EF","#FCFDFF"], "cream": "#FBFAF3", "gold": "#FFF3D6", "ghost": "#8FA4CC", "stars": "#F3F7FF" },
+  "amber":   { "ramp": ["#0B0711","#1D0E1E","#3C1722","#6D2B20","#A24A21","#D27C2D","#EDAF57","#F9DB9B","#FFF6E0"], "cream": "#FFF5E3", "gold": "#FFE0A3", "ghost": "#B79A9C", "stars": "#FFF4E4" },
+  "violet":  { "ramp": ["#070513","#130B2C","#271250","#451C78","#6F3298","#A255AE","#D489BC","#F3C2CB","#FFF1EC"], "cream": "#FFF3F0", "gold": "#FFDCD9", "ghost": "#A89AD6", "stars": "#F8F2FF" },
+  "storm":   { "ramp": ["#06080C","#10171F","#1F2C39","#34475A","#5A6E7A","#938F86","#CBB88F","#EFDCAF","#FFF7E4"], "cream": "#FFF8EA", "gold": "#FFE9BC", "ghost": "#97A9BA", "stars": "#F2F6FB" },
+  "crimson": { "ramp": ["#08040C","#1E0815","#430E20","#781828","#B12D2D","#DF573A","#F48F66","#FBC8A2","#FFF1E2"], "cream": "#FFF3E6", "gold": "#FFD7AE", "ghost": "#BA98A6", "stars": "#FFF2EC" },
+  "pastel":  { "ramp": ["#070A1A","#0E173C","#1D2C66","#3B4889","#73639F","#B284A6","#E6A79B","#FBD1B0","#FFF4E3"], "cream": "#FFF6EA", "gold": "#FFE1BF", "ghost": "#A3AAD6", "stars": "#F6F5FF" }
+}

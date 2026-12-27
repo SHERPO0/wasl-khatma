@@ -70,7 +70,7 @@ const TOGETHER = [
   /(?:^| )(?:فقال )?أنا ربكم الأعلى/g, /(?:^| )(?:قال )?إني كفرت بما أشركتمون/g, /(?:^| )(?:نحن )?أبنؤا الله وأحبؤه/g,
 ];
 /** word positions (inside `chunk`) after which the line may not end */
-function boundPairs(words, chunk) {
+export function boundPairs(words, chunk) {
   const b = chunk.map((i) => bare(words[i])), text = b.join(' '), bound = new Set();
   const startOf = []; let c = 0; for (const w of b) { startOf.push(c); c += w.length + 1; }
   for (const re of TOGETHER) for (const m of text.matchAll(re)) {
