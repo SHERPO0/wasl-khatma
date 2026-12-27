@@ -6,13 +6,19 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'voices = the ayah in every reciter''s voice, with word times'
+        description: 'voices = the ayah in every reciter''s voice, with word times · footage = bring one licensed clip and crop it'
         type: choice
-        options: [voices]
+        options: [voices, footage]
         default: voices
       key:
         description: 'the ayah, e.g. 93:5'
         default: '93:5'
+      src:
+        description: 'footage: the download link of a clip we hold a licence for, encrypted with the brand key (never in clear: this log is public)'
+        default: ''
+      crop:
+        description: 'footage: the piece of the frame to keep, w:h:x:y'
+        default: '1620:2160:1178:0'
 
 permissions:
   contents: write
@@ -41,15 +47,23 @@ jobs:
             sleep 15
           done
           command -v ffmpeg
-      - run: npm ci
-      - run: npm run build:data && bash scripts/fetch-timing.sh
+      - if: inputs.mode == 'voices'
+        run: npm ci && npm run build:data && bash scripts/fetch-timing.sh
+      - name: Footage
+        # licensed stock: fetched here straight from the library, cropped, and kept only encrypted (like the fonts and photos)
+        if: inputs.mode == 'footage'
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+          SRC: ${{ inputs.src }}
+          CROP: ${{ inputs.crop }}
+        run: bash scripts/scene-footage.sh
       - name: Voices
         if: inputs.mode == 'voices'
         env: { REQUIRE_WORD_TIMING: '1' }
         run: node scripts/scene-voices.mjs "$KEY"
       - name: Results on the previews branch
         run: |
-          d="$(mktemp -d)"; cp out/review/*.jpg out/review/*.m4a out/review/*.json "$d"/ 2>/dev/null || true
+          d="$(mktemp -d)"; cp out/review/*.jpg out/review/*.m4a out/review/*.json out/review/*.enc "$d"/ 2>/dev/null || true
           cd "$d" && git init -q && git checkout -q -b previews
           git config user.name "khatma-bot" && git config user.email "khatma-bot@users.noreply.github.com"
           git add . && git commit -qm "scene $KEY" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" previews
