@@ -12,7 +12,7 @@ import { loadConfig } from './lib/config.mjs';
 import { sceneVoice } from './lib/scene-voice.mjs';
 import { sceneWords } from './lib/scene-text.mjs';
 import { readLearning, pick, tally } from './lib/learn.mjs';
-import { CATALOGUE } from './lib/scenes.mjs';
+import { CATALOGUE, onShelf } from './lib/scenes.mjs';
 
 const arg = (k, d = null) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : (process.argv[i + 1] ?? true); };
 const PLAN = process.argv.includes('--plan');
@@ -30,7 +30,7 @@ const MAX_S = 24; // seconds of recitation
 function waiting() {
   const st = JSON.parse(fs.readFileSync('state/publish.json', 'utf8')).platforms, on = (cfg.campaign?.platforms || []).filter((p) => cfg.platforms[p]?.enabled && !cfg.platforms[p].maxPer24h);
   const used = (p, id) => (st[p]?.scenes || []).some((x) => x.id === id && !x.failed);
-  return cat.items.filter((s) => !s.off && on.some((p) => !used(p, s.id))).length;
+  return cat.items.filter((s) => onShelf(s) && on.some((p) => !used(p, s.id))).length;
 }
 
 // ── choosing ───────────────────────────────────────────────────────────────────────────────────────
@@ -77,7 +77,7 @@ async function make({ e, scene, look, reciter }) {
   if (r.status !== 0) { fs.rmSync(out, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); return { ok: false, why: rep?.problems?.join(' · ') || `the renderer stopped (${r.status ?? r.signal})`, hard: !rep }; }
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out, '-vf', `select='eq(n,0)+gt(n,14)*not(mod(n-15,${Math.max(12, Math.round((rep.seconds * 30 - 15) / 6))}))',scale=270:-1,tile=7x1`, '-frames:v', '1', '-q:v', '4', out.replace(/\.mp4$/, '.jpg')]);
   fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(`${out}.json`, { force: true });
-  return { ok: true, item: { id, file: `${name}.mp4`, ayah: e.id, range: e.ayat.length > 1 ? `${e.ayat[0]}-${e.ayat.at(-1)}` : e.ayat[0], ayat: e.ayat, from: e.from, to: e.to, mood: e.moods[0], reciter, scene, look, seconds: rep.seconds, cover: rep.cover, contrast: rep.contrast, lead: e.lead || '', made: new Date().toISOString().slice(0, 16) } };
+  return { ok: true, item: { id, file: `${name}.mp4`, ayah: e.id, range: e.ayat.length > 1 ? `${e.ayat[0]}-${e.ayat.at(-1)}` : e.ayat[0], ayat: e.ayat, from: e.from, to: e.to, mood: e.moods[0], reciter, scene, look, seconds: rep.seconds, cover: rep.cover, contrast: rep.contrast, lead: e.lead || '', made: new Date().toISOString().slice(0, 16), ...(process.env.GITHUB_RUN_ID ? { run: process.env.GITHUB_RUN_ID } : {}) } };
 }
 
 const only = arg('only');

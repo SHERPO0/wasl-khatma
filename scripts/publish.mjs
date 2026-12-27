@@ -317,7 +317,7 @@ async function renderSpecial(x) {
   const from = ayahs.findIndex((y) => y.key === a), to = ayahs.findIndex((y) => y.key === b);
   const hook = openingOf(cfg, x);
   if (x.special.file) { // a finished video: nothing to render
-    const file = sceneFile(x.special.file), r = reciterOrder(cfg, x)[0];
+    const file = sceneFile(x.scene || x.special), r = reciterOrder(cfg, x)[0];
     return { key: x.post.range, indices: Array.from({ length: to - from + 1 }, (_, i) => from + i), file, seconds: durationOf(file), reciters: [cfg.reciters[r].short], reciter: cfg.reciters[r].id, hook, cover: x.special.cover };
   }
   for (const r of reciterOrder(cfg, x)) {
@@ -533,7 +533,7 @@ for (const [platform, p, channel, st] of active) {
       if (f === null) { console.warn(`${platform}: slot ${iso} skipped: another post is less than 24 h before it (${p.maxPer24h} per 24 h)`); continue; }
       t = f; busy[platform].push(t);
     }
-    const scene = inCampaign(cfg, platform, t) ? nextScene(SCENES, st, reserved) : null;
+    const scene = inCampaign(cfg, platform, t) ? nextScene(SCENES, st, reserved, now) : null;
     if (scene) { reserved.add(scene.id); specialJobs.push({ platform, channel, dueAt: new Date(t).toISOString(), x: sceneJob(cfg, scene) }); continue; }
     if (inCampaign(cfg, platform, t)) { // none is ready: wait for the next run while there is time for one, then the khatma takes it
       if (t > now + 2.4 * 3600000) { console.log(`${platform}: ${new Date(t).toISOString()} waits for a scene video`); continue; }

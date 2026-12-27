@@ -1,0 +1,17 @@
+{
+ "acacia": {"moods": ["night", "desert", "calm"], "looks": ["violet", "moon", "amber", "pastel", "emerald"], "source": "https://www.pexels.com/video/32063951/"},
+ "cliff": {"moods": ["sea", "night"], "looks": ["petrol", "moon", "dawn"], "source": "https://www.pexels.com/video/32097578/"},
+ "cloudsea": {"moods": ["calm", "mercy", "dawn"], "looks": ["rose", "pastel", "dawn", "emerald", "petrol"], "source": "https://www.pexels.com/video/3926075/"},
+ "cone": {"moods": ["dawn", "night", "mercy"], "looks": ["dawn", "rose", "violet", "pastel", "crimson"], "source": "https://www.pexels.com/video/4106541/"},
+ "desert": {"moods": ["storm", "desert", "dawn"], "looks": ["storm", "amber", "petrol", "dawn"], "source": "https://www.pexels.com/video/6358093/"},
+ "dune": {"moods": ["desert"], "looks": ["amber", "crimson", "pastel", "petrol"], "source": "https://www.pexels.com/video/26346980/"},
+ "goldsea": {"moods": ["mercy", "sea", "calm"], "looks": ["rose", "amber", "petrol", "crimson"], "source": "https://www.pexels.com/video/15446490/"},
+ "lake": {"moods": ["calm", "night", "dawn", "mercy"], "looks": ["emerald", "pastel", "rose", "petrol", "moon"], "source": "https://www.pexels.com/video/10079386/"},
+ "massif": {"moods": ["night", "dawn", "storm"], "looks": ["moon", "petrol", "violet", "rose"], "source": "https://www.pexels.com/video/30494447/"},
+ "mesa": {"moods": ["desert", "night"], "looks": ["amber", "violet", "dawn", "petrol"], "source": "https://www.pexels.com/video/20490131/"},
+ "moonrise": {"moods": ["sea", "calm", "mercy", "dawn"], "looks": ["crimson", "rose", "amber", "pastel", "dawn"], "source": "https://www.pexels.com/video/31160537/"},
+ "moonsea": {"moods": ["sea", "night"], "looks": ["moon", "petrol", "violet", "pastel"], "source": "https://www.pexels.com/video/39289516/"},
+ "peak": {"moods": ["dawn", "night"], "looks": ["pastel", "moon", "dawn", "violet", "petrol"], "source": "https://www.pexels.com/video/12693832/"},
+ "pelmo": {"moods": ["storm", "mercy", "calm"], "looks": ["storm", "pastel", "rose", "emerald"], "source": "https://www.pexels.com/video/40953610/"},
+ "tree": {"moods": ["dawn", "night", "mercy"], "looks": ["crimson", "dawn", "petrol", "rose", "emerald"], "source": "https://www.pexels.com/video/8064142/"}
+}

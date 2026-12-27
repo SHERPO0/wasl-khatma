@@ -30,6 +30,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # fetch the finished scene videos from the factory's runs, and start the factory when few are left
 
 concurrency:
   group: publish
@@ -119,6 +120,9 @@ jobs:
           git config user.email "khatma-bot@users.noreply.github.com"
           git add state/
           git diff --cached --quiet || (git commit -m "publish: $(date -u +%FT%H:%M)" && git pull --rebase -q && git push)
+      - name: Enough scene videos for the coming posts?
+        if: always() && (inputs.mode == 'run' || inputs.mode == '' || inputs.mode == 'requeue')
+        run: node scripts/scene-stock.mjs --refill || true
       - name: Sound review set on the previews branch
         if: inputs.mode == 'sound-review' || inputs.mode == 'hook-review' || inputs.mode == 'hook-check' || inputs.mode == 'special-check' || inputs.mode == 'cut-check'
         run: |

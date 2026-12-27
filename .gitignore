@@ -10,3 +10,5 @@ data/build/ayahs.json
 public/cache/
 public/fonts/TSHikayat-Light.ttf
 public/wasl2/
+__pycache__/
+scene/packs/

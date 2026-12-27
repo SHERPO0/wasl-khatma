@@ -1,6 +1,6 @@
 // The «scene» direction: one short ayah over a real landscape, lit by the recitation.
 //   state/scenes.json       the catalogue: every finished video, in the order it goes out
-//   branch `scenes`         the finished files, until every platform has posted them
+//   the finished files      kept with the factory run that made them (an artifact, two weeks); the first one is on the branch `scenes`
 //   config.campaign         when and where they go out: in that window they take the khatma's posting times, one for one.
 // The khatma keeps its place and goes on from there afterwards. If no scene video is ready the khatma posts as usual, so a
 // posting time is never left empty.
@@ -17,11 +17,12 @@ export function inCampaign(cfg, platform, t) {
   const c = cfg.campaign;
   return Boolean(c?.enabled) && c.platforms.includes(platform) && t >= Date.parse(c.from) && t < Date.parse(c.until);
 }
-const TRIES = 2;
+const TRIES = 2, FRESH_DAYS = 12; // the files are kept for 14 days
+export const onShelf = (s, now = Date.now()) => !s.off && (!s.run || now - Date.parse(`${s.made}Z`) < FRESH_DAYS * 86400e3);
 /** the next finished video this platform has not posted yet (one that failed to go out is tried once more) */
-export function nextScene(scenes, st, reserved) {
+export function nextScene(scenes, st, reserved, now = Date.now()) {
   const mine = st.scenes || [];
-  return scenes.find((s) => !s.off && !reserved.has(s.id) && !mine.some((x) => x.id === s.id && !x.failed) && mine.filter((x) => x.id === s.id && !x.limit).length < TRIES) || null;
+  return scenes.filter((s) => onShelf(s, now)).find((s) => !reserved.has(s.id) && !mine.some((x) => x.id === s.id && !x.failed) && mine.filter((x) => x.id === s.id && !x.limit).length < TRIES) || null;
 }
 /** the shape the publisher's fixed videos have, so a scene goes out through the same code */
 export const sceneJob = (cfg, s) => ({
@@ -29,14 +30,15 @@ export const sceneJob = (cfg, s) => ({
   post: { range: s.range }, special: { id: cfg.campaign?.id || 'scene', file: s.file, cover: s.cover, reciter: s.reciter },
 });
 
-/** the file, from the `scenes` branch */
-export function sceneFile(name) {
-  const file = path.resolve('.cache/scenes', name);
-  if (fs.existsSync(file) && fs.statSync(file).size > 1e5) return file;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+/** the finished file */
+export function sceneFile(s) {
+  const dir = path.resolve('.cache/scenes'), file = path.join(dir, s.file), there = () => fs.existsSync(file) && fs.statSync(file).size > 1e5;
+  if (there()) return file;
+  fs.mkdirSync(dir, { recursive: true });
   const repo = process.env.GITHUB_REPOSITORY || 'SHERPO0/wasl-khatma';
-  execFileSync('curl', ['-fsSL', '--retry', '5', '--retry-all-errors', '-o', file, `https://raw.githubusercontent.com/${repo}/scenes/${name}`], { stdio: 'inherit' });
-  if (fs.statSync(file).size < 1e5) throw new Error(`${name}: the file on the scenes branch is not a video`);
+  if (s.run) execFileSync('gh', ['run', 'download', String(s.run), '-R', repo, '-n', 'scenes', '-D', dir], { stdio: 'inherit' });
+  else execFileSync('curl', ['-fsSL', '--retry', '5', '--retry-all-errors', '-o', file, `https://raw.githubusercontent.com/${repo}/scenes/${s.file}`], { stdio: 'inherit' });
+  if (!there()) throw new Error(`${s.file}: the finished video could not be fetched`);
   return file;
 }
 
