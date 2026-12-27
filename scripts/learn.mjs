@@ -2,7 +2,7 @@
 // and a readable Arabic report, state/learning-report.md.      node scripts/learn.mjs
 import fs from 'node:fs';
 import { loadConfig } from './lib/config.mjs';
-import { readLedger, learn, posterior, chanceBest, LEARNING, MIN_VIEWS } from './lib/learn.mjs';
+import { readLedger, learn, learnScenes, posterior, chanceBest, LEARNING, MIN_VIEWS } from './lib/learn.mjs';
 
 const cfg = loadConfig();
 const a = JSON.parse(fs.readFileSync('state/analytics.json', 'utf8'));
@@ -31,6 +31,7 @@ fs.writeFileSync(RESULTS, JSON.stringify(Object.fromEntries([...results].filter(
 const rows = ledger.filter((p) => !p.special).filter((p) => { const age = now - new Date(p.dueAt).getTime(); return age > JUDGE_AFTER_H * H && age < WINDOW_D * 24 * H; })
   .map((p) => ({ ...p, ...(results.get(`${p.platform}|${p.postId}`) || { views: null }) }));
 const factors = learn(rows);
+Object.assign(factors, learnScenes(ledger.filter((p) => p.scene && now - Date.parse(p.dueAt) > JUDGE_AFTER_H * H).map((p) => ({ ...p, ...(results.get(`${p.platform}|${p.postId}`) || { views: null }) }))));
 const out = { at: new Date().toISOString(), posts: ledger.length, judged: rows.filter((r) => r.views != null).length, seen: rows.filter((r) => r.views >= MIN_VIEWS).length, factors };
 fs.writeFileSync(LEARNING, JSON.stringify(out, null, 2));
 

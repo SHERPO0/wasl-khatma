@@ -52,6 +52,22 @@ const pct = (sorted, v) => { let lo = 0, eq = 0; for (const x of sorted) { if (x
  *   reciter  ← staying + liking/sharing (same posts)
  *   time     ← views, per platform
  */
+/** the scene videos among themselves: which landscape, look and voice people stay for and react to */
+export function learnScenes(rows) {
+  const factors = { scene: {}, look: {} };
+  const add = (f, key, v) => { if (key == null || v == null) return; const a = (f[key] ??= { n: 0, sum: 0 }); a.n++; a.sum += v; };
+  for (const platform of new Set(rows.map((r) => r.platform))) {
+    const L = rows.filter((r) => r.platform === platform && r.views != null);
+    if (L.length < 5) continue;
+    const views = L.map((r) => r.views).sort((a, b) => a - b), eng = (r) => (r.views ? ((r.reactions || 0) + 2 * (r.comments || 0) + 3 * (r.shares || 0)) / r.views : 0), engs = L.map(eng).sort((a, b) => a - b);
+    const stay = (r) => (r.watch > 0 ? r.watch / r.seconds : null), stays = L.map(stay).filter((x) => x != null).sort((a, b) => a - b);
+    for (const r of L) {
+      const parts = [pct(views, r.views), pct(engs, eng(r)), ...(stay(r) != null && stays.length >= 5 ? [pct(stays, stay(r))] : [])], v = parts.reduce((a, b) => a + b, 0) / parts.length;
+      add(factors.scene, r.scene, v); add(factors.look, r.look, v);
+    }
+  }
+  return factors;
+}
 export const MIN_VIEWS = 20;
 export function learn(rows) {
   const factors = { hook: {}, reciter: {}, slot: {} };

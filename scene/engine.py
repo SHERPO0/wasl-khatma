@@ -152,7 +152,7 @@ class Scene:
         C.sky(P(f),P(sk),P(cloud),c_f(cg if cloud is not None else 0),P(ck) if cloud is not None else None,P(st),c_f(sg if st is not None else 0),P(s.shade),c_f(K.get('text_shade',.14)*(.3+.7*D)),s.g1.at(n//2),c_i(W+256),c_f(.008),c_f(.024),P(s.lut),P(s.starc),P(S),P(litq))
         # ---- the land under it
         lg=mix(K.get('land',[.5,1.05,1.3])[0],K.get('land',[.5,1.05,1.3])[1],float(np.clip(.55*D+.45*p*(1-k),0,1))); u=np.arange(1024)/1023; tone=np.clip(np.clip(u*lg,0,1.25)**K.get('land',[.5,1.05,1.3])[2],0,1); ti=s.tn*(1-D)+s.td*D
-        toneL=np.ascontiguousarray(np.clip(tone[:,None]*ti[None]+K.get('lift',.012)*s.lut[700][None],0,1).astype(F))
+        c=tone[:,None]*ti[None]+K.get('lift',.012)*s.lut[700][None]; m=c.max(1,keepdims=True); m2=np.where(m>.78,.78+.22*(1-np.exp(-(m-.78)/.22)),m); toneL=np.ascontiguousarray(np.clip(c*(m2/np.maximum(m,1e-4)),0,1).astype(F))   # bright land keeps its hue instead of clipping one colour after another
         wr=np.ascontiguousarray(((blurq(litq,9)*K.get('wrap',[.30,.32])[0]+blurq(litq,44)*K.get('wrap',[.30,.32])[1])*(.3+.7*D)).astype(F)); mist=mistf=None
         if K.get('mist'):
             # a bank of mist the land stands in: its top edge billows, it takes the light of the sky behind it and darkens downwards
@@ -161,6 +161,11 @@ class Scene:
             bill=mi['h']*(.30*a+.42*a2)*mi.get('calm',1.); u=np.clip((yy+bill-mi['y'])/mi['h'],0,1.6); mist=np.ascontiguousarray((mi.get('amount',.96)*(1-np.exp(-2.6*u*u))).astype(F))
             hzr=f[min(QH-1,int(s.hz/4)-2)][None]; down=np.clip((yy-mi['y'])/mi.get('depth',520),0,1.4)
             mistf=np.ascontiguousarray((hzr*mi.get('light',.80)*(1-.78*smooth(0,1.05,down))+.030*(a+.6*a2)*(1-.6*np.clip(down,0,1))+.02).astype(F))
+        if K.get('sand'):   # wind over the dune: thin veils of sand that run along it and catch the light
+            sa=K['sand']; a=drift(NOISE2,1500,70,-t*150,t*5); a2=drift(NOISE2,2600,210,-t*62,0)
+            if k>0: a=mix(a,drift(NOISE2,1500,70,-(t-T)*150,(t-T)*5),k); a2=mix(a2,drift(NOISE2,2600,210,-(t-T)*62,0),k)
+            crest=ly+26+.00052*(xx-lx)**2; band=np.exp(-((yy-crest-sa.get('drop',60))/sa.get('h',95))**2); mist=np.ascontiguousarray((sa.get('amount',.42)*band*np.clip(.34*a+.42*a2+.02,0,1)*(.35+.65*D)).astype(F))
+            mistf=np.ascontiguousarray((f[min(QH-1,int(s.hz/4)-2)][None]*.92+.05).astype(F)*np.ones_like(yy))
         seaf=seak=None
         if K.get('sea'):
             w0,w1,wg=K['sea']['night']; v0,v1,vg=K['sea']['day']; q=np.clip(.35*p*(1-k)+.65*max(D,bl*(1-k)),0,1) ; v=np.arange(256)/255.; seaf=np.ascontiguousarray((mix(w0,v0,q)+mix(w1,v1,q)*v**mix(wg,vg,q)).astype(F))
