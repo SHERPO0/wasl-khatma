@@ -157,16 +157,11 @@
       "next": 20,
       "scheduled": [
         {
-          "key": "2:10-2:12",
-          "dueAt": "2026-12-26T14:05:00.000Z",
-          "postId": "6b2f84226a8dfd2bf7254fa5",
-          "sentAt": "2026-12-26T14:06:19.016Z",
-          "ok": true
-        },
-        {
           "key": "2:13-2:13",
           "dueAt": "2026-12-27T14:05:00.000Z",
-          "postId": "6b30d576cd21efd2627ac3f4"
+          "postId": "6b30d576cd21efd2627ac3f4",
+          "sentAt": "2026-12-27T14:06:05.381Z",
+          "ok": true
         }
       ],
       "part": 0,
