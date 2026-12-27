@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'voices = the ayah in every reciter''s voice, with word times · footage = bring one licensed clip and crop it'
+        description: 'voices = the ayah in every reciter''s voice, with word times · footage = bring one licensed clip and crop it · covers / frames = look at candidate clips'
         type: choice
-        options: [voices, footage]
+        options: [voices, footage, covers, frames]
         default: voices
       key:
         description: 'the ayah, e.g. 93:5'
@@ -57,6 +57,10 @@ jobs:
           SRC: ${{ inputs.src }}
           CROP: ${{ inputs.crop }}
         run: bash scripts/scene-footage.sh
+      - name: Candidates
+        if: inputs.mode == 'covers' || inputs.mode == 'frames'
+        env: { LIST: '${{ inputs.src }}' }
+        run: pip install -q pillow && python3 scripts/scene_scout.py '${{ inputs.mode }}'
       - name: Voices
         if: inputs.mode == 'voices'
         env: { REQUIRE_WORD_TIMING: '1' }
