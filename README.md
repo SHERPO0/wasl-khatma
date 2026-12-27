@@ -40,6 +40,31 @@ Heartbeat (كل ساعة و50 دقيقة)
 
 التصميم في `src/themes/WaslPlayer.tsx` و`src/themes/Opening.tsx`.
 
+## اتجاه المشاهد: آية قصيرة على منظر حقيقي
+
+فيديو من 7 لـ 20 ثانية: آية قصيرة مكتوبة كبيرة فوق منظر طبيعي متصوّر، والنور بيطلع مع صوت الشيخ حرف بحرف. بيتعمل وينزل من غير أي تدخل:
+
+```
+الناشر لقى المخزون قليل
+   └─ Scene factory (.github/workflows/scenes.yml) → scripts/scene-make.mjs
+        1. يختار الآية والمنظر واللون والقارئ بالدور، واللي الناس بتكمّله بيطلع أكتر شوية
+        2. يقسم السطور، ويمد الحروف مع مد الشيخ، ويحسب وقت كل حرف (scene/text.py)
+        3. يلوّن المنظر بالنور ويرندر (scene/engine.py)
+        4. يفحص نفسه: النص = المصحف، الصوت، التباين، المساحة الآمنة، إن اللفة مقفولة (scene/make.py)
+        5. اللي نجح بيتحط في state/scenes.json، والناشر بياخد منه بالترتيب
+```
+
+| عايز إيه | فين |
+|---|---|
+| إمتى وفين ينزلوا | `campaign` في `config/channel.json`: `from` و`until` و`platforms`. الختمة بتقف في مكانها وبتكمل بعدها |
+| خلطة مع الختمة | `campaign.perDay`: كام مشهد في اليوم (`2`)، أو يوم ويوم (`0.5`)، أو لكل منصة لوحدها |
+| آية جديدة | سطر في `data/scenes/ayat.json`: الآية، المزاج، سطر البداية. و`lines` بتقسم السطور بإيدك: `[2, 3]` |
+| ما تنزلش آية أو منظر تاني | `"off": true` على سطره، وعلى الفيديو نفسه في `state/scenes.json` لو لسه ما نزلش |
+| الألوان | `scene/looks.json` |
+| فيديو معين دلوقتي | Actions ← **Scene factory**، وفي `only`: `26-62:moonsea:moon:husary` |
+
+نتيجة الاتجاه ده ضد الختمة بالأرقام: [`state/trial-report.md`](state/trial-report.md).
+
 ## التشغيل من GitHub
 
 Actions ← **Publish khatma** ← Run workflow، واختار الـ `mode`:
@@ -51,6 +76,7 @@ Actions ← **Publish khatma** ← Run workflow، واختار الـ `mode`:
 | `details` | حالة آخر البوستات ولينكاتها |
 | `analytics` | يقرا الأرقام ويحدّث التقرير |
 | `requeue` | يشيل اللي لسه في الطابور ويجدوله من جديد بعد أي تعديل |
+| `rehearse` | يقول إيه اللي هينزل في الـ 28 ساعة الجاية ويتأكد إن كل ملفات المشاهد موجودة، من غير نشر |
 | `special-check` / `hook-check` / `cut-check` | فحص الفيديوهات الثابتة / البدايات / الصوت والتقطيع |
 
 الـ Secrets المطلوبة: `BUFFER_API_KEY` و`FB_PAGE_TOKEN` و`FONT_KEY` (بيفك تشفير الخطوط وملفات التصميم).
@@ -72,5 +98,6 @@ npm run preview        # Remotion Studio
 - نص الكابشن: [Tanzil](https://tanzil.net) Simple، رخصة CC BY 3.0 (`data/source/LICENSE-TANZIL.txt`).
 - الصوت: [EveryAyah](https://everyayah.com)، ملف لكل آية. حقوق التسجيلات لأصحابها.
 - توقيت الكلمات: [quran-align](https://github.com/cpfair/quran-align)، رخصة CC BY 4.0.
+- لقطات المشاهد: [Pexels](https://www.pexels.com/license/) (الرابط الأصلي لكل لقطة في `data/scenes/scenes.json`)، ولقطة فيديو الضحى من Envato برخصتها. اللقطات الخام مشفّرة ومش منشورة.
 - Remotion: مجاني للأفراد والشركات اللي فيها 3 أشخاص أو أقل.
 - أرشيف التصميم الأول (فيديو لكل آية) في [Releases](https://github.com/SHERPO0/wasl-khatma/releases).
