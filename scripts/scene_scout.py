@@ -10,8 +10,16 @@ def cover(it):
     try:
         with urllib.request.urlopen(urllib.request.Request(it['url']+'?auto=compress&cs=tinysrgb&w=420',headers=UA),timeout=40) as r: return Image.open(io.BytesIO(r.read())).convert('RGB')
     except Exception as e: print(it['id'],e); return None
+def resolve(it):
+    """the file behind the site's own «Free download» button"""
+    if it.get('url'): return it['url']
+    r=subprocess.run(['curl','-sIL','-A',UA['User-Agent'],'-o','/dev/null','-w','%{http_code} %{url_effective}',f"https://www.pexels.com/download/video/{it['id']}/"],capture_output=True,text=True,timeout=60).stdout
+    print(it['id'],r); code,u=(r.split(' ',1)+[''])[:2]
+    return u if code=='200' and 'videos.pexels.com' in u else None
 def frames(it):
     try:
+        it['url']=resolve(it)
+        if not it['url']: return None
         d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',it['url']],capture_output=True,text=True,timeout=90).stdout or 0)
         ims=[]
         for k in range(5):
@@ -37,4 +45,4 @@ else:
         g=ok[s:s+5]; S=Image.new('RGB',(max(m.width for m in g),sum(m.height+6 for m in g)),(20,20,20)); y=0
         for m in g: S.paste(m,(0,y)); y+=m.height+6
         S.save(f'out/review/sheet-{s//5+1:02d}.jpg',quality=86)
-json.dump({'ok':len(ok),'asked':len(items)},open('out/review/report.json','w'))
+json.dump({'ok':len(ok),'asked':len(items),'urls':{i['id']:i.get('url') for i in items} if mode=='frames' else {}},open('out/review/report.json','w'))
