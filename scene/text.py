@@ -45,7 +45,7 @@ FATHA,DAMMA,KASRA,SHADDA,SUKUN='\u064E','\u064F','\u0650','\u0651','\u06E1'
 def is_madd(cl,j):
     """is letter j a long vowel (it stretches the letter before it)?"""
     c,m=cl[j][0],cl[j][1]
-    if j==0 or any(x in m for x in (FATHA,DAMMA,KASRA,SHADDA,SUKUN,'\u06E2')): return False
+    if j==0 or any(x in m for x in (FATHA,DAMMA,KASRA,SHADDA,SUKUN,'\u06E2','\u06DF','\u06E0')): return False   # a circle over it: written, not read (أَنَا۠ ، قَالُواْ)
     p=cl[j-1][1]
     return (c in 'اى' and FATHA in p) or (c=='و' and DAMMA in p) or (c in 'يى' and KASRA in p) or (c=='ٱ' and False)
 def is_leen(cl,j):
@@ -54,7 +54,7 @@ def is_leen(cl,j):
 def joints(w):
     """where this word may be stretched, best first: [(position in the string, score, letter index)]"""
     b=bare(w)
-    if 'لله' in b or b in ('الم','المص','الر','المر','كهيعص','طه','طسم','طس','يس','حم','عسق'): return []
+    if 'لله' in b or b in ('أنا','انا') or b in ('الم','المص','الر','المر','كهيعص','طه','طسم','طس','يس','حم','عسق'): return []
     cl=clusters(w); L=len(cl); out=[]
     if L<3: return []
     for j in range(L-1):
@@ -63,6 +63,7 @@ def joints(w):
         if T in cl[j][1]: continue
         s=0.
         if is_madd(cl,j+1): s+=5+(1.2 if '\u0653' in cl[j+1][1] else 0)             # the voice stretches here
+        if '\u06E0' in cl[j+1][1] or '\u06DF' in cl[j+1][1]: continue                       # never a stretch into a silent letter
         if '\u0670' in cl[j][1]: s+=4.4                                              # a small alef on the letter: long too
         if c in 'وي' and SUKUN in cl[j][1]: s+=2.2
         if n in 'وي' and SUKUN in cl[j+1][1] : s+=3.4                                # leen: سَوۡفَ ، بَيۡت
@@ -94,7 +95,7 @@ def weights(w,stop=False):
     for j,(c,m,_,_) in enumerate(cl):
         if c=='ٱ' and j==0: v=.25                                                     # hamzat wasl, mostly silent
         elif c=='ل' and j==1 and cl[0][0]=='ٱ' and not re.search('['+FATHA+DAMMA+KASRA+SUKUN+SHADDA+']',m): v=.12  # assimilated lam
-        elif '\u06DF' in m or (c in 'اوى' and not m and j and not is_madd(cl,j)): v=.05  # written, not pronounced
+        elif '\u06DF' in m or '\u06E0' in m or (c in 'اوى' and not m and j and not is_madd(cl,j)): v=.05  # written, not pronounced
         elif is_madd(cl,j): v=1.55
         elif any(x in m for x in (FATHA,DAMMA,KASRA)): v=1.
         elif re.search('[\u064B-\u064D\u0657\u0656\u065E\u08F0-\u08F2]',m): v=1.6     # tanween
@@ -132,7 +133,7 @@ return {png:c.toDataURL('image/png').split(',')[1],L,U,q,w:m.width}});"""%(PAD,P
 SPACE=.27  # em between two words of a line
 SHAPES={1:['C'],2:['R','C'],3:['R','F','C'],4:['R','F','R','C'],5:['R','F','L','F','C'],6:['R','F','L','F','R','C'],7:['R','F','L','F','R','F','C']}
 WIDE={1:[.62],2:[.74,.60],3:[.60,.96,.52],4:[.62,.96,.78,.50],5:[.64,.96,.80,.96,.50],6:[.66,.96,.82,.96,.80,.50],7:[.7,.96,.84,.96,.84,.96,.5]}
-def lay_out(words,costs,zone,size_max=172,size_min=88):
+def lay_out(words,costs,zone,size_max=172,size_min=76):
     """lines, sizes and stretches. zone = (left, top, right, bottom) in px. words are already clean"""
     x0,y0,x1,y1=zone; Z=x1-x0; n=len(words)
     J=[joints(w)[:2] for w in words]; T0=[]; ix={}
@@ -154,7 +155,7 @@ def lay_out(words,costs,zone,size_max=172,size_min=88):
                         if w>Z: continue
                         room=sum(1.5*s for i in range(b,e) if J[i])                      # what kashida can add
                         short=max(0,tgt[l-1]-(w+room))/Z; over=max(0,w-tgt[l-1]*1.12)/Z
-                        c=D[l-1][b]+1.6*short+1.1*over+(costs[e-1]*1.3 if e<n else 0)+(.25 if e-b>4 else 0)
+                        c=D[l-1][b]+1.6*short+1.1*over+((costs[e-1]*1.3+(.45 if costs[e-1]>=.6 else 0)) if e<n else 0)+(.25 if e-b>4 else 0)
                         if c<D[l][e]: D[l][e]=c; P[l][e]=b
             if D[L][n]>=INF: continue
             c=D[L][n]+(size_max-s)/46+abs(L-min(7,max(2,round((n*1.0)**.5*1.45))))*.12+(.9 if L==1 and n>1 else 0)

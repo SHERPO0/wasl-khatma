@@ -19,6 +19,9 @@ def prepare(spec,job):
     os.makedirs(job,exist_ok=True); pk=json.load(open(f"{spec['pack']}/pack.json")); zone=spec.get('zone') or pk['zone']
     W=[T.clean(w) for w in spec['words']]; T.LEAN['lean']=pk.get('lean',.5)
     size,P=T.compose(spec['words'],spec['costs'],zone,light_x=pk.get('light_x',pk['origin'][0]),size_max=pk.get('size_max',172))
+    for p in P:   # the lettering is the mushaf's words and nothing else: kashida only stretches them
+        if p['text'].replace(T.T,'')!=W[p['i']].replace(T.T,''): raise ValueError(f"the word {p['i']} was changed")
+    if sorted(p['i'] for p in P)!=list(range(len(W))): raise ValueError('a word is missing')
     lt=T.letter_times(W,spec['voice']); order=sorted(range(len(P)),key=lambda i:P[i]['i']); P=[P[i] for i in order]; words=[]; arr={}
     for n,p in enumerate(P):
         m=p['mask']; x,y=p['x'],p['y']; ys,xs=np.where(m>4); a,b,c,d=ys.min(),ys.max()+1,xs.min(),xs.max()+1; m=m[a:b,c:d]; x+=c; y+=a
