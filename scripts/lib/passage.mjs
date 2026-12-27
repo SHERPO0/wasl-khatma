@@ -122,7 +122,7 @@ const STOP_SIGN = /[\u06D6-\u06D8\u06DA\u06DB]$/;
 const fileOf = (clip) => path.join('public', clip.audio.file);
 
 /** loudness of a clip in 10 ms steps, with the level of the voice and of the recording's own background */
-function levels(clip) {
+export function levels(clip) {
   if (clip.levels) return clip.levels;
   const env = envelope(fileOf(clip));
   const sorted = [...env].sort((a, b) => a - b);
@@ -132,7 +132,7 @@ function levels(clip) {
 }
 
 /** the quietest moment around each word's end, and how long that quiet lasts: where the reciter really pauses */
-function pausesOf(clip) {
+export function pausesOf(clip) {
   const { n, at, quiet } = levels(clip);
   const w = clip.timing.words;
   return w.slice(0, -1).map(([, end], i) => {
