@@ -1,0 +1,55 @@
+name: Scene lab
+
+# Test videos in the «scene» look: one short ayah over a landscape. Nothing is published from here; the results go to the
+# `previews` branch for review.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'voices = the ayah in every reciter''s voice, with word times'
+        type: choice
+        options: [voices]
+        default: voices
+      key:
+        description: 'the ayah, e.g. 93:5'
+        default: '93:5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scene-lab
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  KEY: ${{ inputs.key }}
+
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - name: System packages
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq || sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/*microsoft* || true
+            sudo apt-get install -y -qq ffmpeg unzip > /dev/null && break
+            sleep 15
+          done
+          command -v ffmpeg
+      - run: npm ci
+      - run: npm run build:data && bash scripts/fetch-timing.sh
+      - name: Voices
+        if: inputs.mode == 'voices'
+        env: { REQUIRE_WORD_TIMING: '1' }
+        run: node scripts/scene-voices.mjs "$KEY"
+      - name: Results on the previews branch
+        run: |
+          d="$(mktemp -d)"; cp out/review/*.jpg out/review/*.m4a out/review/*.json "$d"/ 2>/dev/null || true
+          cd "$d" && git init -q && git checkout -q -b previews
+          git config user.name "khatma-bot" && git config user.email "khatma-bot@users.noreply.github.com"
+          git add . && git commit -qm "scene $KEY" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" previews
