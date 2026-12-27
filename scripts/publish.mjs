@@ -118,11 +118,11 @@ function builtinMetadata(platform, cap, seconds) {
 }
 
 // What we want on each platform, matched against the live schema: unknown fields are dropped, enum values matched by meaning.
-function metadataFor(platform, ayah, cap, seconds) {
+function metadataFor(platform, ayah, cap, seconds, cover = cfg.publisher.coverAtSeconds ?? 3) {
   if (!schema?.[platform]) return builtinMetadata(platform, cap, seconds);
   const { key, fields } = schema[platform];
   const isShort = seconds <= (cfg.platforms.youtube?.shortsMaxSeconds || 180);
-  const coverMs = Math.round(Math.min(cfg.publisher.coverAtSeconds ?? 3, seconds / 2) * 1000);
+  const coverMs = Math.round(Math.min(cover, seconds * 0.9) * 1000);
   const want = {
     instagram: { type: [/^reels?$/i, /reel/i], shouldShareToFeed: true },
     youtube: { title: cap.ytTitle, categoryId: '27', privacy: [/^public$/i, /public/i], madeForKids: false, notifySubscribers: true,
@@ -189,8 +189,11 @@ for (const p of passages) {
   if (cur) shortUnits.push(cur);
 }
 const shortIndexFor = (ayahIdx, part = 0) => {
-  const k = shortUnits.findIndex((u) => u.from <= ayahIdx && ayahIdx <= u.to && (u.parts ? u.part === part : true));
-  return k < 0 ? shortUnits.length : k;
+  const covers = (u) => u.from <= ayahIdx && ayahIdx <= u.to;
+  const k = shortUnits.findIndex((u) => covers(u) && (u.parts ? u.part === part : true));
+  // a slow reciter can need more parts than these estimates say (2:61: three, not two). The last estimated part then stands
+  // for the rest: without this the platform looked finished («nothing left») and silently stopped posting
+  return k >= 0 ? k : shortUnits.findLastIndex(covers);
 };
 const shortLeft = (ayahIdx, part = 0) => (ayahIdx >= TOTAL ? 0 : shortUnits.length - shortIndexFor(ayahIdx, part));
 
@@ -217,7 +220,7 @@ function daySlots(dateStr, remainingPosts, fullCap, platform) {
       plan[dateStr] = pickMany(pool, n, LEARN.factors?.slot?.[platform], priors);
       for (const d of Object.keys(plan)) if (d < localDate(new Date(now - 7 * DAY).toISOString())) delete plan[d];
     }
-    return plan[dateStr].map((s) => zonedToUtcIso(dateStr, s, cfg.schedule.timezone));
+    return clearOf(plan[dateStr], fixedToday).map((s) => zonedToUtcIso(dateStr, s, cfg.schedule.timezone)); // a fixed video may have been added after the day's times were drawn
   }
   const w0 = minutes(cfg.schedule.windowStart), w1 = minutes(cfg.schedule.windowEnd);
   // Steady rhythm (e.g. every 60 min): one post every N minutes from the window's start, as many as the cap allows.
@@ -312,6 +315,11 @@ async function renderSpecial(x) {
   const [a, b = a] = x.post.range.split('-');
   const from = ayahs.findIndex((y) => y.key === a), to = ayahs.findIndex((y) => y.key === b);
   const hook = openingOf(cfg, x);
+  if (x.special.file) { // a finished video: nothing to render
+    const dir = path.resolve('.cache/scenes'), file = path.join(dir, x.special.file), r = reciterOrder(cfg, x)[0];
+    if (!fs.existsSync(file)) execFileSync('gh', ['release', 'download', 'scenes', '-p', x.special.file, '-D', dir, '--clobber', ...(process.env.GITHUB_REPOSITORY ? ['-R', process.env.GITHUB_REPOSITORY] : [])], { stdio: 'inherit' });
+    return { key: x.post.range, indices: Array.from({ length: to - from + 1 }, (_, i) => from + i), file, seconds: durationOf(file), reciters: [cfg.reciters[r].short], reciter: cfg.reciters[r].id, hook, cover: x.special.cover };
+  }
   for (const r of reciterOrder(cfg, x)) {
     const plan = await planPost(ayahs, from, { ...cfg, rotation: { ...cfg.rotation, index: r } }, { maxSeconds: 58, upTo: to, name: x.id, hook });
     if (plan.indices.at(-1) !== to || plan.parts) { console.warn(`  ${x.id}: ${cfg.reciters[r].short} runs over a minute, trying the next reciter`); fs.rmSync(path.join('public', plan.props.audio), { force: true }); continue; }
@@ -564,7 +572,7 @@ for (const job of specialJobs) {
     else {
       if (!uploaded.has(x.id)) uploaded.set(x.id, await uploadVideo(m.file, org.id));
       postId = (await createPost({ channelId: channel.id, text: clip(cap.full, platform === 'youtube' ? 4800 : undefined), schedulingType: 'automatic', mode: 'customScheduled', dueAt,
-        assets: [{ video: { id: uploaded.get(x.id) } }], metadata: metadataFor(platform, list[0], cap, m.seconds), needsApproval: false, source: 'wasl-khatma' })).id;
+        assets: [{ video: { id: uploaded.get(x.id) } }], metadata: metadataFor(platform, list[0], cap, m.seconds, m.cover), needsApproval: false, source: 'wasl-khatma' })).id;
     }
     st.specials.push({ id: x.id, key: m.key, dueAt, postId });
     ledger(job, m, postId);
