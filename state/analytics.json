@@ -1,11 +1,18 @@
 {
-  "at": "2026-12-27T20:00:11.601Z",
+  "at": "2026-12-27T20:39:24.160Z",
   "facebook": [
+    {
+      "id": "2343448612890754",
+      "at": "2026-12-27T19:02:16+0000",
+      "len": 8.3,
+      "views": 0,
+      "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل، ووصل الق"
+    },
     {
       "id": "1510884511021045",
       "at": "2026-12-27T12:48:25+0000",
       "len": 50.709,
-      "views": 0,
+      "views": 1,
       "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل يوم"
     },
     {
@@ -1219,6 +1226,72 @@
       }
     ],
     "tiktok": [
+      {
+        "id": "6b3160b7cd21efd262b1a848",
+        "status": "sent",
+        "sentAt": "2026-12-27T20:31:08.484Z",
+        "dueAt": "2026-12-27T20:30:00.000Z",
+        "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل",
+        "metricsUpdatedAt": "2026-12-27T19:02:15.829Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The total time people spent watching your video, added up over every view.",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
       {
         "id": "6b310919e1a66c0620c0327c",
         "status": "sent",
@@ -7425,6 +7498,15 @@
       }
     ],
     "instagram": [
+      {
+        "id": "6b3160b7ff2c8162da811e29",
+        "status": "sent",
+        "sentAt": "2026-12-27T20:31:04.654Z",
+        "dueAt": "2026-12-27T20:30:00.000Z",
+        "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل",
+        "metricsUpdatedAt": "2026-12-27T19:02:15.150Z",
+        "metrics": null
+      },
       {
         "id": "6b310919bdeb193644b34a3b",
         "status": "sent",
@@ -14486,79 +14568,6 @@
             "type": "averageTimeWatched",
             "unit": "count",
             "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b219b6c9f30ec2de908d8a3",
-        "status": "sent",
-        "sentAt": "2026-12-16T07:19:57.540Z",
-        "dueAt": "2026-12-16T07:19:00.000Z",
-        "text": "مَثَلُهُمۡ كَمَثَلِ ٱلَّذِي ٱسۡتَوۡقَدَ نَارࣰا فَل",
-        "metricsUpdatedAt": "2026-12-27T12:39:11.433Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
-            "name": "Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
-            "name": "Saves",
-            "type": "saves",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "Total time watched in minutes",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0.31
-          },
-          {
-            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 9.29
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
