@@ -1,6 +1,8 @@
 // Weekly fixed videos (config.specials), outside the khatma's order: e.g. الأحزاب ٥٦ on Thursday night, the opening
 // of الكهف on Friday. They take the place of that day's khatma posts (same number of posts a day) and never move
 // the khatma's pointer. Every video of a weekend has a different reciter, and each one's reciter changes every week.
+// An item with `date` instead of `weekday` goes out once, and one with `file` is a finished video (from the `scenes` release)
+// rather than a passage to render: that is how a test in a new design is posted.
 import { zonedToUtcIso } from './plan.mjs';
 
 const DAY = 86400000;
@@ -15,7 +17,7 @@ export function specialsOn(cfg, date, platform) {
   const tz = cfg.schedule.timezone;
   const out = [];
   for (const s of cfg.specials?.items || []) {
-    if (s.enabled === false || s.weekday !== weekday) continue;
+    if (s.enabled === false || (s.date ? s.date !== date : s.weekday !== weekday)) continue;
     // youtube: { post: 0, time: "daily" } — a platform that takes one video per 24 hours gets this one, at its usual daily time
     const only = s[platform];
     s.posts.forEach((p, k) => {
@@ -34,11 +36,13 @@ export const clearOf = (pool, specials, gap = 75) => pool.filter((t) => specials
 
 /** reciter order to try for a fixed video: this week's voice first, the others if the passage would run over a minute */
 export function reciterOrder(cfg, x) {
+  if (x.special.reciter) return [cfg.reciters.findIndex((r) => r.id === x.special.reciter)];
   const order = (cfg.rotation?.order || cfg.reciters.map((r) => r.id)).map((id) => cfg.reciters.findIndex((r) => r.id === id));
   const at = weekOf(x.date) + (x.special.voice || 0) + x.k;
   return order.map((_, i) => order[(at + i) % order.length]);
 }
 export function openingOf(cfg, x) {
+  if (x.special.file) return 'scene';
   if (!cfg.hooks?.enabled) return null;
   return x.special.hook || cfg.hooks.arms[(weekOf(x.date) + x.k) % cfg.hooks.arms.length];
 }

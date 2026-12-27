@@ -48,5 +48,15 @@ const md = [`# وصل — إيه اللي بينجح\n\nآخر تحديث: ${out
 if (hooks.length) md.push(table('البداية (الناس بتكمّل قد إيه)', factors.hook, hooks, (h) => HOOK[h] || h));
 md.push(table('القارئ (بيكمّلوا + بيتفاعلوا)', factors.reciter, cfg.reciters.map((r) => r.id), name));
 for (const [p, x] of Object.entries(cfg.platforms)) if (x.enabled && x.slotPool) md.push(table(`الميعاد — ${p} (مشاهدات)`, factors.slot[p] || {}, x.slotPool, (s) => s));
+// a new design is judged against the same platform's ordinary posts: where would it stand among them?
+const scenes = ledger.filter((p) => p.hook === 'scene').map((p) => ({ ...p, ...(results.get(`${p.platform}|${p.postId}`) || {}) })).filter((p) => p.views != null);
+if (scenes.length) {
+  const line = (p) => {
+    const same = rows.filter((r) => r.platform === p.platform && r.views != null), rank = (k, get) => { const v = same.map(get).filter((x) => x != null); return v.length ? Math.round((v.filter((x) => x < get(p)).length / v.length) * 100) : '—'; };
+    const mid = same.map((r) => r.views).sort((x, y) => x - y)[Math.floor(same.length / 2)] ?? '—';
+    return `| ${p.platform} | ${p.key} | ${p.views} | ${mid} | ${rank('views', (r) => r.views)}٪ | ${p.watch ? `${Math.round((p.watch / p.seconds) * 100)}٪` : '—'} |`;
+  };
+  md.push(`## تجربة تصميم «المشهد»\n\n| المنصة | الآية | مشاهدات | المعتاد عندنا | أحسن من | كمّلوا قد إيه من الفيديو |\n|---|---|---|---|---|---|\n${scenes.map(line).join('\n')}\n`);
+}
 fs.writeFileSync('state/learning-report.md', md.join('\n'));
 console.log(`learning: ${out.posts} posts logged · ${out.judged} judged · ${out.seen} with ≥${MIN_VIEWS} views`);
