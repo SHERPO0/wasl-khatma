@@ -17,6 +17,91 @@
    "lead": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل، ووصل القمّة مع أول ضوء 🤍",
    "ayah": "93-5",
    "mood": "dawn"
+  },
+  {
+   "id": "002",
+   "file": "002-26-62-moonsea-moon.mp4",
+   "ayah": "26-62",
+   "range": "26:62",
+   "ayat": [
+    "26:62"
+   ],
+   "from": 0,
+   "to": 5,
+   "mood": "sea",
+   "reciter": "abdulbasit-murattal",
+   "scene": "moonsea",
+   "look": "moon",
+   "seconds": 8.13,
+   "cover": 7.73,
+   "contrast": 0.59,
+   "lead": "البحر أمامه والعدوّ خلفه… فقال كلمةً واحدة، وانفتح الطريق 🌊",
+   "made": "2026-12-27T19:44",
+   "run": "52161451329"
+  },
+  {
+   "id": "003",
+   "file": "003-94-5-6-desert-storm.mp4",
+   "ayah": "94-5-6",
+   "range": "94:5-94:6",
+   "ayat": [
+    "94:5",
+    "94:6"
+   ],
+   "from": 0,
+   "to": 3,
+   "mood": "storm",
+   "reciter": "tablawi",
+   "scene": "desert",
+   "look": "storm",
+   "seconds": 14.37,
+   "cover": 13.97,
+   "contrast": 0.42,
+   "lead": "وعدٌ من الله تكرّر مرّتين… ابعتها لحد محتاج يسمعها 🤍",
+   "made": "2026-12-27T19:45",
+   "run": "52161451329"
+  },
+  {
+   "id": "004",
+   "file": "004-13-28-lake-emerald.mp4",
+   "ayah": "13-28",
+   "range": "13:28",
+   "ayat": [
+    "13:28"
+   ],
+   "from": 6,
+   "to": 10,
+   "mood": "calm",
+   "reciter": "minshawi-murattal",
+   "scene": "lake",
+   "look": "emerald",
+   "seconds": 8.27,
+   "cover": 7.87,
+   "contrast": 0.61,
+   "lead": "خُد نَفَس… واسمعها بهدوء 🤍",
+   "made": "2026-12-27T19:46",
+   "run": "52161451329"
+  },
+  {
+   "id": "005",
+   "file": "005-50-16-tree-crimson.mp4",
+   "ayah": "50-16",
+   "range": "50:16",
+   "ayat": [
+    "50:16"
+   ],
+   "from": 8,
+   "to": 13,
+   "mood": "night",
+   "reciter": "husary",
+   "scene": "tree",
+   "look": "crimson",
+   "seconds": 10.7,
+   "cover": 10.3,
+   "contrast": 0.71,
+   "lead": "أقرب إليك ممّا تتخيّل 🤍",
+   "made": "2026-12-27T19:48",
+   "run": "52161451329"
   }
  ]
 }
