@@ -20,6 +20,10 @@ for (const [platform, st] of Object.entries(state.platforms)) {
     try { await remove(platform, s); st.specials = st.specials.filter((x) => x !== s); console.log(`  deleted ${platform} ${s.id} (was ${s.dueAt})`); }
     catch (e) { console.error(`  ✖ could not delete ${platform} ${s.id}: ${e.message.slice(0, 200)}`); }
   }
+  for (const s of (st.scenes || []).filter((x) => !x.ok && new Date(x.dueAt).getTime() > now)) {
+    try { await remove(platform, s); st.scenes = st.scenes.filter((x) => x !== s); console.log(`  deleted ${platform} scene ${s.id} (was ${s.dueAt})`); }
+    catch (e) { console.error(`  ✖ could not delete ${platform} scene ${s.id}: ${e.message.slice(0, 200)}`); }
+  }
   const future = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   for (const s of future.splice(0, Number(KEEP[platform]) || 0)) s.extra = true; // kept, and not counted in the day's cap
   if (!future.length) continue;

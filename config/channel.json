@@ -141,6 +141,24 @@
       }
     }
   },
+  "campaign": {
+    "enabled": true,
+    "id": "scene-trial-1",
+    "from": "2026-12-27T20:00:00Z",
+    "until": "2026-12-30T22:00:00Z",
+    "platforms": [
+      "instagram",
+      "tiktok",
+      "youtube",
+      "facebook"
+    ],
+    "hashtags": [
+      "#قرآن",
+      "#القرآن_الكريم",
+      "#تلاوة"
+    ],
+    "note": "Three-day trial of the «scene» direction (one short ayah over a real landscape): in this window it takes every posting time of the khatma, one for one, at the same hours. The khatma keeps its place and goes on afterwards. Finished videos are listed in state/scenes.json; if none is ready the khatma posts as usual."
+  },
   "platforms": {
     "instagram": {
       "enabled": true,
@@ -413,35 +431,6 @@
           "#قرآن",
           "#جمعة_مباركة",
           "#يوم_الجمعة",
-          "#تلاوة"
-        ]
-      },
-      {
-        "id": "scene-duha-5",
-        "enabled": false,
-        "date": "2026-12-28",
-        "until": "23:30",
-        "file": "scene-duha-5.mp4",
-        "reciter": "minshawi-murattal",
-        "cover": 7.2,
-        "note": "One-off test of the «scene» design (one short ayah over a real landscape).",
-        "posts": [
-          {
-            "range": "93:5",
-            "time": "20:30"
-          }
-        ],
-        "youtube": {
-          "post": 0,
-          "time": "daily"
-        },
-        "ytTitle": "ولسوف يعطيك ربك فترضى | سورة الضحى | المنشاوي",
-        "leadLines": [
-          "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل، ووصل القمّة مع أول ضوء 🤍"
-        ],
-        "hashtags": [
-          "#قرآن",
-          "#القرآن_الكريم",
           "#تلاوة"
         ]
       }
