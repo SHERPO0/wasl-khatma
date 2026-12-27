@@ -17,6 +17,17 @@ export function inCampaign(cfg, platform, t) {
   const c = cfg.campaign;
   return Boolean(c?.enabled) && c.platforms.includes(platform) && t >= Date.parse(c.from) && t < Date.parse(c.until);
 }
+/**
+ * which of a day's posting times (ISO) take a scene video. config.campaign.perDay: missing = all of them; a number = that many, the busiest
+ * hours first; 0.5 = one every other day; or per platform: { "default": 1, "youtube": 0.5 }
+ */
+export function sceneTimes(cfg, platform, date, isos) {
+  const q = cfg.campaign?.perDay, n = q && typeof q === 'object' ? q[platform] ?? q.default : q;
+  if (n == null) return isos;
+  if (n < 1) return n > 0 && Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400e3) % Math.round(1 / n) === 0 ? isos.slice(0, 1) : [];
+  const curve = cfg.schedule.engagement?.[platform] || {}, hour = (iso) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: cfg.schedule.timezone, hour: '2-digit' }).format(new Date(iso)));
+  return [...isos].sort((a, b) => (curve[hour(b)] ?? 1) - (curve[hour(a)] ?? 1)).slice(0, n);
+}
 const TRIES = 2, FRESH_DAYS = 12; // the files are kept for 14 days
 export const onShelf = (s, now = Date.now()) => !s.off && (!s.run || now - Date.parse(`${s.made}Z`) < FRESH_DAYS * 86400e3);
 /** the next finished video this platform has not posted yet (one that failed to go out is tried once more) */

@@ -19,7 +19,7 @@ import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
 import { logPost, readLearning, pickFair, tally, pickMany } from './lib/learn.mjs';
 import { specialsOn, clearOf, reciterOrder, openingOf, captionCfg } from './lib/specials.mjs';
-import { readScenes, inCampaign, nextScene, sceneJob, sceneFile, sceneCaption } from './lib/scenes.mjs';
+import { readScenes, inCampaign, sceneTimes, nextScene, sceneJob, sceneFile, sceneCaption } from './lib/scenes.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
@@ -516,7 +516,9 @@ for (const [platform, p, channel, st] of active) {
   const left = isShort(platform) ? shortLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
   const used = {};
   const todaySlots = daySlots(today, left, p.dailyCap, platform);
-  const slots = [...todaySlots, ...daySlots(tomorrow, left - todaySlots.length, p.dailyCap, platform)]
+  const nextSlots = daySlots(tomorrow, left - todaySlots.length, p.dailyCap, platform);
+  const forScenes = new Set([...sceneTimes(cfg, platform, today, todaySlots), ...sceneTimes(cfg, platform, tomorrow, nextSlots)]); // the times a scene video takes
+  const slots = [...todaySlots, ...nextSlots]
     .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; })
     .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
       const d = localDate(iso);
@@ -533,9 +535,9 @@ for (const [platform, p, channel, st] of active) {
       if (f === null) { console.warn(`${platform}: slot ${iso} skipped: another post is less than 24 h before it (${p.maxPer24h} per 24 h)`); continue; }
       t = f; busy[platform].push(t);
     }
-    const scene = inCampaign(cfg, platform, t) ? nextScene(SCENES, st, reserved, now) : null;
+    const wants = forScenes.has(iso) && inCampaign(cfg, platform, t), scene = wants ? nextScene(SCENES, st, reserved, now) : null;
     if (scene) { reserved.add(scene.id); specialJobs.push({ platform, channel, dueAt: new Date(t).toISOString(), x: sceneJob(cfg, scene) }); continue; }
-    if (inCampaign(cfg, platform, t)) { // none is ready: wait for the next run while there is time for one, then the khatma takes it
+    if (wants) { // none is ready: wait for the next run while there is time for one, then the khatma takes it
       if (t > now + 2.4 * 3600000) { console.log(`${platform}: ${new Date(t).toISOString()} waits for a scene video`); continue; }
       console.warn(`${platform}: no scene video is ready for ${new Date(t).toISOString()}, the khatma takes this time`);
     }
