@@ -1,11 +1,25 @@
 {
-  "at": "2026-12-30T09:29:34.487Z",
+  "at": "2026-12-30T21:40:45.670Z",
   "facebook": [
+    {
+      "id": "1615858447188219",
+      "at": "2026-12-30T14:40:25+0000",
+      "len": 11.167,
+      "views": 0,
+      "text": "رسالة من ربّك إليك أنت 🤍"
+    },
+    {
+      "id": "3038609496510015",
+      "at": "2026-12-30T06:09:54+0000",
+      "len": 10.033,
+      "views": 3,
+      "text": "سيبها على الله… يكفيك 🤍"
+    },
     {
       "id": "1863366071615165",
       "at": "2026-12-30T02:49:55+0000",
       "len": 12.133,
-      "views": 0,
+      "views": 1,
       "text": "انظر إلى الجبال مرّة أخرى… 🤍"
     },
     {
@@ -839,6 +853,44 @@
     ],
     "youtube": [
       {
+        "id": "6b3548affc4ea5c9ee8a7adc",
+        "status": "sent",
+        "sentAt": "2026-12-30T18:00:49.000Z",
+        "dueAt": "2026-12-30T18:00:49.000Z",
+        "text": "",
+        "metricsUpdatedAt": "2026-12-30T18:08:47.130Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on YouTube. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 2
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 19
+          }
+        ]
+      },
+      {
         "id": "6b342ac857179f6f1f9d9e68",
         "status": "sent",
         "sentAt": "2026-12-29T21:47:52.000Z",
@@ -1411,12 +1463,12 @@
     ],
     "tiktok": [
       {
-        "id": "6b347153131484acae4b0249",
+        "id": "6b3517d92d966fc1e3a7ab8b",
         "status": "sent",
-        "sentAt": "2026-12-30T07:30:59.098Z",
-        "dueAt": "2026-12-30T07:30:00.000Z",
-        "text": "انظر إلى الجبال مرّة أخرى… 🤍",
-        "metricsUpdatedAt": "2026-12-30T02:49:55.764Z",
+        "sentAt": "2026-12-30T20:31:38.893Z",
+        "dueAt": "2026-12-30T20:30:00.000Z",
+        "text": "رسالة من ربّك إليك أنت 🤍",
+        "metricsUpdatedAt": "2026-12-30T14:40:25.623Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -1473,6 +1525,138 @@
             "type": "averageTimeWatched",
             "unit": "count",
             "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b35029f6fcef7f14cf88864",
+        "status": "sent",
+        "sentAt": "2026-12-30T18:31:23.398Z",
+        "dueAt": "2026-12-30T18:30:00.000Z",
+        "text": "سيبها على الله… يكفيك 🤍",
+        "metricsUpdatedAt": "2026-12-30T13:09:51.041Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The total time people spent watching your video, added up over every view.",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b347153131484acae4b0249",
+        "status": "sent",
+        "sentAt": "2026-12-30T07:30:59.098Z",
+        "dueAt": "2026-12-30T07:30:00.000Z",
+        "text": "انظر إلى الجبال مرّة أخرى… 🤍",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 4
+          },
+          {
+            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 6.25
+          },
+          {
+            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
+            "name": "Video Views",
+            "type": "views",
+            "unit": "count",
+            "value": 64
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The total time people spent watching your video, added up over every view.",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 2.15
+          },
+          {
+            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 1.64
           }
         ]
       },
@@ -1482,35 +1666,35 @@
         "sentAt": "2026-12-30T04:31:01.983Z",
         "dueAt": "2026-12-30T04:30:00.000Z",
         "text": "لستَ وحدك… هو معك، يسمع ويرى 🤍",
-        "metricsUpdatedAt": "2026-12-29T23:09:25.808Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
             "name": "Reactions",
             "type": "reactions",
             "unit": "count",
-            "value": 0
+            "value": 83
           },
           {
             "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
             "name": "Comments",
             "type": "comments",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 0
+            "value": 25.38
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 0
+            "value": 331
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1531,14 +1715,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 14.83
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 2.35
           }
         ]
       },
@@ -1548,42 +1732,42 @@
         "sentAt": "2026-12-29T20:31:43.139Z",
         "dueAt": "2026-12-29T20:30:00.000Z",
         "text": "قُلها وارتاح: وأفوّض أمري إلى الله 🤍",
-        "metricsUpdatedAt": "2026-12-29T14:38:23.385Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
             "name": "Reactions",
             "type": "reactions",
             "unit": "count",
-            "value": 0
+            "value": 102
           },
           {
             "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
             "name": "Comments",
             "type": "comments",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 0
+            "value": 27.23
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 0
+            "value": 382
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
             "name": "Shares",
             "type": "shares",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -1597,14 +1781,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 15.93
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 1.92
           }
         ]
       },
@@ -1614,42 +1798,42 @@
         "sentAt": "2026-12-29T18:31:38.618Z",
         "dueAt": "2026-12-29T18:30:00.000Z",
         "text": "ارفع إيدك وادعي دلوقتي… الباب مفتوح 🤲",
-        "metricsUpdatedAt": "2026-12-29T12:48:43.726Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
             "name": "Reactions",
             "type": "reactions",
             "unit": "count",
-            "value": 0
+            "value": 98
           },
           {
             "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
             "name": "Comments",
             "type": "comments",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 0
+            "value": 27.47
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 0
+            "value": 364
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
             "name": "Shares",
             "type": "shares",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -1663,14 +1847,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 14.5
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 1.86
           }
         ]
       },
@@ -1680,14 +1864,14 @@
         "sentAt": "2026-12-29T13:32:32.875Z",
         "dueAt": "2026-12-29T13:30:00.000Z",
         "text": "كلّ أجرٍ له حساب… إلا أجر الصابرين 🤍",
-        "metricsUpdatedAt": "2026-12-29T07:42:14.506Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
             "name": "Reactions",
             "type": "reactions",
             "unit": "count",
-            "value": 0
+            "value": 88
           },
           {
             "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
@@ -1701,14 +1885,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 0
+            "value": 23.34
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 0
+            "value": 377
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1729,14 +1913,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 19.38
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 2.46
           }
         ]
       },
@@ -1746,7 +1930,7 @@
         "sentAt": "2026-12-29T04:31:54.109Z",
         "dueAt": "2026-12-29T04:30:00.000Z",
         "text": "لو حاسس إن الحِمل تقيل… الآية دي ليك 🤍",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -1767,14 +1951,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 26.33
+            "value": 26.04
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 357
+            "value": 361
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1795,14 +1979,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 25.02
+            "value": 25.52
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 3.21
+            "value": 3.2
           }
         ]
       },
@@ -1812,7 +1996,7 @@
         "sentAt": "2026-12-28T20:31:35.460Z",
         "dueAt": "2026-12-28T20:30:00.000Z",
         "text": "أقرب إليك ممّا تتخيّل 🤍",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -1833,14 +2017,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 17.22
+            "value": 17.17
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 360
+            "value": 361
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1854,14 +2038,14 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 357
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 14.42
+            "value": 14.47
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
@@ -1878,7 +2062,7 @@
         "sentAt": "2026-12-28T18:33:01.949Z",
         "dueAt": "2026-12-28T18:30:00.000Z",
         "text": "خُد نَفَس… واسمعها بهدوء 🤍",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -1899,14 +2083,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 25.76
+            "value": 25.62
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 361
+            "value": 363
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1920,21 +2104,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 358
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 17.27
+            "value": 17.42
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.19
+            "value": 2.2
           }
         ]
       },
@@ -1944,7 +2128,7 @@
         "sentAt": "2026-12-28T11:32:26.310Z",
         "dueAt": "2026-12-28T11:30:55.868Z",
         "text": "وعدٌ من الله تكرّر مرّتين… ابعتها لحد محتاج يسمعها",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -1965,14 +2149,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 20.63
+            "value": 20.5
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 320
+            "value": 322
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -1986,21 +2170,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 317
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 17.98
+            "value": 18.35
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.56
+            "value": 2.59
           }
         ]
       },
@@ -2010,7 +2194,7 @@
         "sentAt": "2026-12-28T07:31:59.095Z",
         "dueAt": "2026-12-28T07:30:00.000Z",
         "text": "البحر أمامه والعدوّ خلفه… فقال كلمةً واحدة، وانفتح",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2031,14 +2215,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 26.22
+            "value": 26.06
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 328
+            "value": 330
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2052,14 +2236,14 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 327
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 15.45
+            "value": 15.5
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
@@ -2076,7 +2260,7 @@
         "sentAt": "2026-12-27T20:31:08.484Z",
         "dueAt": "2026-12-27T20:30:00.000Z",
         "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2097,14 +2281,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 23.8
+            "value": 23.53
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 353
+            "value": 357
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2118,21 +2302,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 352
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 18.07
+            "value": 18.13
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.22
+            "value": 2.21
           }
         ]
       },
@@ -2142,7 +2326,7 @@
         "sentAt": "2026-12-27T18:32:23.170Z",
         "dueAt": "2026-12-27T18:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2184,7 +2368,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 338
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -2208,7 +2392,7 @@
         "sentAt": "2026-12-27T16:02:26.599Z",
         "dueAt": "2026-12-27T16:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2229,14 +2413,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 27.42
+            "value": 27.35
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 372
+            "value": 373
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2250,21 +2434,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 372
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 19.03
+            "value": 19.18
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.66
+            "value": 2.64
           }
         ]
       },
@@ -2274,7 +2458,7 @@
         "sentAt": "2026-12-27T13:31:17.771Z",
         "dueAt": "2026-12-27T13:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2295,14 +2479,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 31.03
+            "value": 30.87
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 377
+            "value": 379
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2316,21 +2500,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 0
+            "value": 376
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 61.38
+            "value": 61.5
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 7.67
+            "value": 7.64
           }
         ]
       },
@@ -2340,7 +2524,7 @@
         "sentAt": "2026-12-26T20:31:37.582Z",
         "dueAt": "2026-12-26T20:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2361,14 +2545,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 28.49
+            "value": 28.41
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 358
+            "value": 359
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2382,21 +2566,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 340
+            "value": 358
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 36.35
+            "value": 36.63
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 4.38
+            "value": 4.41
           }
         ]
       },
@@ -2406,7 +2590,7 @@
         "sentAt": "2026-12-26T18:31:28.230Z",
         "dueAt": "2026-12-26T18:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2448,7 +2632,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 340
+            "value": 345
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -2472,7 +2656,7 @@
         "sentAt": "2026-12-26T16:02:23.621Z",
         "dueAt": "2026-12-26T16:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2493,14 +2677,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 43.14
+            "value": 42.42
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 357
+            "value": 363
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2514,21 +2698,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 347
+            "value": 357
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 24.43
+            "value": 24.7
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 3.25
+            "value": 3.24
           }
         ]
       },
@@ -2538,7 +2722,7 @@
         "sentAt": "2026-12-26T13:31:21.966Z",
         "dueAt": "2026-12-26T13:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.051Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2559,14 +2743,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 40.18
+            "value": 40.06
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 341
+            "value": 342
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2580,21 +2764,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 337
+            "value": 341
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 46.83
+            "value": 46.85
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 6.52
+            "value": 6.51
           }
         ]
       },
@@ -2604,7 +2788,7 @@
         "sentAt": "2026-12-25T13:01:28.875Z",
         "dueAt": "2026-12-25T13:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (٣/٣) قال رسول الل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2670,7 +2854,7 @@
         "sentAt": "2026-12-25T09:02:58.979Z",
         "dueAt": "2026-12-25T09:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (٢/٣) قال رسول الل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2712,21 +2896,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 50
+            "value": 51
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 10.83
+            "value": 10.87
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 9.42
+            "value": 9.32
           }
         ]
       },
@@ -2736,7 +2920,7 @@
         "sentAt": "2026-12-25T06:01:16.661Z",
         "dueAt": "2026-12-25T06:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (١/٣) قال رسول الل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2778,7 +2962,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 54
+            "value": 55
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -2802,7 +2986,7 @@
         "sentAt": "2026-12-25T00:25:57.636Z",
         "dueAt": "2026-12-25T00:24:09.900Z",
         "text": "ليلة الجمعة… أكثروا من الصلاة على النبي ﷺ 🤍 ﴿إِنّ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2823,14 +3007,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 45.58
+            "value": 45.37
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 430
+            "value": 432
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2844,21 +3028,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 425
+            "value": 429
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 33.23
+            "value": 33.28
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 3.57
+            "value": 3.55
           }
         ]
       },
@@ -2868,7 +3052,7 @@
         "sentAt": "2026-12-25T04:32:02.937Z",
         "dueAt": "2026-12-25T04:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2889,14 +3073,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 27.91
+            "value": 27.83
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 344
+            "value": 345
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -2910,21 +3094,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 336
+            "value": 344
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 19.42
+            "value": 19.43
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.56
+            "value": 2.55
           }
         ]
       },
@@ -2934,7 +3118,7 @@
         "sentAt": "2026-12-24T20:31:13.822Z",
         "dueAt": "2026-12-24T20:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -2976,7 +3160,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 351
+            "value": 352
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -3000,7 +3184,7 @@
         "sentAt": "2026-12-24T16:02:52.488Z",
         "dueAt": "2026-12-24T16:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3021,14 +3205,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 36.67
+            "value": 35.48
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 30
+            "value": 31
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -3042,21 +3226,21 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 28
+            "value": 30
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 3.08
+            "value": 3.12
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 5.16
+            "value": 5.06
           }
         ]
       },
@@ -3066,7 +3250,7 @@
         "sentAt": "2026-12-24T10:31:15.497Z",
         "dueAt": "2026-12-24T10:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3087,14 +3271,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 33.63
+            "value": 33.53
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 333
+            "value": 334
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -3115,14 +3299,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 20.17
+            "value": 20.18
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.9
+            "value": 2.89
           }
         ]
       },
@@ -3132,7 +3316,7 @@
         "sentAt": "2026-12-24T07:31:54.842Z",
         "dueAt": "2026-12-24T07:30:00.000Z",
         "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر فَتَ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.326Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3174,7 +3358,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 327
+            "value": 328
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -3198,7 +3382,7 @@
         "sentAt": "2026-12-23T20:30:58.611Z",
         "dueAt": "2026-12-23T20:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3264,7 +3448,7 @@
         "sentAt": "2026-12-23T18:31:49.192Z",
         "dueAt": "2026-12-23T18:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3330,7 +3514,7 @@
         "sentAt": "2026-12-23T16:03:20.209Z",
         "dueAt": "2026-12-23T16:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها ﴿قَالَ ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3372,7 +3556,7 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 120
+            "value": 121
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
@@ -3396,7 +3580,7 @@
         "sentAt": "2026-12-23T10:32:12.381Z",
         "dueAt": "2026-12-23T10:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3462,7 +3646,7 @@
         "sentAt": "2026-12-22T20:32:18.846Z",
         "dueAt": "2026-12-22T20:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3528,7 +3712,7 @@
         "sentAt": "2026-12-22T18:31:34.145Z",
         "dueAt": "2026-12-22T18:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3594,7 +3778,7 @@
         "sentAt": "2026-12-22T11:32:40.314Z",
         "dueAt": "2026-12-22T11:31:49.693Z",
         "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر ٱلَّ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3660,7 +3844,7 @@
         "sentAt": "2026-12-22T10:30:57.989Z",
         "dueAt": "2026-12-22T10:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3726,7 +3910,7 @@
         "sentAt": "2026-12-22T01:30:55.313Z",
         "dueAt": "2026-12-22T01:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3792,7 +3976,7 @@
         "sentAt": "2026-12-21T21:01:57.832Z",
         "dueAt": "2026-12-21T21:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3858,7 +4042,7 @@
         "sentAt": "2026-12-21T19:32:22.005Z",
         "dueAt": "2026-12-21T19:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها وَإِن ك",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3924,7 +4108,7 @@
         "sentAt": "2026-12-21T18:03:45.932Z",
         "dueAt": "2026-12-21T18:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -3990,7 +4174,7 @@
         "sentAt": "2026-12-21T16:32:10.235Z",
         "dueAt": "2026-12-21T16:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4056,7 +4240,7 @@
         "sentAt": "2026-12-21T15:03:09.028Z",
         "dueAt": "2026-12-21T15:00:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4122,7 +4306,7 @@
         "sentAt": "2026-12-21T13:32:55.342Z",
         "dueAt": "2026-12-21T13:30:00.000Z",
         "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر مَثَل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.052Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4188,7 +4372,7 @@
         "sentAt": "2026-12-21T12:03:34.730Z",
         "dueAt": "2026-12-21T12:00:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4254,7 +4438,7 @@
         "sentAt": "2026-12-21T10:30:50.932Z",
         "dueAt": "2026-12-21T10:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها ﴿وَإِذَ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4320,7 +4504,7 @@
         "sentAt": "2026-12-21T09:01:33.646Z",
         "dueAt": "2026-12-21T09:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4369,14 +4553,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.07
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 1.2
+            "value": 0
           }
         ]
       },
@@ -4386,7 +4570,7 @@
         "sentAt": "2026-12-21T07:32:14.606Z",
         "dueAt": "2026-12-21T07:30:00.000Z",
         "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر خَتَم",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4435,14 +4619,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.28
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 4.49
+            "value": 0
           }
         ]
       },
@@ -4452,7 +4636,7 @@
         "sentAt": "2026-12-21T09:28:07.773Z",
         "dueAt": "2026-12-21T09:26:25.509Z",
         "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر خَتَم",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4501,14 +4685,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.52
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 15.6
+            "value": 0
           }
         ]
       },
@@ -4518,7 +4702,7 @@
         "sentAt": "2026-12-21T04:31:47.606Z",
         "dueAt": "2026-12-21T04:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4567,14 +4751,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.25
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 5.26
+            "value": 0
           }
         ]
       },
@@ -4584,7 +4768,7 @@
         "sentAt": "2026-12-21T03:02:03.177Z",
         "dueAt": "2026-12-21T03:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4633,14 +4817,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 8.27
+            "value": 6.95
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 3.06
+            "value": 2.57
           }
         ]
       },
@@ -4650,7 +4834,7 @@
         "sentAt": "2026-12-21T01:31:52.069Z",
         "dueAt": "2026-12-21T01:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4699,14 +4883,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 3.5
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 10.52
+            "value": 0
           }
         ]
       },
@@ -4716,7 +4900,7 @@
         "sentAt": "2026-12-20T19:02:16.761Z",
         "dueAt": "2026-12-20T19:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4765,14 +4949,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.03
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0.71
+            "value": 0
           }
         ]
       },
@@ -4782,7 +4966,7 @@
         "sentAt": "2026-12-20T16:31:02.283Z",
         "dueAt": "2026-12-20T16:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4831,14 +5015,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.08
+            "value": 0
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 5.7
+            "value": 0
           }
         ]
       },
@@ -4848,7 +5032,7 @@
         "sentAt": "2026-12-20T15:17:16.639Z",
         "dueAt": "2026-12-20T15:15:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4914,7 +5098,7 @@
         "sentAt": "2026-12-20T14:03:47.417Z",
         "dueAt": "2026-12-20T14:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -4935,14 +5119,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 10
+            "value": 8.7
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 20
+            "value": 23
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -4963,14 +5147,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0.87
+            "value": 0.63
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 1.96
+            "value": 1.41
           }
         ]
       },
@@ -4980,7 +5164,7 @@
         "sentAt": "2026-12-20T12:46:54.539Z",
         "dueAt": "2026-12-20T12:45:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5046,7 +5230,7 @@
         "sentAt": "2026-12-20T17:15:34.908Z",
         "dueAt": "2026-12-20T17:13:50.351Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5067,14 +5251,14 @@
             "name": "Eng. Rate",
             "type": "engagementRate",
             "unit": "percentage",
-            "value": 19.53
+            "value": 19.38
           },
           {
             "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
             "name": "Video Views",
             "type": "views",
             "unit": "count",
-            "value": 128
+            "value": 129
           },
           {
             "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
@@ -5095,14 +5279,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 5.7
+            "value": 4.4
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 2.17
+            "value": 1.67
           }
         ]
       },
@@ -5112,7 +5296,7 @@
         "sentAt": "2026-12-20T10:16:53.493Z",
         "dueAt": "2026-12-20T10:15:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي ﴿وَ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5178,7 +5362,7 @@
         "sentAt": "2026-12-20T09:02:12.656Z",
         "dueAt": "2026-12-20T09:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5244,7 +5428,7 @@
         "sentAt": "2026-12-20T07:46:47.660Z",
         "dueAt": "2026-12-20T07:45:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5310,7 +5494,7 @@
         "sentAt": "2026-12-20T06:32:00.265Z",
         "dueAt": "2026-12-20T06:30:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي أَو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5376,7 +5560,7 @@
         "sentAt": "2026-12-20T06:45:39.206Z",
         "dueAt": "2026-12-20T06:44:57.242Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي أَو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5442,7 +5626,7 @@
         "sentAt": "2026-12-19T20:17:04.842Z",
         "dueAt": "2026-12-19T20:15:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5508,7 +5692,7 @@
         "sentAt": "2026-12-19T19:01:40.611Z",
         "dueAt": "2026-12-19T19:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5574,7 +5758,7 @@
         "sentAt": "2026-12-19T17:47:07.222Z",
         "dueAt": "2026-12-19T17:45:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5640,7 +5824,7 @@
         "sentAt": "2026-12-19T16:32:42.623Z",
         "dueAt": "2026-12-19T16:30:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي وَإ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5706,7 +5890,7 @@
         "sentAt": "2026-12-19T15:16:49.545Z",
         "dueAt": "2026-12-19T15:15:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5772,7 +5956,7 @@
         "sentAt": "2026-12-20T06:46:45.794Z",
         "dueAt": "2026-12-20T06:45:03.368Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5838,7 +6022,7 @@
         "sentAt": "2026-12-19T12:46:51.482Z",
         "dueAt": "2026-12-19T12:45:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5904,7 +6088,7 @@
         "sentAt": "2026-12-19T11:31:54.495Z",
         "dueAt": "2026-12-19T11:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -5970,7 +6154,7 @@
         "sentAt": "2026-12-19T12:48:28.973Z",
         "dueAt": "2026-12-19T12:46:46.461Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6036,7 +6220,7 @@
         "sentAt": "2026-12-19T22:48:50.137Z",
         "dueAt": "2026-12-19T22:48:08.055Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6102,7 +6286,7 @@
         "sentAt": "2026-12-19T08:37:35.953Z",
         "dueAt": "2026-12-19T08:35:53.361Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6168,7 +6352,7 @@
         "sentAt": "2026-12-19T06:30:54.611Z",
         "dueAt": "2026-12-19T06:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6234,7 +6418,7 @@
         "sentAt": "2026-12-19T08:37:39.508Z",
         "dueAt": "2026-12-19T08:35:56.789Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6300,7 +6484,7 @@
         "sentAt": "2026-12-19T06:30:55.978Z",
         "dueAt": "2026-12-19T06:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6366,7 +6550,7 @@
         "sentAt": "2026-12-19T05:16:55.003Z",
         "dueAt": "2026-12-19T05:15:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.327Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6432,7 +6616,7 @@
         "sentAt": "2026-12-19T04:01:28.272Z",
         "dueAt": "2026-12-19T04:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.053Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6498,7 +6682,7 @@
         "sentAt": "2026-12-18T20:17:12.425Z",
         "dueAt": "2026-12-18T20:15:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6564,7 +6748,7 @@
         "sentAt": "2026-12-18T19:02:54.104Z",
         "dueAt": "2026-12-18T19:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي ﴿إِ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6630,7 +6814,7 @@
         "sentAt": "2026-12-18T17:47:21.818Z",
         "dueAt": "2026-12-18T17:45:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6696,7 +6880,7 @@
         "sentAt": "2026-12-18T16:33:01.860Z",
         "dueAt": "2026-12-18T16:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6762,7 +6946,7 @@
         "sentAt": "2026-12-18T15:17:12.976Z",
         "dueAt": "2026-12-18T15:15:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6828,7 +7012,7 @@
         "sentAt": "2026-12-18T14:03:20.147Z",
         "dueAt": "2026-12-18T14:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6894,7 +7078,7 @@
         "sentAt": "2026-12-18T12:46:07.315Z",
         "dueAt": "2026-12-18T12:45:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -6960,7 +7144,7 @@
         "sentAt": "2026-12-18T11:31:49.760Z",
         "dueAt": "2026-12-18T11:30:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي ﴿وَ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7026,7 +7210,7 @@
         "sentAt": "2026-12-18T10:19:01.443Z",
         "dueAt": "2026-12-18T10:15:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7068,14 +7252,14 @@
             "name": "Reach",
             "type": "reach",
             "unit": "count",
-            "value": 41
+            "value": 42
           },
           {
             "description": "The total time people spent watching your video, added up over every view.",
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 1.17
+            "value": 1.18
           },
           {
             "description": "How long people watched your video for on average. Shows how well the video holds attention.",
@@ -7092,7 +7276,7 @@
         "sentAt": "2026-12-18T09:02:24.165Z",
         "dueAt": "2026-12-18T09:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7158,7 +7342,7 @@
         "sentAt": "2026-12-18T07:47:02.795Z",
         "dueAt": "2026-12-18T07:45:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7224,7 +7408,7 @@
         "sentAt": "2026-12-18T06:31:58.036Z",
         "dueAt": "2026-12-18T06:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7280,7 +7464,7 @@
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 7.65
+            "value": 7.55
           }
         ]
       },
@@ -7356,7 +7540,7 @@
         "sentAt": "2026-12-17T19:28:46.487Z",
         "dueAt": "2026-12-17T19:27:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7422,7 +7606,7 @@
         "sentAt": "2026-12-17T17:17:28.416Z",
         "dueAt": "2026-12-17T17:04:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7686,7 +7870,7 @@
         "sentAt": "2026-12-16T19:28:43.519Z",
         "dueAt": "2026-12-16T19:27:00.000Z",
         "text": "ٱلَّذِينَ يَنقُضُونَ عَهۡدَ ٱللَّهِ مِنۢ بَعۡدِ مِ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7752,7 +7936,7 @@
         "sentAt": "2026-12-16T17:17:59.938Z",
         "dueAt": "2026-12-16T17:04:00.000Z",
         "text": "﴿إِنَّ ٱللَّهَ لَا يَسۡتَحۡيِۦٓ أَن يَضۡرِبَ مَثَل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7808,7 +7992,7 @@
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 1.68
+            "value": 1.67
           }
         ]
       },
@@ -7818,7 +8002,7 @@
         "sentAt": "2026-12-16T13:35:46.514Z",
         "dueAt": "2026-12-16T13:34:00.000Z",
         "text": "فَإِن لَّمۡ تَفۡعَلُواْ وَلَن تَفۡعَلُواْ فَٱتَّقُ",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
+        "metricsUpdatedAt": "2026-12-30T10:09:10.328Z",
         "metrics": [
           {
             "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
@@ -7877,175 +8061,43 @@
             "value": 3.89
           }
         ]
-      },
-      {
-        "id": "6b21b5587e872e8eb91b30f7",
-        "status": "sent",
-        "sentAt": "2026-12-16T09:17:10.995Z",
-        "dueAt": "2026-12-16T09:15:00.000Z",
-        "text": "يَٰٓأَيُّهَا ٱلنَّاسُ ٱعۡبُدُواْ رَبَّكُمُ ٱلَّذِي",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
-            "name": "Video Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The total time people spent watching your video, added up over every view.",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b216c7b666984ea225fedfd",
-        "status": "sent",
-        "sentAt": "2026-12-16T04:03:15.239Z",
-        "dueAt": "2026-12-16T04:01:00.000Z",
-        "text": "مَثَلُهُمۡ كَمَثَلِ ٱلَّذِي ٱسۡتَوۡقَدَ نَارࣰا فَل",
-        "metricsUpdatedAt": "2026-12-29T11:02:10.054Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on TikTok. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your video was watched. Helps you understand how much attention your video content gets.",
-            "name": "Video Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The total time people spent watching your video, added up over every view.",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How long people watched your video for on average. Shows how well the video holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 0
-          }
-        ]
       }
     ],
     "instagram": [
+      {
+        "id": "6b3517d92d966fc1e3a7ab65",
+        "status": "sent",
+        "sentAt": "2026-12-30T20:31:48.114Z",
+        "dueAt": "2026-12-30T20:30:00.000Z",
+        "text": "رسالة من ربّك إليك أنت 🤍",
+        "metricsUpdatedAt": "2026-12-30T14:40:25.295Z",
+        "metrics": null
+      },
+      {
+        "id": "6b34e8fd2d966fc1e3913900",
+        "status": "sent",
+        "sentAt": "2026-12-30T16:03:08.131Z",
+        "dueAt": "2026-12-30T16:00:00.000Z",
+        "text": "سيبها على الله… يكفيك 🤍",
+        "metricsUpdatedAt": "2026-12-30T11:20:29.972Z",
+        "metrics": null
+      },
+      {
+        "id": "6b34b9efea7c68aecb040635",
+        "status": "sent",
+        "sentAt": "2026-12-30T13:32:13.919Z",
+        "dueAt": "2026-12-30T13:30:00.000Z",
+        "text": "انظر إلى الجبال مرّة أخرى… 🤍",
+        "metricsUpdatedAt": "2026-12-30T07:59:43.902Z",
+        "metrics": null
+      },
       {
         "id": "6b343da583506ddaddf9cd23",
         "status": "sent",
         "sentAt": "2026-12-30T04:31:15.141Z",
         "dueAt": "2026-12-30T04:30:00.000Z",
         "text": "لستَ وحدك… هو معك، يسمع ويرى 🤍",
-        "metricsUpdatedAt": "2026-12-29T23:09:25.301Z",
-        "metrics": null
-      },
-      {
-        "id": "6b33c5df131484acae017afb",
-        "status": "sent",
-        "sentAt": "2026-12-29T20:32:08.058Z",
-        "dueAt": "2026-12-29T20:30:00.000Z",
-        "text": "قُلها وارتاح: وأفوّض أمري إلى الله 🤍",
-        "metricsUpdatedAt": "2026-12-29T14:38:23.101Z",
-        "metrics": null
-      },
-      {
-        "id": "6b33ac2bee76f8b08ef09510",
-        "status": "sent",
-        "sentAt": "2026-12-29T18:31:30.824Z",
-        "dueAt": "2026-12-29T18:30:00.000Z",
-        "text": "ارفع إيدك وادعي دلوقتي… الباب مفتوح 🤲",
-        "metricsUpdatedAt": "2026-12-29T12:48:43.469Z",
-        "metrics": null
-      },
-      {
-        "id": "6b331aa0f01cea63a0c8cf3e",
-        "status": "sent",
-        "sentAt": "2026-12-29T07:31:10.934Z",
-        "dueAt": "2026-12-29T07:30:00.000Z",
-        "text": "كلّ أجرٍ له حساب… إلا أجر الصابرين 🤍",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.031Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.151Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8102,6 +8154,225 @@
             "type": "averageTimeWatched",
             "unit": "count",
             "value": 0
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b33c5df131484acae017afb",
+        "status": "sent",
+        "sentAt": "2026-12-29T20:32:08.058Z",
+        "dueAt": "2026-12-29T20:30:00.000Z",
+        "text": "قُلها وارتاح: وأفوّض أمري إلى الله 🤍",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.107Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
+            "name": "Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
+            "name": "Saves",
+            "type": "saves",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "Total time watched in minutes",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0.14
+          },
+          {
+            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 4.13
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b33ac2bee76f8b08ef09510",
+        "status": "sent",
+        "sentAt": "2026-12-29T18:31:30.824Z",
+        "dueAt": "2026-12-29T18:30:00.000Z",
+        "text": "ارفع إيدك وادعي دلوقتي… الباب مفتوح 🤲",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.109Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 43
+          },
+          {
+            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 38.05
+          },
+          {
+            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
+            "name": "Views",
+            "type": "views",
+            "unit": "count",
+            "value": 108
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
+            "name": "Saves",
+            "type": "saves",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "Total time watched in minutes",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 2.95
+          },
+          {
+            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 1.67
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 113
+          }
+        ]
+      },
+      {
+        "id": "6b331aa0f01cea63a0c8cf3e",
+        "status": "sent",
+        "sentAt": "2026-12-29T07:31:10.934Z",
+        "dueAt": "2026-12-29T07:30:00.000Z",
+        "text": "كلّ أجرٍ له حساب… إلا أجر الصابرين 🤍",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.130Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
+            "name": "Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
+            "name": "Saves",
+            "type": "saves",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "Total time watched in minutes",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0.2
+          },
+          {
+            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 5.96
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8118,7 +8389,7 @@
         "sentAt": "2026-12-29T04:31:13.097Z",
         "dueAt": "2026-12-29T04:30:00.000Z",
         "text": "لو حاسس إن الحِمل تقيل… الآية دي ليك 🤍",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.034Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.102Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8167,14 +8438,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.11
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 6.65
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8191,7 +8462,7 @@
         "sentAt": "2026-12-28T11:33:38.751Z",
         "dueAt": "2026-12-28T11:31:01.881Z",
         "text": "أقرب إليك ممّا تتخيّل 🤍",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.067Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.189Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8240,14 +8511,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.02
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 1.02
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8264,7 +8535,7 @@
         "sentAt": "2026-12-28T13:33:19.826Z",
         "dueAt": "2026-12-28T13:30:00.000Z",
         "text": "خُد نَفَس… واسمعها بهدوء 🤍",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.082Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.096Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8313,14 +8584,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.02
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 1
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8337,7 +8608,7 @@
         "sentAt": "2026-12-28T07:30:49.837Z",
         "dueAt": "2026-12-28T07:30:00.000Z",
         "text": "وعدٌ من الله تكرّر مرّتين… ابعتها لحد محتاج يسمعها",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.073Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.193Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8386,14 +8657,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.02
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 1.02
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8410,80 +8681,7 @@
         "sentAt": "2026-12-28T04:30:39.858Z",
         "dueAt": "2026-12-28T04:30:00.000Z",
         "text": "البحر أمامه والعدوّ خلفه… فقال كلمةً واحدة، وانفتح",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.075Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
-            "name": "Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
-            "name": "Saves",
-            "type": "saves",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "Total time watched in minutes",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b3160b7ff2c8162da811e29",
-        "status": "sent",
-        "sentAt": "2026-12-27T20:31:04.654Z",
-        "dueAt": "2026-12-27T20:30:00.000Z",
-        "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.079Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.112Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8539,7 +8737,80 @@
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 1.68
+            "value": 1.53
+          },
+          {
+            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+            "name": "Reach",
+            "type": "reach",
+            "unit": "count",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "6b3160b7ff2c8162da811e29",
+        "status": "sent",
+        "sentAt": "2026-12-27T20:31:04.654Z",
+        "dueAt": "2026-12-27T20:30:00.000Z",
+        "text": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.149Z",
+        "metrics": [
+          {
+            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
+            "name": "Reactions",
+            "type": "reactions",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
+            "name": "Comments",
+            "type": "comments",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+            "name": "Eng. Rate",
+            "type": "engagementRate",
+            "unit": "percentage",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
+            "name": "Views",
+            "type": "views",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+            "name": "Shares",
+            "type": "shares",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
+            "name": "Saves",
+            "type": "saves",
+            "unit": "count",
+            "value": 0
+          },
+          {
+            "description": "Total time watched in minutes",
+            "name": "Watch Time (min)",
+            "type": "totalTimeWatched",
+            "unit": "count",
+            "value": 0.07
+          },
+          {
+            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
+            "name": "Avg. Watch Time (sec)",
+            "type": "averageTimeWatched",
+            "unit": "count",
+            "value": 2.13
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8556,7 +8827,7 @@
         "sentAt": "2026-12-27T18:31:57.345Z",
         "dueAt": "2026-12-27T18:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.040Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.183Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8605,14 +8876,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.07
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 3.92
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8629,7 +8900,7 @@
         "sentAt": "2026-12-27T16:03:07.169Z",
         "dueAt": "2026-12-27T16:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.030Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.206Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8678,14 +8949,14 @@
             "name": "Watch Time (min)",
             "type": "totalTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 0.08
           },
           {
             "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
             "name": "Avg. Watch Time (sec)",
             "type": "averageTimeWatched",
             "unit": "count",
-            "value": 0
+            "value": 4.71
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
@@ -8702,7 +8973,7 @@
         "sentAt": "2026-12-27T04:32:12.362Z",
         "dueAt": "2026-12-27T04:30:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.046Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.128Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8775,7 +9046,7 @@
         "sentAt": "2026-12-26T20:31:53.648Z",
         "dueAt": "2026-12-26T20:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.051Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.114Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8848,7 +9119,7 @@
         "sentAt": "2026-12-26T16:03:23.756Z",
         "dueAt": "2026-12-26T16:00:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.044Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.204Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8921,7 +9192,7 @@
         "sentAt": "2026-12-26T10:31:19.870Z",
         "dueAt": "2026-12-26T10:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.048Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.195Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -8994,7 +9265,7 @@
         "sentAt": "2026-12-26T04:30:53.186Z",
         "dueAt": "2026-12-26T04:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.052Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.094Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9067,7 +9338,7 @@
         "sentAt": "2026-12-25T13:01:29.163Z",
         "dueAt": "2026-12-25T13:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (٣/٣)",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.066Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.118Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9140,7 +9411,7 @@
         "sentAt": "2026-12-25T09:03:09.823Z",
         "dueAt": "2026-12-25T09:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (٢/٣)",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.070Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.080Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9213,7 +9484,7 @@
         "sentAt": "2026-12-25T06:01:58.319Z",
         "dueAt": "2026-12-25T06:00:00.000Z",
         "text": "جمعة مباركة 🤍 أوائل سورة الكهف (١/٣)",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.036Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.122Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9286,7 +9557,7 @@
         "sentAt": "2026-12-25T00:25:12.300Z",
         "dueAt": "2026-12-25T00:24:09.900Z",
         "text": "ليلة الجمعة… أكثروا من الصلاة على النبي ﷺ 🤍",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.076Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.148Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9359,7 +9630,7 @@
         "sentAt": "2026-12-25T04:31:52.952Z",
         "dueAt": "2026-12-25T04:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.038Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.124Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9432,7 +9703,7 @@
         "sentAt": "2026-12-24T20:31:07.444Z",
         "dueAt": "2026-12-24T20:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.081Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.170Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9505,7 +9776,7 @@
         "sentAt": "2026-12-24T18:32:14.324Z",
         "dueAt": "2026-12-24T18:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.006Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.168Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9578,7 +9849,7 @@
         "sentAt": "2026-12-24T10:31:42.298Z",
         "dueAt": "2026-12-24T10:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.061Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.146Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9651,7 +9922,7 @@
         "sentAt": "2026-12-24T04:31:13.419Z",
         "dueAt": "2026-12-24T04:30:00.000Z",
         "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.071Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.152Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9724,7 +9995,7 @@
         "sentAt": "2026-12-23T20:32:17.137Z",
         "dueAt": "2026-12-23T20:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.033Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.191Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9797,7 +10068,7 @@
         "sentAt": "2026-12-23T18:32:10.369Z",
         "dueAt": "2026-12-23T18:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.057Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.174Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9870,7 +10141,7 @@
         "sentAt": "2026-12-23T16:03:30.778Z",
         "dueAt": "2026-12-23T16:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.069Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.104Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -9943,7 +10214,7 @@
         "sentAt": "2026-12-23T07:31:25.225Z",
         "dueAt": "2026-12-23T07:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.043Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.200Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10016,7 +10287,7 @@
         "sentAt": "2026-12-22T18:33:54.107Z",
         "dueAt": "2026-12-22T18:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.047Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.197Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10089,7 +10360,7 @@
         "sentAt": "2026-12-22T11:33:45.720Z",
         "dueAt": "2026-12-22T11:31:51.706Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.039Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.126Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10162,7 +10433,7 @@
         "sentAt": "2026-12-22T07:31:59.002Z",
         "dueAt": "2026-12-22T07:30:00.000Z",
         "text": "استمع وتدبّر 🤍 كل مقطع بصوت شيخ من مشايخ مصر",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.062Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.187Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10235,7 +10506,7 @@
         "sentAt": "2026-12-22T04:30:43.957Z",
         "dueAt": "2026-12-22T04:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقاطع جديدة كل ",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.060Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.099Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10308,7 +10579,7 @@
         "sentAt": "2026-12-21T21:01:59.472Z",
         "dueAt": "2026-12-21T21:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.058Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.120Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10381,7 +10652,7 @@
         "sentAt": "2026-12-21T19:32:07.950Z",
         "dueAt": "2026-12-21T19:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.078Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.083Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10454,7 +10725,7 @@
         "sentAt": "2026-12-21T18:04:57.465Z",
         "dueAt": "2026-12-21T18:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.077Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.185Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10527,7 +10798,7 @@
         "sentAt": "2026-12-21T16:32:29.996Z",
         "dueAt": "2026-12-21T16:30:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.042Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.116Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10600,7 +10871,7 @@
         "sentAt": "2026-12-21T15:04:37.450Z",
         "dueAt": "2026-12-21T15:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.007Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.208Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10673,7 +10944,7 @@
         "sentAt": "2026-12-21T13:32:49.187Z",
         "dueAt": "2026-12-21T13:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.056Z",
+        "metricsUpdatedAt": "2026-12-30T12:03:11.202Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10746,7 +11017,7 @@
         "sentAt": "2026-12-21T12:02:56.893Z",
         "dueAt": "2026-12-21T12:00:00.000Z",
         "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.049Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10819,7 +11090,7 @@
         "sentAt": "2026-12-21T10:32:20.937Z",
         "dueAt": "2026-12-21T10:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.065Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10892,7 +11163,7 @@
         "sentAt": "2026-12-21T09:01:29.194Z",
         "dueAt": "2026-12-21T09:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ ابعتها لحد محتاجها",
-        "metricsUpdatedAt": "2026-12-29T12:02:58.072Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -10965,7 +11236,7 @@
         "sentAt": "2026-12-21T07:31:08.289Z",
         "dueAt": "2026-12-21T07:30:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 تابع الختمة على «وصل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11038,7 +11309,7 @@
         "sentAt": "2026-12-21T06:01:01.940Z",
         "dueAt": "2026-12-21T06:00:00.000Z",
         "text": "استمع وتدبّر 🤍 كل آية بصوت شيخ من مشايخ مصر",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11111,7 +11382,7 @@
         "sentAt": "2026-12-21T04:31:27.370Z",
         "dueAt": "2026-12-21T04:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11184,7 +11455,7 @@
         "sentAt": "2026-12-21T03:00:50.847Z",
         "dueAt": "2026-12-21T03:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل سا",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11257,7 +11528,7 @@
         "sentAt": "2026-12-21T01:31:21.642Z",
         "dueAt": "2026-12-21T01:30:00.000Z",
         "text": "ختمة «وصل» بأصوات أعلام دولة التلاوة 🤍 المنشاوي ·",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.370Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11330,7 +11601,7 @@
         "sentAt": "2026-12-20T20:02:13.118Z",
         "dueAt": "2026-12-20T20:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11403,7 +11674,7 @@
         "sentAt": "2026-12-20T19:03:14.891Z",
         "dueAt": "2026-12-20T19:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11476,7 +11747,7 @@
         "sentAt": "2026-12-20T18:03:18.562Z",
         "dueAt": "2026-12-20T18:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11549,7 +11820,7 @@
         "sentAt": "2026-12-20T17:03:10.665Z",
         "dueAt": "2026-12-20T17:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11622,7 +11893,7 @@
         "sentAt": "2026-12-20T16:03:28.207Z",
         "dueAt": "2026-12-20T16:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11695,7 +11966,7 @@
         "sentAt": "2026-12-20T15:04:08.402Z",
         "dueAt": "2026-12-20T15:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11768,7 +12039,7 @@
         "sentAt": "2026-12-20T14:03:31.725Z",
         "dueAt": "2026-12-20T14:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11841,7 +12112,7 @@
         "sentAt": "2026-12-20T13:02:04.617Z",
         "dueAt": "2026-12-20T13:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11914,7 +12185,7 @@
         "sentAt": "2026-12-20T12:02:28.108Z",
         "dueAt": "2026-12-20T12:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -11987,7 +12258,7 @@
         "sentAt": "2026-12-20T11:01:49.443Z",
         "dueAt": "2026-12-20T11:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12060,7 +12331,7 @@
         "sentAt": "2026-12-20T10:01:36.768Z",
         "dueAt": "2026-12-20T10:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12133,7 +12404,7 @@
         "sentAt": "2026-12-20T09:02:55.410Z",
         "dueAt": "2026-12-20T09:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12206,7 +12477,7 @@
         "sentAt": "2026-12-20T08:02:03.865Z",
         "dueAt": "2026-12-20T08:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12279,7 +12550,7 @@
         "sentAt": "2026-12-20T07:01:55.952Z",
         "dueAt": "2026-12-20T07:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12352,7 +12623,7 @@
         "sentAt": "2026-12-20T06:02:16.131Z",
         "dueAt": "2026-12-20T06:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.548Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12425,7 +12696,7 @@
         "sentAt": "2026-12-20T05:01:58.113Z",
         "dueAt": "2026-12-20T05:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12498,7 +12769,7 @@
         "sentAt": "2026-12-20T04:01:48.969Z",
         "dueAt": "2026-12-20T04:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12571,7 +12842,7 @@
         "sentAt": "2026-12-19T21:01:56.517Z",
         "dueAt": "2026-12-19T21:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12644,7 +12915,7 @@
         "sentAt": "2026-12-19T20:02:41.716Z",
         "dueAt": "2026-12-19T20:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12717,7 +12988,7 @@
         "sentAt": "2026-12-19T19:02:16.311Z",
         "dueAt": "2026-12-19T19:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12790,7 +13061,7 @@
         "sentAt": "2026-12-19T18:02:48.968Z",
         "dueAt": "2026-12-19T18:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12863,7 +13134,7 @@
         "sentAt": "2026-12-19T17:03:05.528Z",
         "dueAt": "2026-12-19T17:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -12936,7 +13207,7 @@
         "sentAt": "2026-12-19T16:01:39.509Z",
         "dueAt": "2026-12-19T16:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13009,7 +13280,7 @@
         "sentAt": "2026-12-19T22:49:44.811Z",
         "dueAt": "2026-12-19T22:48:47.397Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13082,7 +13353,7 @@
         "sentAt": "2026-12-19T22:49:07.364Z",
         "dueAt": "2026-12-19T22:48:10.742Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.371Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13155,7 +13426,7 @@
         "sentAt": "2026-12-19T12:04:01.375Z",
         "dueAt": "2026-12-19T12:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13228,7 +13499,7 @@
         "sentAt": "2026-12-19T11:03:01.770Z",
         "dueAt": "2026-12-19T11:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13301,7 +13572,7 @@
         "sentAt": "2026-12-19T10:02:06.879Z",
         "dueAt": "2026-12-19T10:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13374,7 +13645,7 @@
         "sentAt": "2026-12-19T09:03:09.768Z",
         "dueAt": "2026-12-19T09:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13447,7 +13718,7 @@
         "sentAt": "2026-12-19T08:02:14.418Z",
         "dueAt": "2026-12-19T08:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13520,7 +13791,7 @@
         "sentAt": "2026-12-19T07:02:37.716Z",
         "dueAt": "2026-12-19T07:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13593,7 +13864,7 @@
         "sentAt": "2026-12-19T08:02:46.387Z",
         "dueAt": "2026-12-19T08:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13666,7 +13937,7 @@
         "sentAt": "2026-12-19T07:02:28.165Z",
         "dueAt": "2026-12-19T07:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13739,7 +14010,7 @@
         "sentAt": "2026-12-19T06:02:20.615Z",
         "dueAt": "2026-12-19T06:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13812,7 +14083,7 @@
         "sentAt": "2026-12-19T05:03:23.604Z",
         "dueAt": "2026-12-19T05:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.549Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13885,7 +14156,7 @@
         "sentAt": "2026-12-19T04:02:13.563Z",
         "dueAt": "2026-12-19T04:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -13958,7 +14229,7 @@
         "sentAt": "2026-12-18T21:04:06.298Z",
         "dueAt": "2026-12-18T21:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14031,7 +14302,7 @@
         "sentAt": "2026-12-18T20:03:35.721Z",
         "dueAt": "2026-12-18T20:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14104,7 +14375,7 @@
         "sentAt": "2026-12-18T19:04:29.831Z",
         "dueAt": "2026-12-18T19:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14177,7 +14448,7 @@
         "sentAt": "2026-12-18T18:05:40.517Z",
         "dueAt": "2026-12-18T18:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14250,7 +14521,7 @@
         "sentAt": "2026-12-18T17:04:09.853Z",
         "dueAt": "2026-12-18T17:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14323,7 +14594,7 @@
         "sentAt": "2026-12-18T16:03:23.579Z",
         "dueAt": "2026-12-18T16:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.372Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14396,7 +14667,7 @@
         "sentAt": "2026-12-18T15:03:25.673Z",
         "dueAt": "2026-12-18T15:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14469,7 +14740,7 @@
         "sentAt": "2026-12-18T14:03:01.679Z",
         "dueAt": "2026-12-18T14:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14542,7 +14813,7 @@
         "sentAt": "2026-12-18T13:03:03.368Z",
         "dueAt": "2026-12-18T13:00:00.000Z",
         "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14615,7 +14886,7 @@
         "sentAt": "2026-12-18T12:02:42.179Z",
         "dueAt": "2026-12-18T12:00:00.000Z",
         "text": "رتّل معنا… من الفاتحة إلى الناس 🤍 مقطع جديد كل يو",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14688,7 +14959,7 @@
         "sentAt": "2026-12-18T11:03:20.136Z",
         "dueAt": "2026-12-18T11:00:00.000Z",
         "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14761,7 +15032,7 @@
         "sentAt": "2026-12-18T10:02:13.302Z",
         "dueAt": "2026-12-18T10:00:00.000Z",
         "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14834,7 +15105,7 @@
         "sentAt": "2026-12-18T09:02:24.228Z",
         "dueAt": "2026-12-18T09:00:00.000Z",
         "text": "ختمة يومية بصوت الشيخ المنشاوي 🤍 تابع «وصل» وكمّل",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
+        "metricsUpdatedAt": "2026-12-30T09:39:42.373Z",
         "metrics": [
           {
             "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
@@ -14891,225 +15162,6 @@
             "type": "averageTimeWatched",
             "unit": "count",
             "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b24c7c0c977bd88a88cbfd8",
-        "status": "sent",
-        "sentAt": "2026-12-18T08:01:33.159Z",
-        "dueAt": "2026-12-18T08:00:00.000Z",
-        "text": "دقيقة مع القرآن تريّح قلبك 🤍 ختمة كاملة بصوت المن",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
-            "name": "Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
-            "name": "Saves",
-            "type": "saves",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "Total time watched in minutes",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b24c7b39ad967ec1ef45473",
-        "status": "sent",
-        "sentAt": "2026-12-18T07:01:03.841Z",
-        "dueAt": "2026-12-18T07:00:00.000Z",
-        "text": "استمع وتدبّر 🤍 ختمة «وصل» بصوت الشيخ المنشاوي",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
-            "name": "Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
-            "name": "Saves",
-            "type": "saves",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "Total time watched in minutes",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
-            "name": "Reach",
-            "type": "reach",
-            "unit": "count",
-            "value": 0
-          }
-        ]
-      },
-      {
-        "id": "6b24100f6fe8550da15fd37c",
-        "status": "sent",
-        "sentAt": "2026-12-18T04:02:04.089Z",
-        "dueAt": "2026-12-18T04:00:00.000Z",
-        "text": "آيات تطمئن بها القلوب ✨ تابع الختمة يوميًا على «وص",
-        "metricsUpdatedAt": "2026-12-29T10:39:33.550Z",
-        "metrics": [
-          {
-            "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
-            "name": "Reactions",
-            "type": "reactions",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
-            "name": "Comments",
-            "type": "comments",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
-            "name": "Eng. Rate",
-            "type": "engagementRate",
-            "unit": "percentage",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
-            "name": "Views",
-            "type": "views",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
-            "name": "Shares",
-            "type": "shares",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
-            "name": "Saves",
-            "type": "saves",
-            "unit": "count",
-            "value": 0
-          },
-          {
-            "description": "Total time watched in minutes",
-            "name": "Watch Time (min)",
-            "type": "totalTimeWatched",
-            "unit": "count",
-            "value": 0.06
-          },
-          {
-            "description": "How long people watched your Reel for on average. Shows how well it holds attention.",
-            "name": "Avg. Watch Time (sec)",
-            "type": "averageTimeWatched",
-            "unit": "count",
-            "value": 3.83
           },
           {
             "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
