@@ -57,7 +57,7 @@
   "views": 7
  },
  "youtube|6b28e21e3f4646b74e227974": {
-  "views": 423,
+  "views": 424,
   "reactions": 37,
   "comments": 0
  },
@@ -568,12 +568,12 @@
   "views": 2
  },
  "youtube|6b2f84226a8dfd2bf7254fa5": {
-  "views": 945,
+  "views": 949,
   "reactions": 115,
   "comments": 0
  },
  "youtube|6b2e71e820526577bb5b86a2": {
-  "views": 275,
+  "views": 276,
   "reactions": 30,
   "comments": 1
  },
@@ -656,7 +656,7 @@
   "watch": 0.62
  },
  "youtube|6b30d576cd21efd2627ac3f4": {
-  "views": 1214,
+  "views": 1207,
   "reactions": 144,
   "comments": 1
  },
@@ -748,5 +748,11 @@
   "comments": 0,
   "shares": 0,
   "watch": 0
+ },
+ "facebook|1863366071615165": {
+  "views": 0
+ },
+ "facebook|1816264026133979": {
+  "views": 0
  }
 }
