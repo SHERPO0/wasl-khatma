@@ -182,3 +182,6 @@
 {"platform":"facebook","postId":"1090559727093387","key":"2:61#2/3","dueAt":"2026-12-31T04:30:00.000Z","slot":"06:30","reciter":"husary","hook":"line","seconds":39}
 {"platform":"tiktok","postId":"6b35ddb4066df54c82e12c78","key":"2:61#2/3","dueAt":"2026-12-31T10:30:00.000Z","slot":"12:30","reciter":"husary","hook":"line","seconds":39}
 {"platform":"facebook","postId":"1177018151850101","key":"2:61#3/3","dueAt":"2026-12-31T10:30:00.000Z","slot":"12:30","reciter":"husary","hook":"line","seconds":29}
+{"platform":"instagram","postId":"6b3664fa1ce30ac4b78224ad","key":"33:56-33:56","dueAt":"2026-12-31T18:30:00.000Z","slot":"20:30","reciter":"husary","hook":"line","seconds":29,"special":"salawat"}
+{"platform":"tiktok","postId":"6b3664fb5871fb99d5e58056","key":"33:56-33:56","dueAt":"2026-12-31T18:30:00.000Z","slot":"20:30","reciter":"husary","hook":"line","seconds":29,"special":"salawat"}
+{"platform":"facebook","postId":"3285295325013311","key":"33:56-33:56","dueAt":"2026-12-31T18:30:00.000Z","slot":"20:30","reciter":"husary","hook":"line","seconds":29,"special":"salawat"}
