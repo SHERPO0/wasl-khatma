@@ -1,6 +1,6 @@
 // Link, state and error of the latest posts (read-only).   node scripts/post-details.mjs [youtube,tiktok,instagram,facebook]
 import fs from 'node:fs';
-import { gql, account } from './lib/buffer.mjs';
+import { gql, account, dailyLimits } from './lib/buffer.mjs';
 import { reelStatus } from './lib/facebook.mjs';
 
 const asked = (process.argv[2] || '').split(',').map((x) => x.trim()).filter((x) => /^(youtube|tiktok|instagram|facebook)$/.test(x));
@@ -19,9 +19,13 @@ for (const service of services) {
   }
   const ch = channels.find((c) => c.service === service);
   if (!ch) { console.log(`${service}: no such channel in Buffer`); continue; }
+  if (services.length === 1) { // how many posts Buffer takes a day on this channel, and how many went out
+    for (const back of [3, 2, 1, 0, -1]) { const day = new Date(Date.now() - back * 864e5).toISOString().slice(0, 10); console.log(`${service} limit ${day}T12:00Z ` + JSON.stringify((await dailyLimits([ch.id], `${day}T12:00:00.000Z`))[ch.id] || null)); }
+  }
+  const own = services.length === 1 ? (await scalars('Post')).split(' ').filter((f) => !['id', 'status', 'sentAt', 'dueAt', 'externalLink'].includes(f)).join(' ') : '';
   const mine = (meta?.possibleTypes || []).find((p) => p.name.toLowerCase().includes(service));
   const metaSel = mine ? `metadata { __typename ... on ${mine.name} { ${await scalars(mine.name)} } }` : '';
-  const d = await gql(`query($input: PostsInput!) { posts(input: $input, first: ${services.length === 1 ? 12 : 6}) { edges { node { id status sentAt dueAt externalLink error { ${errorSel} } ${metaSel} } } } }`,
+  const d = await gql(`query($input: PostsInput!) { posts(input: $input, first: ${services.length === 1 ? 12 : 6}) { edges { node { id status sentAt dueAt externalLink ${own} error { ${errorSel} } ${metaSel} } } } }`,
     { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['sent', 'error', 'scheduled'] } } });
   for (const { node } of d.posts.edges) console.log(`${service} ` + JSON.stringify(node));
 }
