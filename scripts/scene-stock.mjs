@@ -12,7 +12,7 @@ const on = (c.platforms || []).filter((p) => cfg.platforms[p]?.enabled);
 const items = readScenes().filter((s) => onShelf(s));
 const daily = on.filter((p) => !cfg.platforms[p].maxPer24h), planned = (p, id) => (st[p]?.scenes || []).some((x) => x.id === id && !x.failed);
 const left = Object.fromEntries(daily.map((p) => [p, items.filter((s) => !planned(p, s.id)).length]));
-const low = Math.min(...Object.values(left)), until = Date.parse(c.until || 0), running = c.enabled && Date.now() < until;
+const low = Math.min(...Object.values(left)), until = c.until ? Date.parse(c.until) : Infinity, running = c.enabled && Date.now() < until;
 // what the slots still ahead need, at most a day and a half's worth
 const quota = (p) => (c.perDay && typeof c.perDay === 'object' ? c.perDay[p] ?? c.perDay.default : c.perDay) ?? cfg.platforms[p].dailyCap;
 const perDay = Math.max(...daily.map(quota)), need = running ? Math.min(Math.ceil(((until - Date.now()) / 86400e3) * perDay), Math.max(2, Math.ceil(perDay * 1.5))) : 0;

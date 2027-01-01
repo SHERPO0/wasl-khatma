@@ -1,7 +1,7 @@
 // The «scene» direction: one short ayah over a real landscape, lit by the recitation.
 //   state/scenes.json       the catalogue: every finished video, in the order it goes out
 //   the finished files      kept with the factory run that made them (an artifact, two weeks); the first one is on the branch `scenes`
-//   config.campaign         when and where they go out: in that window they take the khatma's posting times, one for one.
+//   config.campaign         when and where they go out (no `until` = for good): they take the khatma's posting times, all or some of them.
 // The khatma keeps its place and goes on from there afterwards. If no scene video is ready the khatma posts as usual, so a
 // posting time is never left empty.
 import fs from 'node:fs';
@@ -15,16 +15,18 @@ export const readScenes = () => (fs.existsSync(CATALOGUE) ? JSON.parse(fs.readFi
 /** is this moment inside the campaign on this platform? */
 export function inCampaign(cfg, platform, t) {
   const c = cfg.campaign;
-  return Boolean(c?.enabled) && c.platforms.includes(platform) && t >= Date.parse(c.from) && t < Date.parse(c.until);
+  return Boolean(c?.enabled) && c.platforms.includes(platform) && t >= Date.parse(c.from) && (!c.until || t < Date.parse(c.until));
 }
 /**
  * which of a day's posting times (ISO) take a scene video. config.campaign.perDay: missing = all of them; a number = that many, the busiest
- * hours first; 0.5 = one every other day; or per platform: { "default": 1, "youtube": 0.5 }
+ * hours first, or with `alternate` turn about with the khatma (today the 1st and 3rd time, tomorrow the 2nd and 4th), so both directions get
+ * the same hours and can be compared fairly; 0.5 = one every other day; or per platform: { "default": 1, "youtube": 0.5 }
  */
 export function sceneTimes(cfg, platform, date, isos) {
   const q = cfg.campaign?.perDay, n = q && typeof q === 'object' ? q[platform] ?? q.default : q;
   if (n == null) return isos;
   if (n < 1) return n > 0 && Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400e3) % Math.round(1 / n) === 0 ? isos.slice(0, 1) : [];
+  if (cfg.campaign.alternate) { const r = n / cfg.platforms[platform].dailyCap, d = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400e3); return [...isos].sort().filter((_, i) => Math.floor((i + d + 1) * r) > Math.floor((i + d) * r)); }
   const curve = cfg.schedule.engagement?.[platform] || {}, hour = (iso) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: cfg.schedule.timezone, hour: '2-digit' }).format(new Date(iso)));
   return [...isos].sort((a, b) => (curve[hour(b)] ?? 1) - (curve[hour(a)] ?? 1)).slice(0, n);
 }

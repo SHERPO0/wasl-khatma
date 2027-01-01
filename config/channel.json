@@ -143,9 +143,10 @@
   },
   "campaign": {
     "enabled": true,
-    "id": "scene-trial-1",
-    "from": "2026-12-27T20:00:00Z",
-    "until": "2026-12-30T22:00:00Z",
+    "id": "scene-mix-1",
+    "from": "2027-01-01T20:00:00Z",
+    "perDay": 2,
+    "alternate": true,
     "platforms": [
       "instagram",
       "tiktok",
@@ -157,7 +158,7 @@
       "#القرآن_الكريم",
       "#تلاوة"
     ],
-    "note": "Three-day trial of the «scene» direction (one short ayah over a real landscape): in this window it takes every posting time of the khatma, one for one, at the same hours. The khatma keeps its place and goes on afterwards. Finished videos are listed in state/scenes.json; if none is ready the khatma posts as usual."
+    "note": "Sherpo's decision of 2027-01-01 after the trial: 2 scene videos + 2 khatma videos a day on every platform. They take turns at the posting times, so the two directions can be compared fairly (state/trial-report.md). On days with fixed weekly videos they share what is left."
   },
   "platforms": {
     "instagram": {
@@ -433,5 +434,17 @@
         ]
       }
     ]
+  },
+  "trial": {
+    "id": "scene-trial-1",
+    "from": "2026-12-27T20:00:00Z",
+    "until": "2026-12-30T22:00:00Z",
+    "platforms": [
+      "instagram",
+      "tiktok",
+      "youtube",
+      "facebook"
+    ],
+    "note": "The three-day trial of the scene direction, kept for state/trial-report.md."
   }
 }

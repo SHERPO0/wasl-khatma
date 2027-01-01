@@ -99,7 +99,7 @@ jobs:
             reset)  node scripts/reset-start.mjs --to "${{ inputs.test_count || '7' }}" --at "${{ inputs.at }}" ;;
             *)
               # once a day (twice during a trial): read the results and update what the next posts lean towards (never blocks publishing)
-              node -e 'const l=require("./state/learning.json"), c=require("./config/channel.json").campaign||{}; const trial=c.enabled&&Date.now()<Date.parse(c.until)+48*3600e3; process.exit(Date.now()-new Date(l.at)<(trial?11:20)*3600e3?0:1)' 2>/dev/null || { node scripts/analytics.mjs > /tmp/analytics.log 2>&1 && node scripts/learn.mjs && node scripts/trial-report.mjs || echo "learning skipped: $(tail -c 300 /tmp/analytics.log)"; }
+              node -e 'const l=require("./state/learning.json"), c=require("./config/channel.json").campaign||{}; const trial=c.enabled&&(!c.until||Date.now()<Date.parse(c.until)+48*3600e3); process.exit(Date.now()-new Date(l.at)<(trial?11:20)*3600e3?0:1)' 2>/dev/null || { node scripts/analytics.mjs > /tmp/analytics.log 2>&1 && node scripts/learn.mjs && node scripts/trial-report.mjs || echo "learning skipped: $(tail -c 300 /tmp/analytics.log)"; }
               node scripts/publish.mjs ;;
           esac
       - name: Upload preview
