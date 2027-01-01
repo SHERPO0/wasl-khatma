@@ -204,3 +204,5 @@
 {"platform":"youtube","postId":"6b330df6727dabe1bf672433","key":"13:28","dueAt":"2026-12-29T01:32:36.000Z","slot":"03:32","reciter":"minshawi-murattal","hook":"scene","seconds":8,"special":"scene-trial-1","scene":"lake","look":"emerald","sceneId":"004","byHand":true}
 {"platform":"youtube","postId":"6b342ac857179f6f1f9d9e68","key":"50:16","dueAt":"2026-12-29T21:47:52.000Z","slot":"23:47","reciter":"husary","hook":"scene","seconds":11,"special":"scene-trial-1","scene":"tree","look":"crimson","sceneId":"005","byHand":true}
 {"platform":"youtube","postId":"6b3548affc4ea5c9ee8a7adc","key":"26:62","dueAt":"2026-12-30T18:00:49.000Z","slot":"20:00","reciter":"abdulbasit-murattal","hook":"scene","seconds":8,"special":"scene-trial-1","scene":"moonsea","look":"moon","sceneId":"002","byHand":true}
+{"platform":"instagram","postId":"6b37f94d7dc5efb273644bdc","key":"2:64-2:66","dueAt":"2027-01-02T04:30:00.000Z","slot":"06:30","reciter":"tablawi","hook":"line","seconds":45}
+{"platform":"facebook","postId":"1898657911278716","key":"2:67-2:67","dueAt":"2027-01-02T04:30:00.000Z","slot":"06:30","reciter":"abdulbasit-murattal","hook":"line","seconds":36}
