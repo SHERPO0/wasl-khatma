@@ -5,41 +5,18 @@ import fs from 'node:fs';
 import { gql, account, usage } from './lib/buffer.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { recentUploads, youtubeReady } from './lib/youtube.mjs';
+import { reelViews } from './lib/facebook.mjs';
 
 const cfg = loadConfig();
-const V = process.env.FB_GRAPH_VERSION || 'v27.0';
 const token = process.env.FB_PAGE_TOKEN;
 const out = { at: new Date().toISOString(), facebook: [], buffer: {} };
 
-async function graph(path) {
-  const res = await fetch(`https://graph.facebook.com/${V}/${path}${path.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`);
-  const j = await res.json();
-  if (j.error) throw new Error(`${j.error.message} (code ${j.error.code})`);
-  return j;
-}
-
 // ── Facebook Page reels ─────────────────────────────────────────────────────────────────────────
+// (watch time and reach would need the permission read_insights, which our token does not have: views, likes and comments do not)
 if (token && cfg.platforms.facebook?.pageId) {
   try {
-    let url = `${cfg.platforms.facebook.pageId}/video_reels?fields=id,created_time,length,description,views&limit=100`;
-    const reels = [];
-    while (url && reels.length < 300) {
-      const page = await graph(url);
-      reels.push(...(page.data || []));
-      url = page.paging?.next ? page.paging.next.replace(/^https:\/\/graph\.facebook\.com\/v[\d.]+\//, '').replace(/&?access_token=[^&]+/, '') : null;
-    }
-    console.log(`facebook: ${reels.length} reels`);
-    let insightsOk = true;
-    for (const r of reels) {
-      const row = { id: r.id, at: r.created_time, len: r.length, views: r.views, text: (r.description || '').split('\n')[0].slice(0, 60) };
-      if (insightsOk) {
-        try {
-          const ins = await graph(`${r.id}/video_insights?metric=blue_reels_play_count,fb_reels_total_plays,post_impressions_unique,post_video_avg_time_watched,post_video_social_actions,post_video_likes_by_reaction_type`);
-          for (const m of ins.data || []) row[m.name] = m.values?.[0]?.value;
-        } catch (e) { insightsOk = false; console.warn('facebook insights unavailable:', e.message.slice(0, 200)); }
-      }
-      out.facebook.push(row);
-    }
+    out.facebook = await reelViews(cfg.platforms.facebook.pageId, token, 300);
+    console.log(`facebook: ${out.facebook.length} reels`);
   } catch (e) { console.warn('facebook:', e.message.slice(0, 300)); }
 }
 
@@ -99,11 +76,7 @@ if (process.env.BUFFER_API_KEY) {
 }
 
 fs.writeFileSync('state/analytics.json', JSON.stringify(out, null, 2));
-// Summary: Facebook per day, before vs after the hourly switch
+// Summary: Facebook per day
 const byDay = {};
-for (const r of out.facebook) {
-  const d = r.at?.slice(0, 10); if (!d) continue;
-  const v = r.blue_reels_play_count ?? r.fb_reels_total_plays ?? r.views ?? 0;
-  (byDay[d] ??= { posts: 0, plays: 0 }); byDay[d].posts++; byDay[d].plays += Number(v) || 0;
-}
-for (const [d, x] of Object.entries(byDay).sort()) console.log(`FB ${d}: ${x.posts} reels · ${x.plays} plays · ${(x.plays / x.posts).toFixed(0)} per reel`);
+for (const r of out.facebook) { const d = r.at?.slice(0, 10); if (!d) continue; (byDay[d] ??= { posts: 0, plays: 0 }); byDay[d].posts++; byDay[d].plays += r.views || 0; }
+for (const [d, x] of Object.entries(byDay).sort().slice(-8)) console.log(`FB ${d}: ${x.posts} reels · ${x.plays} plays · ${(x.plays / x.posts).toFixed(0)} per reel`);

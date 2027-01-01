@@ -32,10 +32,23 @@ export function sceneTimes(cfg, platform, date, isos) {
 }
 const TRIES = 2, FRESH_DAYS = 12; // the files are kept for 14 days
 export const onShelf = (s, now = Date.now()) => !s.off && (!s.run || now - Date.parse(`${s.made}Z`) < FRESH_DAYS * 86400e3);
-/** the next finished video this platform has not posted yet (one that failed to go out is tried once more) */
-export function nextScene(scenes, st, reserved, now = Date.now()) {
-  const mine = st.scenes || [];
-  return scenes.filter((s) => onShelf(s, now)).find((s) => !reserved.has(s.id) && !mine.some((x) => x.id === s.id && !x.failed) && mine.filter((x) => x.id === s.id && !x.limit).length < TRIES) || null;
+/** the next finished video this platform has not posted yet (one that failed to go out is tried once more). score: { id: number } = best first */
+export function nextScene(scenes, st, reserved, now = Date.now(), score = null) {
+  const mine = st.scenes || [], order = score ? [...scenes].sort((a, b) => (score[b.id] ?? 0) - (score[a.id] ?? 0)) : scenes;
+  return order.filter((s) => onShelf(s, now)).find((s) => !reserved.has(s.id) && !mine.some((x) => x.id === s.id && !x.failed) && mine.filter((x) => x.id === s.id && !x.limit).length < TRIES) || null;
+}
+/**
+ * How every scene video did where it already went out, against the other scene videos there (0 = average, in log units): views on YouTube,
+ * seconds watched on TikTok. A platform that takes few videos (config.campaign.provenFirst) gets the best of them instead of the next in line.
+ */
+export function provenScores(ledger, results) {
+  const med = (L) => [...L].sort((a, b) => a - b)[L.length >> 1], sums = {};
+  for (const [platform, f] of [['youtube', (r) => (r.views >= 20 ? Math.log(r.views) + 2 * ((r.reactions || 0) / r.views) : null)], ['tiktok', (r, p) => (r.views >= 100 && r.watch > 0 ? Math.log(r.watch / Math.sqrt((p.seconds || 10) / 10)) : null)]]) {
+    const L = ledger.filter((p) => p.platform === platform && p.sceneId).map((p) => [p.sceneId, f(results[`${platform}|${p.postId}`] || {}, p)]).filter(([, v]) => v != null);
+    if (L.length < 4) continue;
+    const m = med(L.map(([, v]) => v)); for (const [id, v] of L) (sums[id] ??= []).push(v - m);
+  }
+  return Object.fromEntries(Object.entries(sums).map(([id, v]) => [id, v.reduce((a, b) => a + b, 0) / v.length]));
 }
 /** the shape the publisher's fixed videos have, so a scene goes out through the same code */
 export const sceneJob = (cfg, s) => ({

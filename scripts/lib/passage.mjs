@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildClipAudio, probeDuration, speechBounds } from './audio.mjs';
-import { pickFair, tally } from './learn.mjs';
+import { pick } from './learn.mjs';
 import { buildTimeline } from './timing.mjs';
 import { breakCost } from './quran.mjs';
 
@@ -37,7 +37,7 @@ export function chooseReciter(from, cfg, plan, ayahs, arms = null) {
   const prefs = (cfg.rotation?.prefs?.[String(ayahs[from].surah)] || []).map((id) => list.findIndex((r) => r.id === id)).filter((i) => i >= 0 && i !== prev);
   if (prefs.length) return prefs[0];
   // the audience's vote: reciters people stay with and like come up more often (never the same voice twice in a row)
-  if (arms) { const id = pickFair(order.filter((i) => i !== prev).map((i) => list[i].id), tally(Object.values(plan).map((e) => list[e.r]?.id)), arms); return list.findIndex((r) => r.id === id); }
+  if (arms) { const id = pick(order.filter((i) => i !== prev).map((i) => list[i].id), arms, {}, 0.15); return list.findIndex((r) => r.id === id); }
   if (prev < 0) return order[from % order.length];
   return order[(order.indexOf(prev) + 1) % order.length];
 }

@@ -8,7 +8,7 @@ import sys, json, subprocess, os, time, ctypes, hashlib
 import numpy as np, cv2
 cv2.setNumThreads(1)
 HERE=os.path.dirname(os.path.abspath(__file__)); F=np.float32
-W,H,QW,QH=1080,1920,270,480; CW,CH=1188,2112; OX,OY=54,96; FPS=30; LOOP=30
+W,H,QW,QH=1080,1920,270,480; CW,CH=1188,2112; OX,OY=54,96; FPS=30; LOOP=30; OPEN=15
 def core():
     src=f'{HERE}/core.c'; so=f"/tmp/scene-core-{hashlib.md5(open(src,'rb').read()).hexdigest()[:10]}.so"
     if not os.path.exists(so): subprocess.run(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC',src,'-o',so+f'.{os.getpid()}','-lm'],check=True); os.replace(so+f'.{os.getpid()}',so)
@@ -71,7 +71,7 @@ class Scene:
         s.sky=rd('sky.png'); s.land=rd('land.png'); s.far=rd('far.png'); s.water=rd('water.png'); s.cloudstill=rd('cloud.png')
         if s.land is None: s.land=np.zeros((CH,CW),np.uint16)
         if s.land.dtype==np.uint8: s.land=s.land.astype(np.uint16)*257
-        s.lut=ramp(L['ramp']); s.N=J['frames']; s.T=s.N/FPS; s.tc=J['climax']; s.tv=J['voice_end']; s.rng=J.get('seed',1)
+        s.lut=ramp(L['ramp']); s.N=J['frames']; s.T=s.N/FPS; s.tc=J['climax']; s.tv=J['voice_end']; s.rng=J.get('seed',1); s.quick=J.get('open')=='quick'; s.lead=J.get('lead',0); s.floor=K.get('quick_light',.26) if s.quick else 0.
         s.lx,s.ly=K['origin']; s.hz=K['horizon']; s.moon=K.get('light')=='moon'
         s.cream,s.gold,s.ghostc,s.starc=(np.ascontiguousarray(rgb(L[k])) for k in ('cream','gold','ghost','stars'))
         lum=lambda c: float(c@np.array([.2126,.7152,.0722]))
@@ -99,8 +99,8 @@ class Scene:
         if not os.path.exists(raw):
             t=raw+f'.{os.getpid()}'; subprocess.run(['ffmpeg','-y','-v','error','-i',f,'-pix_fmt','gray','-f','rawvideo',t],check=True); os.replace(t,raw)
         return np.memmap(raw,np.uint8,'r').reshape(-1,h,w)
-    def cam(s,t,k,depth=1.):
-        z=1+s.K.get('push',.05)*depth*keys(t,[[0,0],[s.tc+.4,1],[s.T-LOOP/FPS,1.0]])*(1-k); cx,cy=s.K.get('pivot',[s.lx,min(s.ly,1300)]); return z,cx,cy
+    def cam(s,t,k,tb=0.,depth=1.):
+        go=lambda u: keys(u,[[0,0],[s.tc+.4,1],[s.T-LOOP/FPS,1.0]]); z=1+s.K.get('push',.05)*depth*(go(t)*(1-k)+go(max(tb,0))*k); cx,cy=s.K.get('pivot',[s.lx,min(s.ly,1300)]); return z,cx,cy
     def warp(s,im,z,cx,cy,rect=None,interp=cv2.INTER_CUBIC,border=cv2.BORDER_REPLICATE):
         """canvas (or a piece of it: x, y, scale) -> picture"""
         x0,y0,sc=rect or (0,0,1.); M=np.array([[z*sc,0,cx+(x0-OX-cx)*z],[0,z*sc,cy+(y0-OY-cy)*z]],np.float64)
@@ -116,9 +116,10 @@ class Scene:
             sl=lit[y0:y0+h,x0:x0+v]; np.maximum(sl,cv2.multiply(w['m'],np.broadcast_to((col*255).astype(np.uint8),(h,v)).copy(),scale=1/255),out=sl)
             if a>0: g=np.exp(-((x-e-14)/38.5)**2)*a; sn=nib[y0:y0+h,x0:x0+v]; np.maximum(sn,cv2.multiply(w['m'],np.broadcast_to((g*255).astype(np.uint8),(h,v)).copy(),scale=1/255),out=sn)
         return lit,nib
-    def picture(s,n,k=0.):
-        K,t,T=s.K,n/FPS,s.T; S,litq,out,hot,final=s.buf; p=float(np.interp(t,*s.prog)); e2=lambda a,b: mix(a,b,k)
-        pre=.34+.16*float(np.clip((s.tv-7)/9,0,1)); D=(pre*p**1.25+(1-pre)*float(smooth(s.tc-.15,s.tc+1.75,t)))*(1-k)
+    def picture(s,n,k=0.,nx=None):
+        """frame n of the film. k: how far it has turned into the start of the next round (the loop); nx: which frame of that start it meets"""
+        K,t,T=s.K,n/FPS,s.T; nb=n-s.N if nx is None else nx; tb=nb/FPS; p2=float(np.interp(max(tb,0),*s.prog)); S,litq,out,hot,final=s.buf; p=float(np.interp(t,*s.prog)); e2=lambda a,b: mix(a,b,k)
+        pre=.34+.16*float(np.clip((s.tv-7)/9,0,1)); up=lambda x: s.floor+(1-s.floor)*x; D=up(pre*p**1.25+(1-pre)*float(smooth(s.tc-.15,s.tc+1.75,t)))*(1-k)+up(pre*p2**1.25)*k
         bl=1-np.exp(-max(t-s.tc,0)/.42); A=(K.get('pre',.16)*p+(K.get('aura',.95)-K.get('pre',.16)*p)*bl)*(1-k)**1.5
         r0,r1=K.get('radius',[26,330]); RAD=(r0+(r1*.30-r0)*p*K.get('pregrow',.8)+(r1-r1*.30*p*K.get('pregrow',.8))*(1-np.exp(-max(t-s.tc,0)/.62)))*(1-.45*k)
         if s.moon: A=max(A,mix(K.get('moonnight',.34),K.get('moonnight',.34),k)); RAD=max(RAD,r0)
@@ -126,8 +127,8 @@ class Scene:
         q=np.clip(yy/s.hz,0,1.12); side=((xx-s.lx)/540)**2; n0,n1,n2=K.get('night',[.095,.40,2.2]); d0,d1,d2,d3=K.get('day',[.19,.66,2.3,.10])
         nt=n0+n1*q**n2; dw=d0+(d1-d3*side)*q**d2
         w=drift(NOISE,1500,1500,t*7,-t*4.5); w2=drift(NOISE,620,620,-t*11,t*6)
-        if k>0: w=mix(w,drift(NOISE,1500,1500,(t-T)*7,-(t-T)*4.5),k)
-        z,cx,cy=s.cam(t,k); lx,ly=cx+(s.lx-cx)*z,cy+(s.ly-cy)*z
+        if k>0: w=mix(w,drift(NOISE,1500,1500,tb*7,-tb*4.5),k)
+        z,cx,cy=s.cam(t,k,tb); lx,ly=cx+(s.lx-cx)*z,cy+(s.ly-cy)*z
         if K.get('rise'): u=np.clip(.62*p+.38*float(smooth(s.tc-.2,s.tc+1.7,t)),0,1)*(1-k); ly=cy+(mix(K['rise'][0],K['rise'][1],u)-cy)*z
         base=nt+(dw-nt)*D+K.get('uneven',.022)*w*np.minimum(q*1.3,1); dx,dy=xx-lx,(yy-ly)*1.06; d=np.sqrt(dx*dx+dy*dy)*(1+.05*w+.035*w2)
         b=A*np.exp(-(d/max(RAD,1))**K.get('falloff',1.35))
@@ -138,7 +139,7 @@ class Scene:
         # ---- real motion: clouds in the sky, light on the water, mist in the valleys
         def moving(film,m):
             M=len(film); o=m.get('start',0)+s.rng*37; fr=film[int(o+n)%M]
-            if k>0: fr=cv2.addWeighted(np.ascontiguousarray(fr),1-k,np.ascontiguousarray(film[int(o+n-s.N)%M]),k,0)
+            if k>0: fr=cv2.addWeighted(np.ascontiguousarray(fr),1-k,np.ascontiguousarray(film[int(o+nb)%M]),k,0)
             return np.ascontiguousarray(s.warp(np.ascontiguousarray(fr),z,cx,cy,rect=m['rect'],interp=cv2.INTER_LINEAR if m['rect'][2]<=1.05 else cv2.INTER_CUBIC))
         cloud=None; mv=moving(s.watermv,K['water']) if s.watermv is not None else None
         if K.get('cloud'):
@@ -157,13 +158,13 @@ class Scene:
         if K.get('mist'):
             # a bank of mist the land stands in: its top edge billows, it takes the light of the sky behind it and darkens downwards
             mi=K['mist']; a=drift(NOISE2,1100,300,t*8,t*1.0); a2=drift(NOISE,1500,520,-t*5,0)
-            if k>0: a=mix(a,drift(NOISE2,1100,300,(t-T)*8,(t-T)*1.0),k); a2=mix(a2,drift(NOISE,1500,520,-(t-T)*5,0),k)
+            if k>0: a=mix(a,drift(NOISE2,1100,300,tb*8,tb*1.0),k); a2=mix(a2,drift(NOISE,1500,520,-tb*5,0),k)
             bill=mi['h']*(.30*a+.42*a2)*mi.get('calm',1.); u=np.clip((yy+bill-mi['y'])/mi['h'],0,1.6); mist=np.ascontiguousarray((mi.get('amount',.96)*(1-np.exp(-2.6*u*u))).astype(F))
             hzr=f[min(QH-1,int(s.hz/4)-2)][None]; down=np.clip((yy-mi['y'])/mi.get('depth',520),0,1.4)
             mistf=np.ascontiguousarray((hzr*mi.get('light',.80)*(1-.78*smooth(0,1.05,down))+.030*(a+.6*a2)*(1-.6*np.clip(down,0,1))+.02).astype(F))
         if K.get('sand'):   # wind over the dune: thin veils of sand that run along it and catch the light
             sa=K['sand']; a=drift(NOISE2,1500,70,-t*150,t*5); a2=drift(NOISE2,2600,210,-t*62,0)
-            if k>0: a=mix(a,drift(NOISE2,1500,70,-(t-T)*150,(t-T)*5),k); a2=mix(a2,drift(NOISE2,2600,210,-(t-T)*62,0),k)
+            if k>0: a=mix(a,drift(NOISE2,1500,70,-tb*150,tb*5),k); a2=mix(a2,drift(NOISE2,2600,210,-tb*62,0),k)
             crest=ly+26+.00052*(xx-lx)**2; band=np.exp(-((yy-crest-sa.get('drop',60))/sa.get('h',95))**2); mist=np.ascontiguousarray((sa.get('amount',.42)*band*np.clip(.34*a+.42*a2+.02,0,1)*(.35+.65*D)).astype(F))
             mistf=np.ascontiguousarray((f[min(QH-1,int(s.hz/4)-2)][None]*.92+.05).astype(F)*np.ones_like(yy))
         seaf=seak=None
@@ -173,21 +174,24 @@ class Scene:
         C.ground(P(S),P(sk),P(land),P(toneL),P(far),P(f),P(water) if seaf is not None else None,P(mv),P(seaf),P(seak),P(wr),P(mist),P(mistf),P(s.lut),P(out),c_f(.62),P(hot))
         if K.get('mirror'):
             m=K['mirror']; yw=int(round(cy+(m['line']-cy)*z)); rp=drift(NOISE2,m.get('sx',760),m.get('sy',46),t*5,-t*16)
-            if k>0: rp=mix(rp,drift(NOISE2,m.get('sx',760),m.get('sy',46),(t-T)*5,-(t-T)*16),k)
+            if k>0: rp=mix(rp,drift(NOISE2,m.get('sx',760),m.get('sy',46),tb*5,-tb*16),k)
             rp=np.ascontiguousarray(rp.astype(F)); C.mirror(P(out),P(water),c_i(yw),P(rp),c_f(m.get('amp',9)),c_f(m.get('dim',.72)),None)
         if K.get('disc'):   # the disc itself
             r=K.get('disc',30)*z; o=np.ascontiguousarray(out); y0,y1,x0,x1=int(ly-r-4),int(ly+r+5),int(lx-r-4),int(lx+r+5); Y,X=np.mgrid[y0:y1,x0:x1].astype(F); a=(np.clip((r-np.sqrt((X-lx)**2+(Y-ly)**2))/(1.4+r*.02)+.5,0,1)*(sk[y0:y1,x0:x1]/255.)*(mix(.80,1.,min(1,A)) if s.moon else mix(.55,1.,min(1,A))))[...,None]; o[y0:y1,x0:x1]=o[y0:y1,x0:x1]*(1-a)+s.lut[int((mix(.90,1.,min(1,A)) if s.moon else mix(.74,1.,min(1,A)))*4095)]*a
         # ---- lens, lettering, film
         lit,nib=s.lettering(t)
         if k>0: lit=cv2.convertScaleAbs(lit,alpha=1-k); nib=cv2.convertScaleAbs(nib,alpha=1-k)
+        if nx is not None and nx>=0: l2,n2=s.lettering(tb); lit=np.maximum(lit,l2); nib=np.maximum(nib,n2)   # the voice has already begun
         lq=cv2.resize(lit,(QW,QH),interpolation=cv2.INTER_AREA).astype(F)/255; nq=cv2.resize(nib,(QW,QH),interpolation=cv2.INTER_AREA).astype(F)/255
         la=keys(t,[[s.tv+.15,0],[s.tv+.95,.92]])*(1-k); glow=np.ascontiguousarray(((blurq(lq,7)*.20+blurq(lq,30)*.42+blurq(nq,8)*.8+blurq(nq,30)*1.2)[...,None]*s.glowc).astype(F)); hal=np.ascontiguousarray((blurq(hot,26)*s.halc*.62).astype(F))
         vig=s.vig
         if la>0: r0,r1=s.labrows; vig=s.vig.copy(); vig[r0:r1]*=1-K.get('label_shade',.50)*la*s.labfull
-        y1=min(s.ly,s.words[-1]['box'][1]+120); C.finish(P(out),P(hal),P(glow),P(vig),P(s.all),P(np.ascontiguousarray(lit)),P(np.ascontiguousarray(nib)),c_f(K.get('ghost',.42)),P(s.ghostc),P(s.cream),P(s.gold),c_f(y1-560),c_f(y1),c_f(D),P(s.lab),c_f(la),s.g2.at(n//2),c_i(W+256),c_f(.036),s.g3.at(n),P(final))
+        y1=min(s.ly,s.words[-1]['box'][1]+120); C.finish(P(out),P(hal),P(glow),P(vig),P(s.all),P(np.ascontiguousarray(lit)),P(np.ascontiguousarray(nib)),c_f(K.get('ghost',.42)+(.16 if s.quick else 0)),P(s.ghostc),P(s.cream),P(s.gold),c_f(y1-560),c_f(y1),c_f(D),P(s.lab),c_f(la),s.g2.at(n//2),c_i(W+256),c_f(.036),s.g3.at(n),P(final))
         return final
     def frame(s,n):
-        cut=s.N-LOOP; return s.picture(n,float(smooth(cut-1,s.N,n)) if n>=cut else 0.)
+        cut=s.N-LOOP
+        if s.quick: o=n-s.lead; return s.picture(o) if n>=OPEN else s.picture(cut+n,float(smooth(-1,OPEN,n)),o)   # the light goes down while the voice is already reading
+        return s.picture(n,float(smooth(cut-1,s.N,n)) if n>=cut else 0.)
 if __name__=='__main__':
     cmd,job=sys.argv[1:3]; t0=time.time(); s=Scene(job)
     if cmd=='still':

@@ -57,95 +57,107 @@
     "windowStart": "03:30",
     "windowEnd": "23:00",
     "renderLeadDays": 0,
-    "engagementNote": "Relative audience activity per local hour (Africa/Cairo), 06..23. Posts of each day are placed so each slot carries an equal share of the day's activity: denser in peaks, sparser in lulls. Built from Buffer 2026 (9.6M IG / 7.1M TikTok posts), Sprout & Metricool studies, and MENA patterns: post-Fajr/morning scroll, lunch, after Maghrib, and the Egyptian prime time after Isha until midnight. Tune per platform from each app's own analytics after a few weeks.",
+    "engagementNote": "How busy each local hour (Africa/Cairo) is believed to be, before our own numbers speak: only the starting guess of the learning loop (scripts/lib/learn.mjs slotPriors), which takes a busy hour to help a little. Revised 2027-01-01 from Buffer 2026 (TikTok 7.1M posts, Instagram 9.6M, YouTube 1.8M videos), Metricool 2026 (TikTok 2.3M), FeedHive 2026 (8,000 Shorts, each against its own channel) and guides for Egypt and the Gulf (20:00–23:00 first, early afternoon second). The studies disagree with each other, so the curves are kept flat; what our own posts show replaces them as it comes in.",
     "engagement": {
-      "instagram": {
-        "6": 1.2,
-        "7": 1.3,
-        "8": 1.2,
-        "9": 1.0,
-        "10": 0.8,
-        "11": 0.9,
-        "12": 1.1,
-        "13": 1.0,
-        "14": 0.8,
-        "15": 0.8,
-        "16": 0.9,
-        "17": 1.1,
+      "tiktok": {
+        "6": 0.9,
+        "7": 0.9,
+        "8": 0.9,
+        "9": 0.9,
+        "10": 0.85,
+        "11": 0.85,
+        "12": 0.9,
+        "13": 0.95,
+        "14": 0.95,
+        "15": 1.0,
+        "16": 1.1,
+        "17": 1.15,
         "18": 1.2,
         "19": 1.3,
-        "20": 1.5,
-        "21": 1.6,
-        "22": 1.5,
-        "23": 1.2
-      },
-      "tiktok": {
-        "6": 0.7,
-        "7": 0.8,
-        "8": 0.8,
-        "9": 0.7,
-        "10": 0.7,
-        "11": 0.8,
-        "12": 0.9,
-        "13": 1.0,
-        "14": 0.9,
-        "15": 0.9,
-        "16": 1.0,
-        "17": 1.1,
-        "18": 1.3,
-        "19": 1.5,
-        "20": 1.7,
-        "21": 1.8,
-        "22": 1.8,
-        "23": 1.5
+        "20": 1.35,
+        "21": 1.45,
+        "22": 1.45,
+        "23": 1.35
       },
       "youtube": {
-        "6": 0.7,
-        "7": 0.8,
-        "8": 0.8,
-        "9": 0.7,
-        "10": 0.7,
-        "11": 0.8,
-        "12": 0.9,
-        "13": 0.9,
-        "14": 1.0,
-        "15": 1.1,
-        "16": 1.4,
-        "17": 1.5,
-        "18": 1.5,
-        "19": 1.5,
-        "20": 1.5,
-        "21": 1.4,
-        "22": 1.2,
+        "6": 0.9,
+        "7": 0.95,
+        "8": 1.1,
+        "9": 1.1,
+        "10": 1.1,
+        "11": 1.05,
+        "12": 0.95,
+        "13": 0.95,
+        "14": 1.15,
+        "15": 1.15,
+        "16": 1.1,
+        "17": 1.15,
+        "18": 1.25,
+        "19": 1.25,
+        "20": 1.3,
+        "21": 1.25,
+        "22": 1.15,
         "23": 1.0
       },
-      "facebook": {
-        "6": 1.2,
-        "7": 1.3,
-        "8": 1.2,
+      "instagram": {
+        "6": 0.95,
+        "7": 0.85,
+        "8": 0.85,
         "9": 1.0,
-        "10": 0.8,
-        "11": 0.9,
+        "10": 0.95,
+        "11": 1.0,
         "12": 1.1,
-        "13": 1.0,
-        "14": 0.8,
-        "15": 0.8,
-        "16": 0.9,
+        "13": 1.15,
+        "14": 1.1,
+        "15": 1.0,
+        "16": 1.0,
         "17": 1.1,
         "18": 1.2,
-        "19": 1.3,
-        "20": 1.5,
-        "21": 1.6,
-        "22": 1.5,
-        "23": 1.2
+        "19": 1.25,
+        "20": 1.4,
+        "21": 1.45,
+        "22": 1.3,
+        "23": 1.1
+      },
+      "facebook": {
+        "6": 0.85,
+        "7": 0.85,
+        "8": 0.9,
+        "9": 1.05,
+        "10": 1.1,
+        "11": 1.1,
+        "12": 1.15,
+        "13": 1.2,
+        "14": 1.15,
+        "15": 1.15,
+        "16": 1.15,
+        "17": 1.1,
+        "18": 1.15,
+        "19": 1.2,
+        "20": 1.35,
+        "21": 1.4,
+        "22": 1.3,
+        "23": 1.1
       }
+    },
+    "dayBoost": {
+      "youtube": {
+        "5": {
+          "15:30": 1.15,
+          "18:00": 1.15
+        }
+      },
+      "note": "weekday (0 = Sunday) → time → factor. Buffer and SocialPilot both put the best Shorts slots of the week on Friday, 16:00–19:00."
     }
   },
   "campaign": {
     "enabled": true,
     "id": "scene-mix-1",
     "from": "2027-01-01T20:00:00Z",
-    "perDay": 2,
+    "perDay": {
+      "default": 2,
+      "instagram": 0.5
+    },
     "alternate": true,
     "platforms": [
       "instagram",
@@ -158,19 +170,24 @@
       "#القرآن_الكريم",
       "#تلاوة"
     ],
-    "note": "Sherpo's decision of 2027-01-01 after the trial: 2 scene videos + 2 khatma videos a day on every platform. They take turns at the posting times, so the two directions can be compared fairly (state/trial-report.md). On days with fixed weekly videos they share what is left."
+    "provenFirst": [
+      "instagram"
+    ],
+    "opens": [
+      "soft",
+      "quick"
+    ],
+    "note": "Sherpo's decision of 2027-01-01 after the trial: 2 scene videos + 2 khatma videos a day. They take turns at the posting times, so the two directions can be compared fairly (state/trial-report.md). Instagram takes one video a day in all: a scene every other day (0.5), the best of those already tried on YouTube and TikTok first. On days with fixed weekly videos they share what is left. opens: how a scene video opens, two ways tried against each other (scene/make.py): on TikTok people leave after about two seconds, and the first half second used to be silent and dark."
   },
   "platforms": {
     "instagram": {
       "enabled": true,
-      "dailyCap": 4,
-      "note": "Same video as Facebook. 4 a day, under a minute, at times drawn from slotPool: the hours that do best come up more (scripts/lib/learn.mjs).",
+      "dailyCap": 1,
+      "note": "One reel a day since 2027-01-02. The account is new and was never shown to people: of 134 reels in 18 days two were shown to about 100 people, the others to nobody. More than one or two a day only thins that out, so the one place goes to the best video: every other day the scene video that did best on YouTube and TikTok (campaign.provenFirst), the days between the khatma. Judge after two weeks.",
       "underMinute": true,
       "slotPool": [
         "06:30",
-        "09:30",
         "12:30",
-        "15:30",
         "18:00",
         "20:30",
         "22:30"
@@ -214,7 +231,7 @@
       "enabled": true,
       "pageId": "908404495695101",
       "dailyCap": 4,
-      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). 4 a day, under a minute, at times drawn from slotPool: the hours that do best come up more (scripts/lib/learn.mjs).",
+      "note": "Facebook Page «wasl - وصـــل» via Meta's Reels API (token in FB_PAGE_TOKEN). 4 a day, under a minute, at times drawn from slotPool. publicControl: a reel shared by hand, known to be public; the publisher compares ours with it to notice when Facebook hides what our app posts (app in Development mode): then only one a day goes out (scripts/lib/facebook.mjs reelsPublic).",
       "underMinute": true,
       "slotPool": [
         "06:30",
@@ -224,7 +241,8 @@
         "18:00",
         "20:30",
         "22:30"
-      ]
+      ],
+      "publicControl": "1209359191522011"
     }
   },
   "publisher": {
@@ -356,7 +374,7 @@
       "tablawi"
     ],
     "prefs": {},
-    "note": "One reciter per video; the next video always has a different one (drawn by the learning loop: voices people stay with and like come up more). `prefs` can name preferred reciters per surah, e.g. {\"36\": [\"minshawi-murattal\", \"abdulbasit-murattal\"]}: the first one in that list that differs from the previous video is used. The choice is stored per start in state/publish.json (reciterPlan), so every platform posting from the same ayah posts the same video."
+    "note": "One reciter per video; the next video always has a different one (drawn by the learning loop: a voice people stay with longer comes up more; so far the four do equally well, so they share evenly). `prefs` can name preferred reciters per surah, e.g. {\"36\": [\"minshawi-murattal\", \"abdulbasit-murattal\"]}: the first one in that list that differs from the previous video is used. The choice is stored per start in state/publish.json (reciterPlan), so every platform posting from the same ayah posts the same video."
   },
   "render": {
     "mode": "passage",
@@ -370,7 +388,7 @@
       "line",
       "words"
     ],
-    "note": "How the first ~3 s open (src/themes/Opening.tsx). line = the opening line large from frame 0; words = one giant word at a time, in recited order. Drawn per video by the learning loop. enabled:false → videos start straight on the player."
+    "note": "How the first ~3 s open (src/themes/Opening.tsx). line = the opening line large from frame 0; words = one giant word at a time, in recited order. Drawn per video by the learning loop, which by 2027-01-01 is fairly sure (86%) that «line» keeps people longer, so it comes up most of the time. enabled:false → videos start straight on the player."
   },
   "specials": {
     "enabled": true,
@@ -413,11 +431,11 @@
           },
           {
             "range": "18:4-18:6",
-            "time": "11:00"
+            "time": "08:00"
           },
           {
             "range": "18:7-18:10",
-            "time": "15:00"
+            "time": "08:00"
           }
         ],
         "ytTitle": "أوائل سورة الكهف | جمعة مباركة",
@@ -432,7 +450,9 @@
           "#جمعة_مباركة",
           "#يوم_الجمعة",
           "#تلاوة"
-        ]
+        ],
+        "rotate": true,
+        "note": "One video each Friday morning before the prayer, the three parts take turns by week. Three in one morning did badly: on TikTok the six of 25 December and 1 January got 0–114 views where every other post got about 350, on YouTube it was the weakest of its week."
       }
     ]
   },

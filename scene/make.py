@@ -1,12 +1,15 @@
 """Makes one finished «scene» video from a spec, and checks it.
    python3 make.py <spec.json> <out.mp4> [--stills]      spec: see scripts/scene-make.mjs
-The film opens on the finished light (the frame every profile shows as the cover), the light goes out in half a second, and the voice
-brings it back letter by letter; the last frame meets the first, so it loops."""
+The film opens on the finished light (the frame every profile shows as the cover), and the voice brings it back letter by letter; the last
+frame meets the first, so it loops. Two openings (spec "open"), tried against each other:
+   soft    the light goes out in half a second, in silence, then the voice starts in the dark
+   quick   the voice starts at once, while the light is still going down, and it goes down to dusk, not to night: on TikTok people decide
+           within two seconds, and half a second of silence in the dark is a quarter of that"""
 import sys, json, os, subprocess, tempfile, shutil, time
 import numpy as np, cv2
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import text as T
-FPS,LOOP,LEAD=30,30,15; HOLD=1.85
+FPS,LOOP,LEAD,QUICK=30,30,15,2; HOLD=1.85   # LEAD: frames the opening takes; QUICK: frames before the voice in a quick opening
 def sh(*a,**k): return subprocess.run(a,check=True,capture_output=True,text=True,**k)
 def label(surah,top,out,cx=540):
     """the surah's name in the brand's display face, with its swashes, and the wasl logo under it"""
@@ -29,10 +32,11 @@ def prepare(spec,job):
         arr[f'm{n}']=m; words.append(dict(text=p['text'],x=int(x),y=int(y),ink=[float(x),float(x+m.shape[1])],box=[float(y),float(y+m.shape[0])],line=p['line'],voice=T.voice_keys(p,lt[p['i']],W[p['i']])))
     np.savez_compressed(f'{job}/words.npz',**arr); label(spec['surah'],pk.get('label',1322),f'{job}/label.png',pk.get('label_x',540))
     s,e=spec['voice'][-1]; e=max(e,spec['spoken']); tc=s+.60*(e-s); N=int(np.ceil((e+HOLD)*FPS))+LOOP
-    J=dict(id=spec['id'],pack=os.path.abspath(spec['pack']),look=spec['look'],size=size,words=words,climax=round(tc,3),voice_end=round(e,3),frames=N,seed=spec.get('seed',1))
+    J=dict(id=spec['id'],pack=os.path.abspath(spec['pack']),look=spec['look'],size=size,words=words,climax=round(tc,3),voice_end=round(e,3),frames=N,seed=spec.get('seed',1),open=spec.get('open','soft'),lead=QUICK if spec.get('open')=='quick' else LEAD)
     json.dump(J,open(f'{job}/job.json','w'),ensure_ascii=False,indent=1); return J
+count=lambda J: J['frames']-LOOP+J['lead'] if J['open']=='quick' else J['frames']   # frames to draw
 def render(job,J,procs=None):
-    procs=procs or os.cpu_count(); N=J['frames']; k=min(procs*2,max(1,N//40)); cuts=[round(i*N/k) for i in range(k+1)]; run=[]; todo=list(range(k)); done=[]
+    procs=procs or os.cpu_count(); N=count(J); k=min(procs*2,max(1,N//40)); cuts=[round(i*N/k) for i in range(k+1)]; run=[]; todo=list(range(k)); done=[]
     subprocess.run([sys.executable,f'{HERE}/engine.py','still',job,'0'],check=True,capture_output=True)   # compiles the core and unpacks the footage once
     while todo or run:
         while todo and len(run)<procs:
@@ -45,8 +49,9 @@ def render(job,J,procs=None):
         time.sleep(.2)
     return [f'{job}/p{i:02d}.mp4' for i in range(k)]
 def assemble(job,J,parts,wav,out):
-    N=J['frames']; cut=N-LOOP; secs=(cut+LEAD)/FPS; open(f'{job}/l.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts)); ms=LEAD*1000//FPS; e=J['voice_end']
+    N=J['frames']; cut=N-LOOP; secs=(cut+J['lead'])/FPS; open(f'{job}/l.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts)); ms=J['lead']*1000//FPS
     V=f"[0:v]split[x][y];[x]select='gte(n,{cut})*not(mod(n-{cut},2))',setpts=N/{FPS}/TB[p];[y]select='lt(n,{cut})',setpts=N/{FPS}/TB[q];[p][q]concat=n=2:v=1:a=0,fps={FPS}[v]"
+    if J['open']=='quick': V='[0:v]null[v]'   # drawn in the order it plays
     E='-c:v libx264 -preset medium -tune grain -bf 0 -g 60 -b:v 17M -maxrate 23M -bufsize 32M -pix_fmt yuv420p -profile:v high -level 4.2 -colorspace bt709 -color_primaries bt709 -color_trc bt709'.split(); src=['-f','concat','-safe','0','-i',f'{job}/l.txt']
     sh('ffmpeg','-v','error','-y',*src,'-filter_complex',V,'-map','[v]',*E,'-pass','1','-passlogfile',f'{job}/x','-an','-f','null','-')
     sh('ffmpeg','-v','error','-y',*src,'-i',wav,'-filter_complex',f"{V};[1:a]aformat=channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={secs:.3f},atrim=0:{secs:.3f}[a]",'-map','[v]','-map','[a]',*E,'-pass','2','-passlogfile',f'{job}/x','-c:a','aac','-b:a','192k','-movflags','+faststart',f'{job}/o.mp4'); shutil.move(f'{job}/o.mp4',out); return secs
@@ -62,8 +67,9 @@ def look_at(job,J,out,secs):
         if not -17.5<=I<=-11.5: bad.append(f'loudness {I} LUFS')
         if pk>0: bad.append(f'peak {pk} dBFS')
         raw=subprocess.run(['ffmpeg','-v','error','-i',out,'-ac','1','-ar','8000','-f','s16le','-'],capture_output=True).stdout; a=np.abs(np.frombuffer(raw,'<i2').astype(float)); q=lambda x,y: float(np.sqrt((a[int(x*8000):int(y*8000)]**2).mean()+1)) if y>x else 0.
-        body=q(LEAD/FPS,LEAD/FPS+J['voice_end'])
-        if q(0,.42)>body*.12: bad.append('sound before the voice starts')
+        at=J['lead']/FPS; body=q(at,at+J['voice_end'])
+        if J['open']=='soft' and q(0,.42)>body*.12: bad.append('sound before the voice starts')
+        if J['open']=='quick' and q(at,at+.5)<body*.10: bad.append('the voice starts late')
         if q(secs-.35,secs)>body*.12: bad.append('the voice is cut at the end')
     # the pictures: small, all of them
     raw=subprocess.run(['ffmpeg','-v','error','-i',out,'-vf','scale=108:192:flags=area','-pix_fmt','gray','-f','rawvideo','-'],capture_output=True).stdout; f=np.frombuffer(raw,np.uint8).reshape(-1,192,108).astype(float); m=f.mean((1,2)); d=np.abs(np.diff(f,axis=0)).mean((1,2)); N=len(f)

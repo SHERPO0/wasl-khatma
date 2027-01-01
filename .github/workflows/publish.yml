@@ -91,7 +91,7 @@ jobs:
             orphans) node scripts/orphans.mjs "${{ inputs.range }}" ;;
             rehearse) DRY_RUN=1 HORIZON_HOURS=28 node scripts/publish.mjs && node scripts/check-scenes.mjs ;;   # what the next day will post, and whether every file is there; posts nothing
             details) node scripts/post-details.mjs "${{ inputs.range }}" ;;
-            health) node scripts/health.mjs ;;   # read-only: followers, rights matches, which numbers can be read
+            health) node scripts/health.mjs && node scripts/pulse.mjs ;;   # read-only: are our posts there for a visitor, do the connections work
             special-check) SPECIALS_PREVIEW=1 node scripts/check-specials.mjs ;;
             hook-check) node scripts/check-openings.mjs ;;
             cut-check) HQ_AUDIO=0 node scripts/check-cuts.mjs ;;
@@ -101,6 +101,7 @@ jobs:
             *)
               # once a day (twice during a trial): read the results and update what the next posts lean towards (never blocks publishing)
               node -e 'const l=require("./state/learning.json"), c=require("./config/channel.json").campaign||{}; const trial=c.enabled&&(!c.until||Date.now()<Date.parse(c.until)+48*3600e3); process.exit(Date.now()-new Date(l.at)<(trial?11:20)*3600e3?0:1)' 2>/dev/null || { node scripts/analytics.mjs > /tmp/analytics.log 2>&1 && node scripts/learn.mjs && node scripts/trial-report.mjs || echo "learning skipped: $(tail -c 300 /tmp/analytics.log)"; }
+              node scripts/pulse.mjs || true   # the views of the last days' videos, now: from these the audience's own hours are found
               node scripts/publish.mjs ;;
           esac
       - name: Upload preview

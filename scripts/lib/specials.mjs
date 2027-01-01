@@ -21,11 +21,11 @@ export function specialsOn(cfg, date, platform) {
     // youtube: { post: 0, time: "daily" } — a platform that takes one video per 24 hours gets this one, at its usual daily time
     const only = s[platform];
     s.posts.forEach((p, k) => {
-      if (only && only.post !== k) return;
+      if (only ? only.post !== k : s.rotate && weekOf(date) % s.posts.length !== k) return; // rotate: one part a week, the parts take turns
       const time = only ? (only.time === 'daily' ? cfg.platforms[platform].times[0] : only.time) : p.time;
       const [untilTime, plus] = s.until.split('+'); // "04:00+1" = 4 am the next day
       const until = zonedToUtcIso(addDays(date, plus ? Number(plus) : 0), untilTime, tz);
-      out.push({ id: `${s.id}-${date}-${k + 1}`, special: s, post: p, k, date, time, single: Boolean(only) || s.posts.length === 1, dueAt: zonedToUtcIso(date, time, tz), until });
+      out.push({ id: `${s.id}-${date}-${k + 1}`, special: s, post: p, k, date, time, single: Boolean(only || s.rotate) || s.posts.length === 1, dueAt: zonedToUtcIso(date, time, tz), until });
     });
   }
   return out;

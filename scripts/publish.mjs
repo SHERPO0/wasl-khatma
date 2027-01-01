@@ -9,7 +9,7 @@ import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
 import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
 import { letterCount } from './lib/quran.mjs';
-import { publishReel, reelStatus, deleteReel } from './lib/facebook.mjs';
+import { publishReel, reelStatus, deleteReel, reelsPublic } from './lib/facebook.mjs';
 import { publishShort, shortStatus, deleteShort, youtubeChannel, youtubeMissing } from './lib/youtube.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -18,9 +18,9 @@ import { videoFor, durationOf } from './lib/videos.mjs';
 import { notify } from './lib/publish.mjs';
 import { planPost, reciterFor, chooseReciter } from './lib/passage.mjs';
 import { renderPassage, closePassageBrowser } from './lib/render-passage.mjs';
-import { logPost, readLearning, pickFair, tally, pickMany } from './lib/learn.mjs';
+import { logPost, readLearning, readLedger, pick, pickMany, slotPriors, dayBoost } from './lib/learn.mjs';
 import { specialsOn, clearOf, reciterOrder, openingOf, captionCfg } from './lib/specials.mjs';
-import { readScenes, inCampaign, sceneTimes, nextScene, sceneJob, sceneFile, sceneCaption } from './lib/scenes.mjs';
+import { readScenes, inCampaign, sceneTimes, nextScene, provenScores, sceneJob, sceneFile, sceneCaption } from './lib/scenes.mjs';
 
 const cfg = loadConfig();
 const ayahs = JSON.parse(fs.readFileSync('data/build/ayahs.json', 'utf8'));
@@ -232,15 +232,13 @@ function daySlots(dateStr, remainingPosts, fullCap, platform) {
   const fixed = cfg.platforms[platform]?.times;
   if (fixed?.length) return fixed.slice(0, count).map((t) => zonedToUtcIso(dateStr, t, cfg.schedule.timezone));
   // A few posts a day at the times that work best: the day's times are drawn from the pool once (a day ahead, kept in
-  // state) — good hours come up more, the others are still tried now and then. The activity curve is the first guess.
+  // state): good hours come up more, the others are still tried now and then. The activity curve is the first guess.
   const pool = clearOf(cfg.platforms[platform]?.slotPool || [], fixedToday);
   if (pool.length) {
     const plan = ((state.slotPlan ??= {})[platform] ??= {});
     const n = Math.min(cap, remainingPosts);
     if (!plan[dateStr] || plan[dateStr].length < n) {
-      const curve = cfg.schedule.engagement?.[platform] || {};
-      const priors = Object.fromEntries(pool.map((s) => [s, 0.35 + 0.15 * (curve[String(Number(s.slice(0, 2)))] ?? 1)]));
-      plan[dateStr] = pickMany(pool, n, LEARN.factors?.slot?.[platform], priors);
+      plan[dateStr] = pickMany(pool, n, LEARN.factors?.slot?.[platform], slotPriors(cfg, platform), dayBoost(cfg, platform, dateStr));
       for (const d of Object.keys(plan)) if (d < localDate(new Date(now - 7 * DAY).toISOString())) delete plan[d];
     }
     return clearOf(plan[dateStr], fixedToday).map((s) => zonedToUtcIso(dateStr, s, cfg.schedule.timezone)); // a fixed video may have been added after the day's times were drawn
@@ -321,7 +319,7 @@ async function renderMediaFor(from, part = 0) {
   }
   // the opening is drawn once per video and kept, so every platform tests the same thing on the same ayat
   let hook = null;
-  if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pickFair(cfg.hooks.arms, tally(Object.values(state.hookPlan)), LEARN.factors?.hook);
+  if (cfg.hooks?.enabled && cfg.hooks.arms?.length) hook = (state.hookPlan ??= {})[id] ??= pick(cfg.hooks.arms, LEARN.factors?.hook, {}, 0.1);
   const plan = await planPost(ayahs, from, pc, { part, maxSeconds: 58, name, hook });
   if (pc !== cfg) state.reciterPlan[from] = { r: pc.rotation.index, to: plan.indices.at(-1) };
   const file = path.resolve(`.cache/renders/${plan.key.replace(/[:#/]/g, '_')}-${pc.rotation?.index ?? 'x'}-${cfg.audioProfile || 'std'}-${hook || 'none'}.mp4`);
@@ -396,6 +394,8 @@ const paused = new Set();
 const specialTrouble = new Map(); // fixed videos that failed at send time: settled below, once we know if they can go out again
 if (ytTrouble) failed.push(`youtube: ${ytTrouble}`);
 const removePost = (platform, id) => (platform === 'facebook' ? deleteReel(id, FB_TOKEN) : DIRECT.has(platform) ? deleteShort(id) : deletePost(id));
+/** posted directly, its time came more than 45 minutes ago, and the platform still has not shown it (an upload YouTube locked as private, say) */
+const stuck = (platform, x, p) => DIRECT.has(platform) && p.status !== 'sent' && p.status !== 'error' && now - new Date(x.dueAt).getTime() > 45 * 60000;
 const isLimit = (msg) => /posting limit|limit of \d+ posts|per 24 hours/i.test(msg || '');
 if (!dry && !process.env.MOCK_BUFFER) {
   const isDue = (x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000;
@@ -410,6 +410,7 @@ if (!dry && !process.env.MOCK_BUFFER) {
       if (!p) continue;
       if (p.sentAt) x.sentAt = p.sentAt;
       if (p.status === 'sent') { x.ok = true; continue; }
+      if (stuck(platform, x, p)) failed.push(`${platform} ${x.key}: its time has passed and it is still not public`);
       if (p.status !== 'error') continue;
       const msg = p.error?.message || 'unknown error';
       console.error(`  ✖ ${platform} ${x.key} failed at send time: ${msg}`);
@@ -448,6 +449,7 @@ if (!dry && !process.env.MOCK_BUFFER) {
     const p = DIRECT.has(platform) ? await directStatus(platform, x.postId) : sStat[x.postId];
     if (p?.sentAt) x.sentAt = p.sentAt;
     if (p?.status === 'sent') x.ok = true;
+    else if (p && stuck(platform, x, p)) failed.push(`${platform} ${x.id}: its time has passed and it is still not public`);
     else if (p?.status === 'error') {
       const msg = String(p.error?.message);
       x.failed = true;
@@ -512,6 +514,19 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   }
 }
 
+// Facebook: is what we post shown to people? A Meta app in «Development» mode posts for its own admin only (lib/facebook.mjs). Until it is live one
+// khatma video a day goes out, just to notice the moment it changes; the scene videos and the other times wait, or they would be spent on nobody.
+const hidden = new Set();
+if (!dry && !process.env.MOCK_BUFFER && active.some(([n]) => n === 'facebook') && FB.publicControl) {
+  const st = state.platforms.facebook, out = [...st.scheduled, ...(st.specials || []), ...(st.scenes || [])].filter((x) => x.ok).sort((a, b) => b.dueAt.localeCompare(a.dueAt)).slice(0, 2);
+  const seen = await reelsPublic(out.map((x) => x.postId), FB.publicControl);
+  if (seen === true && !st.publicSince) { st.publicSince = new Date(now).toISOString(); console.log('facebook: visitors can see our reels now, back to the full rhythm'); }
+  if (seen === false) { delete st.publicSince; hidden.add('facebook'); }
+  if (seen === null) console.warn('facebook: could not tell today whether visitors see our reels');
+} else if (process.env.FB_HIDDEN) hidden.add('facebook'); // rehearsal
+if (hidden.has('facebook')) console.warn('facebook: NOBODY BUT THE ADMIN CAN SEE OUR REELS: the Meta app «wasl publisher» is not live yet (developers.facebook.com → the app → Publish). One video a day until then.');
+const capOf = (platform) => (hidden.has(platform) ? 1 : cfg.platforms[platform].dailyCap);
+
 // 1) the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)
 const specialJobs = [];
 for (const [platform, p, channel, st] of active) {
@@ -537,6 +552,7 @@ specialJobs.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 // 2) the khatma
 const jobs = [];
 const SCENES = readScenes();
+const PROVEN = (cfg.campaign?.provenFirst || []).length ? provenScores(readLedger(), fs.existsSync('state/results.json') ? JSON.parse(fs.readFileSync('state/results.json', 'utf8')) : {}) : {};
 for (const [platform, p, channel, st] of active) {
   st.scheduled = st.scheduled.filter((s) => new Date(s.dueAt).getTime() > now - DAY); // keep a day of history
   // Khatmas run back to back forever: when one ends, the next starts from Al-Fatiha on the next run.
@@ -549,15 +565,15 @@ for (const [platform, p, channel, st] of active) {
   const lastDue = Math.max(now + 12 * 60000, ...posted.map((s) => new Date(s.dueAt).getTime() + 45 * 60000)); // ≥45 min after the previous post
   const left = isShort(platform) ? shortLeft(st.dayStart.next, st.dayStart.part || 0) : passagesLeft(st.dayStart.next);
   const used = {};
-  const todaySlots = daySlots(today, left, p.dailyCap, platform);
-  const nextSlots = daySlots(tomorrow, left - todaySlots.length, p.dailyCap, platform);
-  const forScenes = new Set([...sceneTimes(cfg, platform, today, todaySlots), ...sceneTimes(cfg, platform, tomorrow, nextSlots)]); // the times a scene video takes
+  const todaySlots = daySlots(today, left, capOf(platform), platform);
+  const nextSlots = daySlots(tomorrow, left - todaySlots.length, capOf(platform), platform);
+  const forScenes = new Set(hidden.has(platform) ? [] : [...sceneTimes(cfg, platform, today, todaySlots), ...sceneTimes(cfg, platform, tomorrow, nextSlots)]); // the times a scene video takes
   const slots = [...todaySlots, ...nextSlots]
     .filter((iso) => { const t = new Date(iso).getTime(); return t >= lastDue && t <= now + HORIZON_H * 3600000; })
     .filter((iso) => { // never exceed the platform's daily cap on a local day, counting posts already scheduled
       const d = localDate(iso);
       used[d] ??= posted.filter((x) => localDate(x.dueAt) === d && !x.extra).length;
-      if (used[d] >= p.dailyCap - specialsOn(cfg, d, platform).length) return false;
+      if (used[d] >= capOf(platform) - specialsOn(cfg, d, platform).length) return false;
       used[d]++; return true;
     });
   for (const iso of slots) {
@@ -569,7 +585,7 @@ for (const [platform, p, channel, st] of active) {
       if (f === null) { console.warn(`${platform}: slot ${iso} skipped: another post is less than 24 h before it (${p.maxPer24h} per 24 h)`); continue; }
       t = f; busy[platform].push(t);
     }
-    const wants = forScenes.has(iso) && inCampaign(cfg, platform, t), scene = wants ? nextScene(SCENES, st, reserved, now) : null;
+    const wants = forScenes.has(iso) && inCampaign(cfg, platform, t), scene = wants ? nextScene(SCENES, st, reserved, now, cfg.campaign.provenFirst?.includes(platform) ? PROVEN : null) : null;
     if (scene) { reserved.add(scene.id); specialJobs.push({ platform, channel, dueAt: new Date(t).toISOString(), x: sceneJob(cfg, scene) }); continue; }
     if (wants) { // none is ready: wait for the next run while there is time for one, then the khatma takes it
       if (t > now + 2.4 * 3600000) { console.log(`${platform}: ${new Date(t).toISOString()} waits for a scene video`); continue; }
@@ -597,7 +613,7 @@ if (!jobs.length && !specialJobs.length) { await finish(); process.exit(); }
 // ── Schedule ───────────────────────────────────────────────────────────────────────────────────────
 /** rendering takes minutes: a time that has nearly passed by now moves to a couple of minutes ahead */
 const stillAhead = (iso) => new Date(Math.max(new Date(iso).getTime(), Date.now() + 2 * 60000)).toISOString();
-const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds), ...(job.x ? { special: job.x.special.id } : {}), ...(job.x?.scene ? { scene: job.x.scene.scene, look: job.x.scene.look, sceneId: job.x.scene.id } : {}) }); };
+const ledger = (job, m, postId) => { if (m.reciter) logPost({ platform: job.platform, postId, key: m.key, dueAt: job.dueAt, slot: localTime(job.dueAt), reciter: m.reciter, hook: m.hook, seconds: Math.round(m.seconds), ...(job.x ? { special: job.x.special.id } : {}), ...(job.x?.scene ? { scene: job.x.scene.scene, look: job.x.scene.look, sceneId: job.x.scene.id, open: job.x.scene.open || 'soft' } : {}) }); };
 const uploaded = new Map(); // video key → Buffer asset id (IG and TikTok share the same passage video)
 const done = [];
 const specialMedia = new Map();

@@ -2,7 +2,7 @@
 // and lists what passed in state/scenes.json. Runs on GitHub (.github/workflows/scenes.yml); the publisher takes them from there.
 //   node scripts/scene-make.mjs --count 4                    make four
 //   node scripts/scene-make.mjs --stock 6                    make as many as are missing to have six waiting
-//   node scripts/scene-make.mjs --only 26-62:moonsea:moon:abdulbasit-murattal,…     exactly these
+//   node scripts/scene-make.mjs --only 26-62:moonsea:moon:abdulbasit-murattal,…     exactly these (a fifth part sets the opening: quick or soft)
 //   … --plan   only say what would be made
 // Videos land in out/scenes/<file>.mp4 (and a small sheet of frames of each, for review).
 import fs from 'node:fs';
@@ -58,40 +58,46 @@ function dress(e, want = {}) {
   const look = want.look || (e.look && scene === e.scene ? e.look : null) || (okLooks.length ? okLooks[Math.floor(Math.random() * okLooks.length)] : looks[0]);
   const voices = e.voices.filter((v) => v !== lastVoice);
   const reciter = want.reciter || (e.reciter && e.reciter !== lastVoice ? e.reciter : null) || pick(voices.length ? voices : e.voices, LEARN.reciter || {});
-  return { scene, look, reciter };
+  return { scene, look, reciter, open: want.open || opening() };
+}
+/** how the film opens (scene/make.py). Both are made equally often until each has had ten videos; after that the numbers decide */
+function opening() {
+  const arms = cfg.campaign?.opens?.length ? cfg.campaign.opens : ['soft'], n = tally(cat.items.filter((s) => s.open).map((s) => s.open)), low = Math.min(...arms.map((o) => n[o] || 0));
+  if (low < 10) { const left = arms.filter((o) => (n[o] || 0) === low); return left[Math.floor(Math.random() * left.length)]; }
+  return pick(arms, LEARN.open || {}, {}, 0.15);
 }
 
 // ── making one ─────────────────────────────────────────────────────────────────────────────────────
 const next = () => String(Math.max(0, ...cat.items.map((s) => Number(s.id) || 0)) + 1).padStart(3, '0');
-async function make({ e, scene, look, reciter }) {
+async function make({ e, scene, look, reciter, open = 'soft' }) {
   const id = next(), name = `${id}-${e.id}-${scene}-${look}`, out = path.resolve(`out/scenes/${name}.mp4`), tmp = path.resolve(`out/scenes/tmp-${id}`);
   fs.mkdirSync(tmp, { recursive: true });
   const v = await sceneVoice(e, ayahs, cfg, cfg.reciters.findIndex((r) => r.id === reciter), { out: `${tmp}/voice.wav` });
   if (!v.ok) return { ok: false, why: v.why };
   if (v.seconds > MAX_S) return { ok: false, why: `${v.seconds.toFixed(1)} s is too long` };
   const { words, costs } = sceneWords(e, ayahs);
-  const spec = { id: name, words, costs, voice: v.words, spoken: v.spoken, wav: v.file, surah: bare(ayahs.get(e.ayat[0]).surahName), pack: path.resolve(PACKS, scene), look, seed: Number(id), job: `${tmp}/job` };
+  const spec = { id: name, words, costs, voice: v.words, spoken: v.spoken, wav: v.file, surah: bare(ayahs.get(e.ayat[0]).surahName), pack: path.resolve(PACKS, scene), look, open, seed: Number(id), job: `${tmp}/job` };
   fs.writeFileSync(`${tmp}/spec.json`, JSON.stringify(spec));
   const r = spawnSync('python3', ['scene/make.py', `${tmp}/spec.json`, out], { stdio: ['ignore', 'inherit', 'inherit'], timeout: 40 * 60000 });
   const rep = fs.existsSync(`${out}.json`) ? JSON.parse(fs.readFileSync(`${out}.json`, 'utf8')) : null;
   if (r.status !== 0) { fs.rmSync(out, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); return { ok: false, why: rep?.problems?.join(' · ') || `the renderer stopped (${r.status ?? r.signal})`, hard: !rep }; }
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out, '-vf', `select='eq(n,0)+gt(n,14)*not(mod(n-15,${Math.max(12, Math.round((rep.seconds * 30 - 15) / 6))}))',scale=270:-1,tile=7x1`, '-frames:v', '1', '-q:v', '4', out.replace(/\.mp4$/, '.jpg')]);
   fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(`${out}.json`, { force: true });
-  return { ok: true, item: { id, file: `${name}.mp4`, ayah: e.id, range: e.ayat.length > 1 ? `${e.ayat[0]}-${e.ayat.at(-1)}` : e.ayat[0], ayat: e.ayat, from: e.from, to: e.to, mood: e.moods[0], reciter, scene, look, seconds: rep.seconds, cover: rep.cover, contrast: rep.contrast, lead: e.lead || '', made: new Date().toISOString().slice(0, 16), ...(process.env.GITHUB_RUN_ID ? { run: process.env.GITHUB_RUN_ID } : {}) } };
+  return { ok: true, item: { id, file: `${name}.mp4`, ayah: e.id, range: e.ayat.length > 1 ? `${e.ayat[0]}-${e.ayat.at(-1)}` : e.ayat[0], ayat: e.ayat, from: e.from, to: e.to, mood: e.moods[0], reciter, scene, look, open, seconds: rep.seconds, cover: rep.cover, contrast: rep.contrast, lead: e.lead || '', made: new Date().toISOString().slice(0, 16), ...(process.env.GITHUB_RUN_ID ? { run: process.env.GITHUB_RUN_ID } : {}) } };
 }
 
 const only = arg('only');
 const goal = only ? String(only).split(',').filter(Boolean).length : arg('stock') ? Math.max(0, Number(arg('stock')) - waiting()) : Number(arg('count', 1));
 console.log(`${cat.items.length} made so far · ${waiting()} waiting · to make now: ${goal}`);
 fs.mkdirSync('out/scenes', { recursive: true });
-const list = only ? String(only).split(',').filter(Boolean).map((x) => { const [a, scene, look, reciter] = x.split(':'); const e = AYAT.find((y) => y.id === a); if (!e) throw new Error(`no ayah ${a} in the list`); return { e, ...dress(e, { scene, look, reciter }) }; }) : null;
+const list = only ? String(only).split(',').filter(Boolean).map((x) => { const [a, scene, look, reciter, open] = x.split(':'); const e = AYAT.find((y) => y.id === a); if (!e) throw new Error(`no ayah ${a} in the list`); return { e, ...dress(e, { scene, look, reciter, open }) }; }) : null;
 let made = 0, tries = 0; const skip = new Set(), problems = [];
 while (made < goal && tries < goal * 3 + 2) {
   const c = list ? list.shift() : choose(skip);
   if (!c) break;
   tries++; skip.add(c.e.id);
-  console.log(`\n▶ ${c.e.id} · ${c.scene}/${c.look} · ${c.reciter}${c.e.lead ? ` · ${c.e.lead}` : ''}`);
-  if (PLAN) { cat.items.push({ id: next(), ayah: c.e.id, mood: c.e.moods[0], scene: c.scene, look: c.look, reciter: c.reciter }); made++; continue; }
+  console.log(`\n▶ ${c.e.id} · ${c.scene}/${c.look} · ${c.reciter} · ${c.open}${c.e.lead ? ` · ${c.e.lead}` : ''}`);
+  if (PLAN) { cat.items.push({ id: next(), ayah: c.e.id, mood: c.e.moods[0], scene: c.scene, look: c.look, reciter: c.reciter, open: c.open }); made++; continue; }
   let r = await make(c).catch((err) => ({ ok: false, why: String(err.message).slice(0, 300), hard: true }));
   for (let again = 0; !r.ok && again < 2; again++) { // a second and third dress before giving the ayah up for now
     problems.push(`${c.e.id} ${c.scene}/${c.look} ${c.reciter}: ${r.why}`); console.warn(`  ✖ ${r.why}`);

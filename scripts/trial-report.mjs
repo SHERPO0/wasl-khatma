@@ -15,7 +15,7 @@ const a = JSON.parse(fs.readFileSync('state/analytics.json', 'utf8')), at = Date
 const seen = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
 const have = new Set(seen.map((r) => `${r.k}|${r.t}`)), add = [];
 const keep = (k, t, m) => { const p = byId.get(k); if (!p || !t || have.has(`${k}|${t}`) || t < Date.parse(p.dueAt)) return; have.add(`${k}|${t}`); add.push({ k, t, ...m }); };
-for (const r of a.facebook || []) keep(`facebook|${r.id}`, at, { v: r.blue_reels_play_count ?? r.views ?? null });
+for (const r of a.facebook || []) keep(`facebook|${r.id}`, at, { v: r.views ?? null, ...(r.likes != null ? { r: r.likes, c: r.comments || 0 } : {}) });
 for (const r of a.youtube || []) keep(`youtube|${r.id}`, at, { v: r.views, r: r.likes, c: r.comments });
 for (const [s, rows] of Object.entries(a.buffer || {})) if (Array.isArray(rows) && s !== 'postFields') for (const r of rows) {
   const m = Object.fromEntries((r.metrics || []).map((x) => [x.type, x.value])), signs = (m.averageTimeWatched || 0) + (m.reactions || 0) + (m.shares || 0) + (m.comments || 0);

@@ -56,3 +56,40 @@ export async function reelStatus(videoId, token) {
     return /token|session|OAuth|permission/i.test(e.message) ? { status: 'error', error: { message: e.message } } : null;
   }
 }
+
+/** the newest reels with their numbers: [{ id, at, seconds, views, likes, comments, text }] (at = when it was uploaded, not when it went out) */
+export async function reelViews(pageId, token, limit = 100) {
+  const out = []; let after = '';
+  while (out.length < limit) {
+    const d = await call('GET', `${GRAPH}/${pageId}/video_reels?fields=id,created_time,length,description,views,likes.limit(0).summary(true),comments.limit(0).summary(true)&limit=${Math.min(50, limit - out.length)}${after}&access_token=${encodeURIComponent(token)}`);
+    for (const r of d.data || []) out.push({ id: r.id, at: r.created_time, seconds: r.length, views: r.views ?? null, likes: r.likes?.summary?.total_count ?? null, comments: r.comments?.summary?.total_count ?? null, text: (r.description || '').split('\n')[0].slice(0, 60) });
+    const next = d.paging?.next && d.paging.cursors?.after;
+    if (!next || !d.data?.length) break;
+    after = `&after=${next}`;
+  }
+  return out;
+}
+
+// ── can people see them? ───────────────────────────────────────────────────────────────────────────
+// What a Meta app posts while it is in «Development» mode is shown to nobody but the people who run the app, and the API still says
+// «published». From 16 December to 1 January 119 reels went out like that. So now and then the newest one is opened the way a visitor who is not
+// signed in would: its page has the video or it has not.
+const VISITOR = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'accept-language': 'en-US,en;q=0.9',
+  'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1' };
+async function visitorSees(videoId) {
+  try {
+    const r = await fetch(`https://www.facebook.com/watch/?v=${videoId}`, { headers: VISITOR, signal: AbortSignal.timeout(20000) }), t = await r.text();
+    if (!r.ok || /\/login/.test(r.url)) return null;
+    return /playable_url|progressive_url|browser_native/.test(t) && /<meta property="og:/.test(t);
+  } catch { return null; }
+}
+/**
+ * true = visitors see our reels, false = hidden, null = cannot be told today. control: a reel known to be public (shared by hand); when even that one
+ * does not open, Facebook changed its pages and the answer means nothing. ids: our newest published reels, one visible is enough
+ */
+export async function reelsPublic(ids, control) {
+  if (!ids.length || (await visitorSees(control)) !== true) return null;
+  const seen = [];
+  for (const id of ids) { const s = await visitorSees(id); if (s === true) return true; seen.push(s); }
+  return seen.every((s) => s === false) ? false : null;
+}
