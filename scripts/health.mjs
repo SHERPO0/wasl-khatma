@@ -42,6 +42,23 @@ if (token) {
   }
   for (const [k, v] of Object.entries(tally)) console.log('see total', k, `${v.filter(Boolean).length} of ${v.length} can be seen without signing in`);
 }
+if (process.env.BUFFER_API_KEY) {
+  // are the Instagram and TikTok posts there for someone who is not signed in? (posts with views against posts without)
+  const { gql, account } = await import('./lib/buffer.mjs');
+  const { org, channels } = await account();
+  for (const service of ['instagram', 'tiktok']) {
+    const ch = channels.find((c) => c.service === service); if (!ch) continue;
+    const d = await gql('query($input: PostsInput!) { posts(input: $input, first: 50) { edges { node { id sentAt externalLink metrics { type value } } } } }', { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['sent'] } } }).catch((e) => { console.log(service, '✖', e.message.slice(0, 200)); return null; });
+    const rows = (d?.posts.edges || []).map((e) => e.node).map((n) => ({ ...n, views: (n.metrics || []).find((m) => m.type === 'views')?.value ?? null }));
+    const some = service === 'instagram' ? [...rows.filter((r) => r.views > 5), ...rows.filter((r) => !(r.views > 5)).filter((_, i) => i % 5 === 0)] : rows.slice(0, 14);
+    for (const r of some) {
+      let out;
+      if (service === 'tiktok') out = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(r.externalLink)}`).then(async (x) => ({ http: x.status, t: (await x.text()).slice(0, 90) })).catch((e) => ({ err: String(e).slice(0, 80) }));
+      else out = await fetch(`${r.externalLink.replace(/\/?$/, '/')}embed/captioned/`, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' } }).then(async (x) => { const t = await x.text(); return { http: x.status, kb: Math.round(t.length / 1024), video: /video_url|\.mp4/.test(t), broken: /may be broken|removed|unavailable/i.test(t), words: t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
+      console.log('open', service, r.sentAt.slice(0, 16), `views ${r.views}`, r.externalLink, JSON.stringify(out));
+    }
+  }
+}
 if (youtubeReady()) {
   await show('youtube:', () => youtubeChannel());
   await show('youtube videos:', async () => (await recentUploads(50)).map((v) => [v.id, v.snippet.publishedAt, v.statistics?.viewCount, v.statistics?.likeCount, v.contentDetails?.duration, v.contentDetails?.regionRestriction ? 'REGION' : '', v.status.privacyStatus]));
