@@ -400,6 +400,69 @@
    "lead": "في أيّ مكان أنت فيه الآن 🤍",
    "made": "2026-12-27T20:41",
    "run": "52168022841"
+  },
+  {
+   "id": "020",
+   "file": "020-55-60-cliff-petrol.mp4",
+   "ayah": "55-60",
+   "range": "55:60",
+   "ayat": [
+    "55:60"
+   ],
+   "from": 0,
+   "to": 4,
+   "mood": "calm",
+   "reciter": "abdulbasit-murattal",
+   "scene": "cliff",
+   "look": "petrol",
+   "seconds": 8.93,
+   "cover": 8.53,
+   "contrast": 0.67,
+   "lead": "إحسانك لا يضيع عند الله 🤍",
+   "made": "2027-01-01T19:26",
+   "run": "53187461412"
+  },
+  {
+   "id": "021",
+   "file": "021-2-214-cone-rose.mp4",
+   "ayah": "2-214",
+   "range": "2:214",
+   "ayat": [
+    "2:214"
+   ],
+   "from": 25,
+   "to": 29,
+   "mood": "dawn",
+   "reciter": "husary",
+   "scene": "cone",
+   "look": "rose",
+   "seconds": 9.93,
+   "cover": 9.53,
+   "contrast": 0.59,
+   "lead": "اقتربت… اصبر شوية كمان 🤍",
+   "made": "2027-01-01T19:27",
+   "run": "53187461412"
+  },
+  {
+   "id": "022",
+   "file": "022-81-18-lake-pastel.mp4",
+   "ayah": "81-18",
+   "range": "81:18",
+   "ayat": [
+    "81:18"
+   ],
+   "from": 0,
+   "to": 2,
+   "mood": "dawn",
+   "reciter": "minshawi-murattal",
+   "scene": "lake",
+   "look": "pastel",
+   "seconds": 6.57,
+   "cover": 6.17,
+   "contrast": 0.51,
+   "lead": "لحظة يتنفّس فيها الصباح 🌅",
+   "made": "2027-01-01T19:28",
+   "run": "53187461412"
   }
  ]
 }
