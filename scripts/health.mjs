@@ -50,7 +50,7 @@ if (process.env.BUFFER_API_KEY) {
   const { org, channels } = await account();
   const t = (await gql('query($n: String!) { __type(name: $n) { fields { name args { name } type { kind name ofType { kind name } } } } }', { n: 'Channel' })).__type;
   console.log('open channel fields', (t?.fields || []).map((f) => `${f.name}:${f.type.name || f.type.ofType?.name}`).join(' '));
-  for (const service of ['tiktok']) {
+  for (const service of ['instagram']) {
     const ch = channels.find((c) => c.service === service); if (!ch) continue;
     const d = await gql('query($input: PostsInput!) { posts(input: $input, first: 50) { edges { node { id sentAt externalLink metrics { type value } } } } }', { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['sent'] } } }).catch((e) => { console.log(service, '✖', e.message.slice(0, 200)); return null; });
     const rows = (d?.posts.edges || []).map((e) => e.node).map((n) => ({ ...n, views: (n.metrics || []).find((m) => m.type === 'views')?.value ?? null }));
@@ -58,7 +58,7 @@ if (process.env.BUFFER_API_KEY) {
     for (const r of some) {
       let out;
       if (service === 'tiktok') out = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(r.externalLink.replace('//tiktok.com', '//www.tiktok.com'))}`).then(async (x) => ({ http: x.status, t: (await x.text()).slice(0, 60) })).catch((e) => ({ err: String(e).slice(0, 80) }));
-      else out = await fetch(`${r.externalLink.replace(/\/?$/, '/')}embed/captioned/`, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' } }).then(async (x) => { const t = await x.text(); return { http: x.status, kb: Math.round(t.length / 1024), video: /video_url|\.mp4/.test(t), broken: /may be broken|removed|unavailable/i.test(t), words: t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
+      else out = await fetch(r.externalLink, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'accept-language': 'en-US,en;q=0.9', 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1' } }).then(async (x) => { const t = await x.text(); const og = (k) => (t.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]{0,140})`)) || [])[1] || '-'; return { http: x.status, login: /accounts\/login/.test(x.url), kb: Math.round(t.length / 1024), video: /video_versions|video_url|\.mp4/.test(t), title: og('og:title'), desc: og('description') }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
       console.log('open', service, r.sentAt.slice(0, 16), `views ${r.views}`, r.externalLink, JSON.stringify(out));
     }
   }
