@@ -18,6 +18,25 @@ if (token) {
   for (const m of ['page_follows', 'page_media_view', 'page_total_media_view_unique', 'page_post_engagements', 'page_video_views', 'page_impressions_unique', 'page_daily_follows_unique'])
     await show(`  page ${m}:`, async () => ((await graph(`${page}/insights?metric=${m}&period=day&date_preset=last_14d`)).data || []).map((x) => x.values?.map((v) => v.value)));
 }
+if (token) {
+  // who can see our reels? the ones shared by hand (before 2026-12-16 15:40Z) against the ones our own Meta app publishes
+  await show('token:', async () => { const d = (await graph(`debug_token?input_token=${encodeURIComponent(token)}`)).data || {}; return { app: d.application, app_id: d.app_id, type: d.type, valid: d.is_valid, expires_at: d.expires_at, data_access_expires_at: d.data_access_expires_at, scopes: d.scopes }; });
+  await show('app:', () => graph('app?fields=id,name,link,category'));
+  const all = []; let next = `${page}/video_reels?fields=id,created_time,length,views&limit=50`;
+  for (let i = 0; i < 4 && next; i++) { const j = await graph(next).catch((e) => { console.log('list ✖', e.message.slice(0, 200)); return {}; }); all.push(...(j.data || [])); next = j.paging?.cursors?.after && j.data?.length ? `${page}/video_reels?fields=id,created_time,length,views&limit=50&after=${j.paging.cursors.after}` : null; }
+  all.sort((a, b) => a.created_time.localeCompare(b.created_time));
+  const cut = Date.parse('2026-12-16T15:40:00Z'), hand = all.filter((r) => Date.parse(r.created_time) < cut), own = all.filter((r) => Date.parse(r.created_time) >= cut);
+  console.log(`reels listed: ${all.length}; by hand ${hand.length}, by our app ${own.length}`);
+  const ua = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'accept-language': 'en-US,en;q=0.9' };
+  const seen = async (url) => { try { const r = await fetch(url, { headers: ua, redirect: 'follow' }); const t = await r.text(); return { http: r.status, kb: Math.round(t.length / 1024), video: /\.mp4|playable_url|browser_native|hd_src|sd_src/.test(t), gone: /no longer available|isn't available|unavailable|may have been removed|not available|content_not_found/i.test(t), login: /\/login\//.test(r.url), title: (t.match(/<meta property="og:title" content="([^"]{0,60})/) || [])[1] || (t.match(/<title[^>]*>([^<]{0,60})/) || [])[1] }; } catch (e) { return { err: String(e).slice(0, 80) }; } };
+  for (const [name, list] of [['hand', [hand[0], hand[1], hand.at(-1)]], ['app ', [own[0], own[Math.floor(own.length / 2)], own.at(-3), own.at(-1)]]]) for (const r of list.filter(Boolean)) {
+    const info = await graph(`${r.id}?fields=permalink_url,privacy,post_id,published,from`).catch((e) => ({ err: e.message.slice(0, 160) }));
+    const post = info.post_id ? await graph(`${page}_${info.post_id}?fields=application,privacy,is_published,is_hidden,is_eligible_for_promotion,status_type`).catch((e) => ({ err: e.message.slice(0, 160) })) : null;
+    const url = `https://www.facebook.com/reel/${r.id}`;
+    console.log('see', name, r.created_time.slice(0, 16), 'views', r.views, JSON.stringify({ info, post }));
+    console.log('see', name, '   logged out: embed', JSON.stringify(await seen(`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`)), '| page', JSON.stringify(await seen(url)));
+  }
+}
 if (youtubeReady()) {
   await show('youtube:', () => youtubeChannel());
   await show('youtube videos:', async () => (await recentUploads(50)).map((v) => [v.id, v.snippet.publishedAt, v.statistics?.viewCount, v.statistics?.likeCount, v.contentDetails?.duration, v.contentDetails?.regionRestriction ? 'REGION' : '', v.status.privacyStatus]));
