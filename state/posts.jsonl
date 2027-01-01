@@ -210,3 +210,4 @@
 {"platform":"tiktok","postId":"6b381745bb0f54f22da7423a","key":"3:139","dueAt":"2027-01-02T10:30:00.000Z","slot":"12:30","reciter":"minshawi-murattal","hook":"scene","seconds":16,"special":"scene-mix-1","scene":"peak","look":"pastel","sceneId":"018","open":"soft"}
 {"platform":"tiktok","postId":"6b3817ef85d68a419c6bc274","key":"2:64-2:66","dueAt":"2027-01-02T04:30:00.000Z","slot":"06:30","reciter":"tablawi","hook":"line","seconds":45}
 {"platform":"youtube","postId":"LdXHZ7d4pQ4","key":"2:68-2:68","dueAt":"2027-01-02T10:30:00.000Z","slot":"12:30","reciter":"husary","hook":"line","seconds":34}
+{"platform":"facebook","postId":"1730069815313224","key":"2:68-2:68","dueAt":"2027-01-02T10:30:00.000Z","slot":"12:30","reciter":"husary","hook":"line","seconds":34}
