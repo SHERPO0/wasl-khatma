@@ -36,10 +36,12 @@ async function call(method, url, body) {
   }
 }
 
-/** the channel this permission belongs to: { id, name } (throws when the login no longer works) */
-export async function youtubeChannel() {
+/** the channel this permission belongs to: { id, name } (throws when the login no longer works). One Google account can hold several channels and a
+ *  permission is for one of them only: given the expected id, any other channel is refused, so a video can never land on the wrong one */
+export async function youtubeChannel(expected) {
   const c = (await call('GET', 'channels?part=snippet&mine=true')).items?.[0];
   if (!c) throw new Error('YouTube: this Google account has no channel');
+  if (expected && c.id !== expected) throw new Error(`YouTube: the permission (YT_REFRESH_TOKEN) is for another channel, «${c.snippet.title}»: give it again and choose the right channel`);
   return { id: c.id, name: c.snippet.title };
 }
 

@@ -65,7 +65,7 @@ if (cfg.platforms.youtube?.direct) {
   const missing = process.env.MOCK_BUFFER ? [] : youtubeMissing();
   if (missing.length) console.warn(`youtube: not connected yet (secrets missing: ${missing.join(', ')}), skipped`);
   else {
-    try { const y = process.env.MOCK_BUFFER ? { id: 'mock', name: 'mock' } : await youtubeChannel(); channels.push({ id: `yt:${y.id}`, service: 'youtube', name: `${y.name} (direct)`, direct: true }); }
+    try { const y = process.env.MOCK_BUFFER ? { id: 'mock', name: 'mock' } : await youtubeChannel(cfg.platforms.youtube.channelId); channels.push({ id: `yt:${y.id}`, service: 'youtube', name: `${y.name} (direct)`, direct: true }); }
     catch (e) { ytTrouble = e.message.slice(0, 160); console.error(`youtube: ${ytTrouble}`); }
   }
 }

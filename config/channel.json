@@ -194,6 +194,7 @@
     "youtube": {
       "enabled": true,
       "direct": true,
+      "channelId": "UCZTCWCt5sDq8CjAScfB6iZg",
       "dailyCap": 4,
       "shortsMaxSeconds": 180,
       "chunkMaxSeconds": 55,
