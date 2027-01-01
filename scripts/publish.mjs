@@ -10,6 +10,7 @@ import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
 import { letterCount } from './lib/quran.mjs';
 import { publishReel, reelStatus, deleteReel } from './lib/facebook.mjs';
+import { publishShort, shortStatus, deleteShort, youtubeChannel, youtubeMissing } from './lib/youtube.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { account, enums, inputFields, queryFields, gql, channelPosts, uploadVideo, createPost, deletePost, postStatus, postStatuses, usage } from './lib/buffer.mjs';
@@ -30,7 +31,7 @@ const dry = (cfg.publisher.dryRun || process.env.DRY_RUN === '1');
 const MAX_QUEUE = Number(process.env.MAX_QUEUE) || 8;
 const PASSAGE = (cfg.render?.mode === 'passage');
 // render-at-publish: every post is rendered on the runner, so look only a few hours ahead per run
-const HORIZON_H = Number(process.env.HORIZON_HOURS) || (PASSAGE ? 6 : 12);
+const HORIZON_H = Number(process.env.HORIZON_HOURS) || 14; // posts are on the platforms' own schedules half a day ahead: a few dead hours on GitHub cost nothing
 const DAY = 86400000;
 
 // our platform names ↔ Buffer service names
@@ -56,6 +57,28 @@ const FB = cfg.platforms.facebook || {};
 const FB_TOKEN = process.env.FB_PAGE_TOKEN;
 if (FB.enabled && FB.pageId && FB_TOKEN) channels.push({ id: `fb:${FB.pageId}`, service: 'facebook', name: 'Facebook Page (direct)', direct: true });
 else if (FB.enabled) console.warn('facebook: enabled but FB_PAGE_TOKEN secret or pageId missing — skipped');
+// YouTube: also direct, through Google's own API (Buffer's free plan stopped publishing to YouTube at the end of December 2026).
+// With no working login YouTube is left out of the run, nothing else changes; a login that stopped working turns the run red.
+let ytTrouble = null;
+if (cfg.platforms.youtube?.direct) {
+  for (let i = channels.length - 1; i >= 0; i--) if (channels[i].service === 'youtube') channels.splice(i, 1);
+  const missing = process.env.MOCK_BUFFER ? [] : youtubeMissing();
+  if (missing.length) console.warn(`youtube: not connected yet (secrets missing: ${missing.join(', ')}), skipped`);
+  else {
+    try { const y = process.env.MOCK_BUFFER ? { id: 'mock', name: 'mock' } : await youtubeChannel(); channels.push({ id: `yt:${y.id}`, service: 'youtube', name: `${y.name} (direct)`, direct: true }); }
+    catch (e) { ytTrouble = e.message.slice(0, 160); console.error(`youtube: ${ytTrouble}`); }
+  }
+}
+const DIRECT = new Set(['facebook', ...(cfg.platforms.youtube?.direct ? ['youtube'] : [])]); // platforms Buffer has no part in
+const connected = (platform) => channels.some((c) => c.service === platform);
+/** posts a finished video on a direct platform; returns { id, scheduled } */
+async function publishDirect(platform, file, cap, dueAt) {
+  if (platform === 'youtube') return { id: await publishShort({ file, title: cap.ytTitle, description: clip(cap.full, 4800), tags: cfg.publisher.youtubeTags, dueAt }), scheduled: true };
+  const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file, description: clip(cap.full), dueAt });
+  return { id: r.videoId, scheduled: r.scheduled };
+}
+/** a post's state on a direct platform, or null when it cannot be told */
+const directStatus = async (platform, id) => (!connected(platform) ? null : platform === 'youtube' ? shortStatus(id) : reelStatus(id, FB_TOKEN));
 for (const c of channels) console.log(`channel: ${c.service} · ${c.name} · ${c.id}${c.isLocked ? ' (locked)' : ''}${c.isDisconnected ? ' (disconnected)' : ''}`);
 
 // Read Buffer's live schema for post metadata so field names and enum values always match what the API expects.
@@ -159,7 +182,6 @@ function clip(text, limit) {
 
 // ── Passages ───────────────────────────────────────────────────────────────────────────────────────
 // Every post is a whole passage (مقطع): thematic sections (rukūʿ) split only at ayah ends, ~60–90 s (scripts/lib/passages.mjs).
-// YouTube (Buffer free: 2 posts/day) joins consecutive passages into one Short of ≤178 s, sized so it also ends on time.
 const passages = buildPassages(ayahs, cfg.passages || {});
 const ayahEst = ayahs.map((a) => Math.max(1, letterCount(a.words.join(' '))) * (cfg.passages?.secPerLetter || 0.35) + 0.6);
 const passageAt = new Map(passages.map((p, i) => [p.from, i]));
@@ -372,18 +394,19 @@ const failed = [];   // problems that need a look: the run ends red and GitHub s
 const healed = [];   // problems this run already fixed by itself (scheduled again): only logged
 const paused = new Set();
 const specialTrouble = new Map(); // fixed videos that failed at send time: settled below, once we know if they can go out again
-const removePost = (platform, id) => (platform === 'facebook' ? deleteReel(id, FB_TOKEN) : deletePost(id));
+if (ytTrouble) failed.push(`youtube: ${ytTrouble}`);
+const removePost = (platform, id) => (platform === 'facebook' ? deleteReel(id, FB_TOKEN) : DIRECT.has(platform) ? deleteShort(id) : deletePost(id));
 const isLimit = (msg) => /posting limit|limit of \d+ posts|per 24 hours/i.test(msg || '');
 if (!dry && !process.env.MOCK_BUFFER) {
   const isDue = (x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000;
-  const bufferIds = Object.entries(state.platforms).filter(([p]) => p !== 'facebook').flatMap(([, st]) => st.scheduled.filter(isDue).map((x) => x.postId));
+  const bufferIds = Object.entries(state.platforms).filter(([p]) => !DIRECT.has(p)).flatMap(([, st]) => st.scheduled.filter(isDue).map((x) => x.postId));
   const statuses = await postStatuses(bufferIds); // one request for all of them
   for (const [platform, st] of Object.entries(state.platforms)) {
     if (st.paused && new Date(st.paused.until).getTime() > now) { paused.add(platform); console.warn(`${platform}: paused until ${st.paused.until} (${st.paused.reason})`); continue; }
     delete st.paused;
     const due = st.scheduled.filter((x) => !x.ok && new Date(x.dueAt).getTime() < now - 5 * 60000).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
     for (const x of due) {
-      const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : statuses[x.postId];
+      const p = DIRECT.has(platform) ? await directStatus(platform, x.postId) : statuses[x.postId];
       if (!p) continue;
       if (p.sentAt) x.sentAt = p.sentAt;
       if (p.status === 'sent') { x.ok = true; continue; }
@@ -420,9 +443,9 @@ if (!dry && !process.env.MOCK_BUFFER) {
   // fixed weekly videos: a failed one is only marked, so it can be tried again the same day; the khatma is not touched
   const dueS = (x) => !x.ok && !x.failed && new Date(x.dueAt).getTime() < now - 5 * 60000;
   const all = Object.entries(state.platforms).flatMap(([platform, st]) => [...(st.specials || []), ...(st.scenes || [])].filter(dueS).map((x) => ({ platform, x, scene: (st.scenes || []).includes(x) })));
-  const sStat = all.length ? await postStatuses(all.filter((a) => a.platform !== 'facebook').map((a) => a.x.postId)) : {};
+  const sStat = all.length ? await postStatuses(all.filter((a) => !DIRECT.has(a.platform)).map((a) => a.x.postId)) : {};
   for (const { platform, x, scene } of all) {
-    const p = platform === 'facebook' ? (FB_TOKEN ? await reelStatus(x.postId, FB_TOKEN) : null) : sStat[x.postId];
+    const p = DIRECT.has(platform) ? await directStatus(platform, x.postId) : sStat[x.postId];
     if (p?.sentAt) x.sentAt = p.sentAt;
     if (p?.status === 'sent') x.ok = true;
     else if (p?.status === 'error') {
@@ -439,7 +462,7 @@ if (!dry && !process.env.MOCK_BUFFER) {
 }
 
 // ── Buffer's limits are per rolling 24 hours, not per calendar day ─────────────────────────────────────
-// YouTube on the free plan: 1 Short in any 24 hours (config: platforms.youtube.maxPer24h; 3 on a paid plan). A post that
+// Set per platform with platforms.<name>.maxPer24h (none needs it now that YouTube is posted directly). A post that
 // breaks it is accepted when scheduled and fails when its time comes, so the spacing is checked here, against the
 // channel's real history in Buffer. Buffer forgives a previous post that went out a few minutes late, so the same
 // time every day is fine: times are compared by when posts were due.
@@ -476,6 +499,17 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
   const channel = channels.find((c) => c.service === SERVICE[platform] && !c.isDisconnected);
   if (!channel) { console.warn(`no connected Buffer channel for ${platform}, skipped`); continue; }
   active.push([platform, p, channel, (state.platforms[platform] ??= { next: (cfg.khatma.startFromAyah || 1) - 1, scheduled: [] })]);
+}
+
+// The first run with YouTube connected directly: it joins the others where they are now (the khatma is shared from here on). In the
+// middle of an ayah that is posted in parts it starts at the ayah after it, never with half an ayah.
+{
+  const y = state.platforms.youtube, lead = state.platforms.instagram;
+  if (cfg.platforms.youtube?.direct && active.some(([n]) => n === 'youtube') && y && !y.direct) {
+    if (lead) { y.next = lead.next + (lead.part ? 1 : 0); y.part = 0; y.dayStart = undefined; y.scheduled = (y.scheduled || []).filter((x) => new Date(x.dueAt).getTime() < now); }
+    y.direct = new Date(now).toISOString();
+    console.log(`youtube: connected directly, continues with the others from ${ayahs[y.next]?.key}`);
+  }
 }
 
 // 1) the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)
@@ -580,7 +614,7 @@ for (const job of specialJobs) {
     if (!x.scene) cap.ytTitle = `${x.special.ytTitle} #shorts`.slice(0, 100);
     dueAt = job.dueAt = stillAhead(dueAt);
     let postId;
-    if (platform === 'facebook') postId = (await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt })).videoId;
+    if (DIRECT.has(platform)) postId = (await publishDirect(platform, m.file, cap, dueAt)).id;
     else {
       if (!uploaded.has(x.id)) uploaded.set(x.id, await uploadVideo(m.file, org.id));
       postId = (await createPost({ channelId: channel.id, text: clip(cap.full, platform === 'youtube' ? 4800 : undefined), schedulingType: 'automatic', mode: 'customScheduled', dueAt,
@@ -615,14 +649,14 @@ for (const job of jobs) {
     const cap = chunkCaptions(list, m.reciters?.length > 1 ? { ...cfg, reciter: { ...cfg.reciter, nameOnScreen: `بأصوات: ${m.reciters.join(' · ')}` } } : cfg,
       { reciter: m.reciters?.length === 1 ? m.reciters[0] : null, fromWord: m.fromWord, part: m.part, parts: m.parts });
     job.dueAt = stillAhead(job.dueAt);
-    if (job.platform === 'facebook') {
-      const r = await publishReel({ pageId: FB.pageId, token: FB_TOKEN, file: m.file, description: clip(cap.full), dueAt: job.dueAt });
+    if (DIRECT.has(job.platform)) {
+      const r = await publishDirect(job.platform, m.file, cap, job.dueAt);
       if (m.parts && m.part < m.parts - 1) st.part = m.part + 1; else { st.next = m.indices.at(-1) + 1; st.part = 0; }
-      st.scheduled.push({ key: m.key, dueAt: r.scheduled ? job.dueAt : new Date().toISOString(), postId: r.videoId });
-      ledger(job, m, r.videoId);
+      st.scheduled.push({ key: m.key, dueAt: r.scheduled ? job.dueAt : new Date().toISOString(), postId: r.id });
+      ledger(job, m, r.id);
       fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
-      done.push(`facebook ${m.key} → ${job.dueAt}`);
-      console.log(`  ✔ facebook ${m.key} (${list.length} ayat, ${m.seconds.toFixed(0)}s) ${r.scheduled ? 'scheduled at ' + job.dueAt : 'published now'}`);
+      done.push(`${job.platform} ${m.key} → ${job.dueAt}`);
+      console.log(`  ✔ ${job.platform} ${m.key} (${list.length} ayat, ${m.seconds.toFixed(0)}s) ${r.scheduled ? 'scheduled at ' + job.dueAt : 'published now'}`);
       continue;
     }
     if (!uploaded.has(m.key)) uploaded.set(m.key, await uploadVideo(m.file, org.id));

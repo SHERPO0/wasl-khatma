@@ -1,12 +1,13 @@
 # Heartbeat — the clock of the khatma.
 # GitHub's own cron is best-effort (it can be late by an hour or skip runs entirely), so publishing does not rely on it.
 # This job stays alive ~5.5 h, starts the publisher every 1 h 50 min, then starts a fresh copy of itself.
-# The cron below only revives the chain if it ever breaks. Public repo: Actions minutes are free.
+# The cron below keeps a second copy waiting in line (GitHub runs one at a time), so if the machine of the first one dies, the
+# next takes over at once: on 31 December a dead machine cost 7 hours and three posts. Public repo: Actions minutes are free.
 name: Heartbeat
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7 */6 * * *'
+    - cron: '7 */3 * * *'
 concurrency:
   group: heartbeat
   cancel-in-progress: false

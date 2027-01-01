@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { gql, account, usage } from './lib/buffer.mjs';
 import { loadConfig } from './lib/config.mjs';
+import { recentUploads, youtubeReady } from './lib/youtube.mjs';
 
 const cfg = loadConfig();
 const V = process.env.FB_GRAPH_VERSION || 'v27.0';
@@ -40,6 +41,14 @@ if (token && cfg.platforms.facebook?.pageId) {
       out.facebook.push(row);
     }
   } catch (e) { console.warn('facebook:', e.message.slice(0, 300)); }
+}
+
+// ── YouTube, straight from the channel ──────────────────────────────────────────────────────────
+if (youtubeReady()) {
+  try {
+    out.youtube = (await recentUploads(50)).filter((v) => v.status.privacyStatus === 'public').map((v) => ({ id: v.id, at: v.snippet.publishedAt, views: Number(v.statistics?.viewCount ?? 0), likes: Number(v.statistics?.likeCount ?? 0), comments: Number(v.statistics?.commentCount ?? 0), text: v.snippet.title.slice(0, 60) }));
+    console.log(`youtube: ${out.youtube.length} videos`);
+  } catch (e) { console.warn('youtube:', e.message.slice(0, 200)); }
 }
 
 // ── Buffer: discover what post statistics exist, then read them ─────────────────────────────────

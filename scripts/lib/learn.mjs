@@ -43,6 +43,12 @@ export function chanceBest(options, arms, draws = 4000) {
   return Object.fromEntries(options.map((o) => [o, wins[o] / draws]));
 }
 
+/** the posts around a post's own days: an account's reach moves in steps (TikTok tripled from one day to the next on 24 December), so a post
+ *  ranked against all others mostly tells which week it went out in, not whether its voice, opening or hour was good */
+const SPAN = 4 * 86400000;
+const around = (L, r) => { if (!r.dueAt) return L; const t = Date.parse(r.dueAt), near = L.filter((x) => Math.abs(Date.parse(x.dueAt) - t) <= SPAN); return near.length >= 5 ? near : null; };
+const rank = (L, r, f) => { const N = around(L, r); return N ? pct(N.map(f).filter((v) => v != null).sort((a, b) => a - b), f(r)) : null; };
+
 const pct = (sorted, v) => { let lo = 0, eq = 0; for (const x of sorted) { if (x < v) lo++; else if (x === v) eq++; } return (lo + eq / 2) / sorted.length; };
 
 /**
@@ -59,10 +65,10 @@ export function learnScenes(rows) {
   for (const platform of new Set(rows.map((r) => r.platform))) {
     const L = rows.filter((r) => r.platform === platform && r.views != null);
     if (L.length < 5) continue;
-    const views = L.map((r) => r.views).sort((a, b) => a - b), eng = (r) => (r.views ? ((r.reactions || 0) + 2 * (r.comments || 0) + 3 * (r.shares || 0)) / r.views : 0), engs = L.map(eng).sort((a, b) => a - b);
+    const eng = (r) => (r.views ? ((r.reactions || 0) + 2 * (r.comments || 0) + 3 * (r.shares || 0)) / r.views : 0);
     const stay = (r) => (r.watch > 0 ? r.watch / r.seconds : null), stays = L.map(stay).filter((x) => x != null).sort((a, b) => a - b);
     for (const r of L) {
-      const parts = [pct(views, r.views), pct(engs, eng(r)), ...(stay(r) != null && stays.length >= 5 ? [pct(stays, stay(r))] : [])], v = parts.reduce((a, b) => a + b, 0) / parts.length;
+      const parts = [rank(L, r, (x) => x.views), rank(L, r, eng), ...(stay(r) != null && stays.length >= 5 ? [rank(L, r, stay)] : [])].filter((x) => x != null), v = !parts.length ? null : parts.reduce((a, b) => a + b, 0) / parts.length;
       add(factors.scene, r.scene, v); add(factors.look, r.look, v);
     }
   }
@@ -75,18 +81,16 @@ export function learn(rows) {
   for (const platform of new Set(rows.map((r) => r.platform))) {
     const all = rows.filter((r) => r.platform === platform);
     const known = all.filter((r) => r.views != null);
-    const views = known.map((r) => r.views).sort((a, b) => a - b);
     const slots = (factors.slot[platform] = {});
-    if (known.length >= 5) for (const r of known) add(slots, r.slot, pct(views, r.views));
+    if (known.length >= 5) for (const r of known) add(slots, r.slot, rank(known, r, (x) => x.views));
     const seen = known.filter((r) => r.views >= MIN_VIEWS);
     if (seen.length < 5) continue; // too few to rank against each other
     const stay = seen.filter((r) => r.watch > 0).map((r) => r.watch).sort((a, b) => a - b); // seconds: posts differ in length far more than people's patience does
     const eng = (r) => ((r.reactions || 0) + 2 * (r.comments || 0) + 3 * (r.shares || 0)) / r.views;
-    const engs = seen.map(eng).sort((a, b) => a - b);
     for (const r of seen) {
-      const s = r.watch > 0 && stay.length >= 5 ? pct(stay, r.watch) : null;
+      const s = r.watch > 0 && stay.length >= 5 ? rank(seen.filter((x) => x.watch > 0), r, (x) => x.watch) : null, e = rank(seen, r, eng);
       add(factors.hook, r.hook, s);
-      add(factors.reciter, r.reciter, s == null ? pct(engs, eng(r)) : (s + pct(engs, eng(r))) / 2);
+      add(factors.reciter, r.reciter, e == null ? s : s == null ? e : (s + e) / 2);
     }
   }
   return factors;

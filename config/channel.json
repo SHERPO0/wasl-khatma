@@ -192,15 +192,21 @@
     },
     "youtube": {
       "enabled": true,
-      "dailyCap": 1,
+      "direct": true,
+      "dailyCap": 4,
       "shortsMaxSeconds": 180,
-      "times": [
-        "16:05"
-      ],
-      "note": "Every YouTube Short stays under 1 minute: YouTube blocks worldwide any Short over 1 minute that carries a Content ID claim (the Minshawi recording is claimed by Injaz Digital); under a minute the claim only takes the revenue. Passages are split at ayah ends into ≤55 s pieces; ayat longer than that are cut at the reciter's pauses into parts. Buffer free plan: 1 Short in any 24 hours (rolling, not per calendar day; 3 on a paid plan), so every YouTube post goes out at the same time of day.",
       "chunkMaxSeconds": 55,
       "underMinute": true,
-      "maxPer24h": 1
+      "slotPool": [
+        "06:30",
+        "09:30",
+        "12:30",
+        "15:30",
+        "18:00",
+        "20:30",
+        "22:30"
+      ],
+      "note": "Same videos and rhythm as the other platforms, posted directly through the YouTube Data API (secrets YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN): Buffer's free plan stopped publishing to YouTube at the end of December 2026. Every Short stays under 1 minute: YouTube blocks worldwide any Short over 1 minute that carries a Content ID claim (the Minshawi recording is claimed by Injaz Digital); under a minute the claim only takes the revenue."
     },
     "facebook": {
       "enabled": true,
@@ -222,7 +228,7 @@
   "publisher": {
     "provider": "buffer",
     "dryRun": false,
-    "note": "Buffer free plan: Instagram + TikTok + YouTube. Facebook gets the reels through Instagram's own 'share to Facebook' setting.",
+    "note": "Buffer free plan: Instagram + TikTok. Facebook goes through Meta's Reels API and YouTube through Google's, both directly.",
     "coverAtSeconds": 3,
     "youtubeTags": [
       "قرآن",
@@ -366,7 +372,7 @@
   },
   "specials": {
     "enabled": true,
-    "note": "Weekly fixed videos. weekday: 0 Sunday … 4 Thursday, 5 Friday. They replace that day's khatma posts one for one (dailyCap stays) and do not move the khatma. until: last moment a missed one may still go out (\"04:00+1\" = next day). youtube: Buffer free takes 1 Short per rolling 24 hours, so only this post, at the usual daily time (\"daily\"): an evening post on Thursday would block Friday before Maghrib. voice: offset in the weekly reciter rotation.",
+    "note": "Weekly fixed videos. weekday: 0 Sunday … 4 Thursday, 5 Friday. They replace that day's khatma posts one for one (dailyCap stays) and do not move the khatma. until: last moment a missed one may still go out (\"04:00+1\" = next day). voice: offset in the weekly reciter rotation.",
     "items": [
       {
         "id": "salawat",
@@ -380,10 +386,6 @@
             "time": "20:30"
           }
         ],
-        "youtube": {
-          "post": 0,
-          "time": "daily"
-        },
         "ytTitle": "إن الله وملائكته يصلون على النبي ﷺ | سورة الأحزاب ٥٦",
         "leadLines": [
           "ليلة الجمعة… أكثروا من الصلاة على النبي ﷺ 🤍",
@@ -416,10 +418,6 @@
             "time": "15:00"
           }
         ],
-        "youtube": {
-          "post": 0,
-          "time": "daily"
-        },
         "ytTitle": "أوائل سورة الكهف | جمعة مباركة",
         "leadLines": [
           "جمعة مباركة 🤍 أوائل سورة الكهف",

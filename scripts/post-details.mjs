@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { gql, account, dailyLimits } from './lib/buffer.mjs';
 import { reelStatus } from './lib/facebook.mjs';
+import { recentUploads, youtubeReady, youtubeChannel } from './lib/youtube.mjs';
 
 const asked = (process.argv[2] || '').split(',').map((x) => x.trim()).filter((x) => /^(youtube|tiktok|instagram|facebook)$/.test(x));
 const services = asked.length ? asked : ['youtube', 'tiktok', 'instagram', 'facebook'];
@@ -15,6 +16,11 @@ for (const service of services) {
   if (service === 'facebook') { // posted directly through Meta: Buffer does not know these
     const st = JSON.parse(fs.readFileSync('state/publish.json', 'utf8')).platforms.facebook;
     for (const x of [...(st.scheduled || []), ...(st.specials || [])].sort((a, b) => b.dueAt.localeCompare(a.dueAt)).slice(0, 8)) console.log('facebook ' + JSON.stringify({ key: x.id || x.key, dueAt: x.dueAt, ...(await reelStatus(x.postId, process.env.FB_PAGE_TOKEN)), link: `https://www.facebook.com/reel/${x.postId}` }));
+    continue;
+  }
+  if (service === 'youtube' && youtubeReady()) { // posted directly through Google
+    console.log('youtube channel ' + JSON.stringify(await youtubeChannel()));
+    for (const v of await recentUploads(15, 'snippet,status,statistics,contentDetails,fileDetails')) console.log('youtube ' + JSON.stringify({ id: v.id, title: v.snippet.title.slice(0, 60), at: v.snippet.publishedAt, ...v.status, views: v.statistics?.viewCount, len: v.contentDetails?.duration, file: v.fileDetails?.fileName, ms: v.fileDetails?.durationMs }));
     continue;
   }
   const ch = channels.find((c) => c.service === service);

@@ -16,6 +16,7 @@ const seen = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').split('\n').filte
 const have = new Set(seen.map((r) => `${r.k}|${r.t}`)), add = [];
 const keep = (k, t, m) => { const p = byId.get(k); if (!p || !t || have.has(`${k}|${t}`) || t < Date.parse(p.dueAt)) return; have.add(`${k}|${t}`); add.push({ k, t, ...m }); };
 for (const r of a.facebook || []) keep(`facebook|${r.id}`, at, { v: r.blue_reels_play_count ?? r.views ?? null });
+for (const r of a.youtube || []) keep(`youtube|${r.id}`, at, { v: r.views, r: r.likes, c: r.comments });
 for (const [s, rows] of Object.entries(a.buffer || {})) if (Array.isArray(rows) && s !== 'postFields') for (const r of rows) {
   const m = Object.fromEntries((r.metrics || []).map((x) => [x.type, x.value])), signs = (m.averageTimeWatched || 0) + (m.reactions || 0) + (m.shares || 0) + (m.comments || 0);
   if (r.metricsUpdatedAt) keep(`${s}|${r.id}`, Date.parse(r.metricsUpdatedAt), { v: m.views == null || (m.views === 0 && signs > 0) ? null : m.views, r: m.reactions || 0, c: m.comments || 0, s: m.shares || 0, w: m.averageTimeWatched || 0 });
@@ -38,25 +39,28 @@ const mean = (x) => (x.length ? x.reduce((s, v) => s + v, 0) / x.length : null),
 /** chance that a random post of A did better than a random post of B (ties count half): 50% = no difference */
 const beats = (A, B) => (A.length && B.length ? A.reduce((s, x) => s + B.reduce((z, y) => z + (x > y ? 1 : x === y ? 0.5 : 0), 0), 0) / (A.length * B.length) : null);
 
-const from = Date.parse(c.from), DAYS = 6, AGE = 24;
+// The fair comparison: the khatma's posts of the DAYS right before the trial and right after it. Older days do not count: the accounts'
+// reach itself changed (TikTok went from ~120 to ~350 views a post on 24 December, before the trial), which has nothing to do with the videos.
+const from = Date.parse(c.from), to = Date.parse(c.until), DAYS = Math.max(3, Math.round((to - from) / (24 * H))), AGE = 24;
+const SIDES = { youtube: 30 }; // one post a day or less: a wider window, or there is nothing to compare with
 const NAME = { instagram: 'إنستجرام', tiktok: 'تيك توك', facebook: 'فيسبوك', youtube: 'يوتيوب' };
 const rows = [], detail = [];
 for (const p of c.platforms) {
   const pick = (g) => ledger.filter((x) => x.platform === p && g(x)).map((x) => ({ ...x, k: `${p}|${x.postId}` }));
-  const S = pick((x) => x.scene), K = pick((x) => !x.special && Date.parse(x.dueAt) < from && Date.parse(x.dueAt) > from - DAYS * 24 * H);
+  const S = pick((x) => x.scene), W = (SIDES[p] || DAYS) * 24 * H, K = pick((x) => { const t = Date.parse(x.dueAt); return !x.special && ((t < from && t > from - W) || (t >= to && t < to + W)); });
   const val = (L) => L.map((x) => viewsAt(x.k, AGE)).filter((v) => v != null), sv = val(S), kv = val(K);
   const last = (x) => (read.get(x.k) || []).at(-1), stay = (L) => L.map((x) => [last(x), x]).filter(([m]) => m?.w > 0).map(([m, x]) => m.w), full = (L) => L.map((x) => [last(x), x]).filter(([m]) => m?.w > 0).map(([m, x]) => (100 * m.w) / x.seconds);
-  const act = (L) => L.map(last).filter(Boolean).reduce((s, m) => s + (m.r || 0) + (m.c || 0) + (m.s || 0), 0);
-  rows.push(`| ${NAME[p]} | ${sv.length} / ${kv.length} | **${f(med(sv))}** / ${f(med(kv))} | ${f(mean(sv), 1)} / ${f(mean(kv), 1)} | ${sv.length && kv.length ? `${f(100 * beats(sv, kv))}٪` : '—'} | ${f(med(full(S)))}٪ / ${f(med(full(K)))}٪ | ${act(S)} / ${act(K)} |`);
+  const sum = (L, k) => L.map(last).filter(Boolean).reduce((s, m) => s + (m[k] || 0), 0), likes = (L) => (sum(L, 'v') ? f((100 * sum(L, 'r')) / sum(L, 'v')) : '—'), shares = (L) => (L.length ? f(sum(L, 's') / L.length, 1) : '—');
+  rows.push(`| ${NAME[p]} | ${sv.length} / ${kv.length} | **${f(med(sv))}** / ${f(med(kv))} | ${f(mean(sv), 1)} / ${f(mean(kv), 1)} | ${sv.length && kv.length ? `${f(100 * beats(sv, kv))}٪` : '—'} | ${f(med(stay(S)), 1)} / ${f(med(stay(K)), 1)} | ${f(med(full(S)))}٪ / ${f(med(full(K)))}٪ | ${likes(S)} / ${likes(K)} | ${shares(S)} / ${shares(K)} |`);
   for (const x of S) detail.push({ ...x, v: viewsAt(x.k, AGE) ?? last(x)?.v ?? null, w: last(x)?.w ? (100 * last(x).w) / x.seconds : null });
 }
 const one = new Map(); for (const d of detail) { const o = one.get(d.sceneId) || one.set(d.sceneId, { key: d.key, scene: d.scene, look: d.look, reciter: d.reciter, v: {}, w: [] }).get(d.sceneId); o.v[d.platform] = d.v; if (d.w) o.w.push(d.w); }
 const md = `# تجربة الاتجاه الجديد: المشهد ضد مقاطع الختمة
 
-آخر قراءة: ${a.at.slice(0, 16).replace('T', ' ')} UTC · كل المشاهدات عند عمر ${AGE} ساعة للبوست، والختمة = بوستات آخر ${DAYS} أيام قبل التجربة. كل خانة: **المشهد** / الختمة.
+آخر قراءة: ${a.at.slice(0, 16).replace('T', ' ')} UTC · كل المشاهدات عند عمر ${AGE} ساعة للبوست، والختمة = بوستات الـ ${DAYS} أيام اللي قبل التجربة والـ ${DAYS} اللي بعدها (يوتيوب: كل اللي نزل، عشان بوستاته قليلة). كل خانة: **المشهد** / الختمة.
 
-| المنصة | عدد البوستات | وسيط المشاهدات | المتوسط | فرصة إن المشهد يكسب | كمّلوا من الفيديو | تفاعل |
-|---|---|---|---|---|---|---|
+| المنصة | عدد البوستات | وسيط المشاهدات | المتوسط | فرصة إن المشهد يكسب | ثواني مشاهدة | كمّلوا من الفيديو | لايك لكل ١٠٠ مشاهدة | شير للبوست |
+|---|---|---|---|---|---|---|---|---|
 ${rows.join('\n')}
 
 («فرصة إن المشهد يكسب»: لو خدنا بوست عشوائي من كل نوع؛ ٥٠٪ = مفيش فرق.)
