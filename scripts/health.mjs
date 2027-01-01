@@ -32,13 +32,15 @@ if (token) {
   const spread = (list, n) => list.filter((_, k) => k % Math.max(1, Math.floor(list.length / n)) === 0).slice(0, n);
   const tally = {};
   for (const [name, list] of [['hand', hand], ['app ', [...spread(own, 16), ...own.slice(-2)]]]) for (const r of list) {
-    const post = await graph(`${r.id}?fields=post_id`).then((v) => graph(`${page}_${v.post_id}?fields=application,is_eligible_for_promotion`)).catch((e) => ({ err: e.message.slice(0, 100) }));
+    let embeddable = null;
+    const post = await graph(`${r.id}?fields=post_id,embeddable,embed_html`).then((v) => { embeddable = `${v.embeddable}/${v.embed_html ? 'html' : '-'}`; return graph(`${page}_${v.post_id}?fields=application,is_eligible_for_promotion`); }).catch((e) => ({ err: e.message.slice(0, 100) }));
     const url = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(`https://www.facebook.com/reel/${r.id}`)}&show_text=false`;
     const t = await fetch(url, { headers: ua }).then((x) => x.text()).catch((e) => `error ${e}`);
     const open = /playable_url|browser_native|hd_src|sd_src|\.mp4/.test(t);
     const words = t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 130);
     (tally[name] ??= []).push(open);
-    console.log('see', name, r.created_time.slice(0, 16), `views ${r.views}`, `app=${post.application?.name || '-'}`, `promo=${post.is_eligible_for_promotion}`, open ? 'PUBLIC' : 'hidden', `| ${words}`);
+    const w = await fetch(`https://www.facebook.com/watch/?v=${r.id}`, { headers: { ...ua, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1' } }).then(async (x) => { const y = await x.text(); return `${x.status} ${Math.round(y.length / 1024)}KB ${/login/.test(x.url) ? 'login' : ''} og=${((y.match(/<meta property="og:(?:title|description)" content="([^"]{0,50})/) || [])[1] || '-')} play=${/playable_url|browser_native|progressive_url/.test(y)}`; }).catch((e) => `err ${String(e).slice(0, 60)}`);
+    console.log('see', name, r.created_time.slice(0, 16), `views ${r.views}`, `watch page: ${w} |`, `app=${post.application?.name || '-'}`, `promo=${post.is_eligible_for_promotion}`, `embeddable=${embeddable}`, open ? 'PUBLIC' : 'hidden', `| ${words}`);
   }
   for (const [k, v] of Object.entries(tally)) console.log('see total', k, `${v.filter(Boolean).length} of ${v.length} can be seen without signing in`);
 }
@@ -46,14 +48,16 @@ if (process.env.BUFFER_API_KEY) {
   // are the Instagram and TikTok posts there for someone who is not signed in? (posts with views against posts without)
   const { gql, account } = await import('./lib/buffer.mjs');
   const { org, channels } = await account();
-  for (const service of ['instagram', 'tiktok']) {
+  const t = (await gql('query($n: String!) { __type(name: $n) { fields { name args { name } type { kind name ofType { kind name } } } } }', { n: 'Channel' })).__type;
+  console.log('open channel fields', (t?.fields || []).map((f) => `${f.name}:${f.type.name || f.type.ofType?.name}`).join(' '));
+  for (const service of ['tiktok']) {
     const ch = channels.find((c) => c.service === service); if (!ch) continue;
     const d = await gql('query($input: PostsInput!) { posts(input: $input, first: 50) { edges { node { id sentAt externalLink metrics { type value } } } } }', { input: { organizationId: org.id, filter: { channelIds: [ch.id], status: ['sent'] } } }).catch((e) => { console.log(service, '✖', e.message.slice(0, 200)); return null; });
     const rows = (d?.posts.edges || []).map((e) => e.node).map((n) => ({ ...n, views: (n.metrics || []).find((m) => m.type === 'views')?.value ?? null }));
     const some = service === 'instagram' ? [...rows.filter((r) => r.views > 5), ...rows.filter((r) => !(r.views > 5)).filter((_, i) => i % 5 === 0)] : rows.slice(0, 14);
     for (const r of some) {
       let out;
-      if (service === 'tiktok') out = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(r.externalLink)}`).then(async (x) => ({ http: x.status, t: (await x.text()).slice(0, 90) })).catch((e) => ({ err: String(e).slice(0, 80) }));
+      if (service === 'tiktok') out = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(r.externalLink.replace('//tiktok.com', '//www.tiktok.com'))}`).then(async (x) => ({ http: x.status, t: (await x.text()).slice(0, 60) })).catch((e) => ({ err: String(e).slice(0, 80) }));
       else out = await fetch(`${r.externalLink.replace(/\/?$/, '/')}embed/captioned/`, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' } }).then(async (x) => { const t = await x.text(); return { http: x.status, kb: Math.round(t.length / 1024), video: /video_url|\.mp4/.test(t), broken: /may be broken|removed|unavailable/i.test(t), words: t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
       console.log('open', service, r.sentAt.slice(0, 16), `views ${r.views}`, r.externalLink, JSON.stringify(out));
     }
