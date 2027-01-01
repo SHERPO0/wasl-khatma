@@ -13,7 +13,8 @@
     "plan": "node scripts/plan.mjs",
     "preview": "remotion studio src/index.ts",
     "sample": "node scripts/sample.mjs",
-    "daily": "node scripts/run-daily.mjs"
+    "daily": "node scripts/run-daily.mjs",
+    "check:learning": "node scripts/check-learning.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.2",
