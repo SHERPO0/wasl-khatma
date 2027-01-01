@@ -10,7 +10,7 @@ on:
       mode:
         description: 'check = verify key and channels · run = normal top-up · status = what Buffer says about scheduled posts · reset = clear queued posts and reopen'
         type: choice
-        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, special-check, cut-check, orphans, details, rehearse]
+        options: [check, run, status, reset, fb-now, requeue, analytics, preview, sound-review, hook-review, hook-check, special-check, cut-check, orphans, details, rehearse, health]
         default: check
       test_count:
         description: 'reset: how many ayat the opening video covers'
@@ -91,6 +91,7 @@ jobs:
             orphans) node scripts/orphans.mjs "${{ inputs.range }}" ;;
             rehearse) DRY_RUN=1 HORIZON_HOURS=28 node scripts/publish.mjs && node scripts/check-scenes.mjs ;;   # what the next day will post, and whether every file is there; posts nothing
             details) node scripts/post-details.mjs "${{ inputs.range }}" ;;
+            health) node scripts/health.mjs ;;   # read-only: followers, rights matches, which numbers can be read
             special-check) SPECIALS_PREVIEW=1 node scripts/check-specials.mjs ;;
             hook-check) node scripts/check-openings.mjs ;;
             cut-check) HQ_AUDIO=0 node scripts/check-cuts.mjs ;;
