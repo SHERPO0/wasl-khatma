@@ -189,3 +189,6 @@
 {"platform":"tiktok","postId":"6b367efc2d966fc1e3461693","key":"2:61#3/3","dueAt":"2026-12-31T20:30:00.000Z","slot":"22:30","reciter":"husary","hook":"line","seconds":29}
 {"platform":"facebook","postId":"30117449321223877","key":"2:62-2:63","dueAt":"2026-12-31T20:30:00.000Z","slot":"22:30","reciter":"minshawi-murattal","hook":"line","seconds":55}
 {"platform":"instagram","postId":"6b36e207392b2fb2d366894e","key":"2:62-2:63","dueAt":"2027-01-01T04:30:00.000Z","slot":"06:30","reciter":"minshawi-murattal","hook":"line","seconds":55}
+{"platform":"instagram","postId":"6b36f6e2d72e614d39ef273a","key":"18:1-18:3","dueAt":"2027-01-01T06:00:00.000Z","slot":"08:00","reciter":"abdulbasit-murattal","hook":"line","seconds":44,"special":"kahf"}
+{"platform":"tiktok","postId":"6b36f6e31ce30ac4b7c3a3e8","key":"18:1-18:3","dueAt":"2027-01-01T06:00:00.000Z","slot":"08:00","reciter":"abdulbasit-murattal","hook":"line","seconds":44,"special":"kahf"}
+{"platform":"facebook","postId":"1655196429243196","key":"18:1-18:3","dueAt":"2027-01-01T06:00:00.000Z","slot":"08:00","reciter":"abdulbasit-murattal","hook":"line","seconds":44,"special":"kahf"}
