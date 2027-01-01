@@ -9,7 +9,7 @@ import { zonedToUtcIso, todayIn } from './lib/plan.mjs';
 import { chunkCaptions } from './lib/content.mjs';
 import { buildPassages } from './lib/passages.mjs';
 import { letterCount } from './lib/quran.mjs';
-import { publishReel, reelStatus, deleteReel, reelsPublic } from './lib/facebook.mjs';
+import { publishReel, reelStatus, deleteReel, reelsPublic, accessUntil } from './lib/facebook.mjs';
 import { publishShort, shortStatus, deleteShort, youtubeChannel, youtubeMissing } from './lib/youtube.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -525,6 +525,14 @@ if (!dry && !process.env.MOCK_BUFFER && active.some(([n]) => n === 'facebook') &
   if (seen === null) console.warn('facebook: could not tell today whether visitors see our reels');
 } else if (process.env.FB_HIDDEN) hidden.add('facebook'); // rehearsal
 if (hidden.has('facebook')) console.warn('facebook: NOBODY BUT THE ADMIN CAN SEE OUR REELS: the Meta app «wasl publisher» is not live yet (developers.facebook.com → the app → Publish). One video a day until then.');
+// Meta's permission has an end date of its own (90 days after it was given): said once a day in its last ten days, while there is time to renew it
+if (!dry && !process.env.MOCK_BUFFER && active.some(([n]) => n === 'facebook')) {
+  const st = state.platforms.facebook;
+  if (st.keyChecked !== today) {
+    const until = await accessUntil(FB_TOKEN); st.keyChecked = today;
+    if (until && until - now < 10 * DAY) failed.push(`facebook: the access given to «wasl publisher» ends on ${new Date(until).toISOString().slice(0, 10)}: make a new FB_PAGE_TOKEN before that`);
+  }
+}
 const capOf = (platform) => (hidden.has(platform) ? 1 : cfg.platforms[platform].dailyCap);
 
 // 1) the fixed weekly videos due in this window (yesterday's too: Thursday night runs past midnight)

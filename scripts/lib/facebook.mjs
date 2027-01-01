@@ -70,6 +70,11 @@ export async function reelViews(pageId, token, limit = 100) {
   return out;
 }
 
+/** when the permission behind the key stops working (ms), or null when Meta gives no date */
+export async function accessUntil(token) {
+  try { const d = (await call('GET', `${GRAPH}/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(token)}`)).data; const t = [d.expires_at, d.data_access_expires_at].filter((x) => x > 0); return t.length ? Math.min(...t) * 1000 : null; } catch { return null; }
+}
+
 // ── can people see them? ───────────────────────────────────────────────────────────────────────────
 // What a Meta app posts while it is in «Development» mode is shown to nobody but the people who run the app, and the API still says
 // «published». From 16 December to 1 January 119 reels went out like that. So now and then the newest one is opened the way a visitor who is not
