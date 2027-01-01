@@ -517,7 +517,7 @@ for (const [platform, p] of Object.entries(cfg.platforms)) {
 // Facebook: is what we post shown to people? A Meta app in «Development» mode posts for its own admin only (lib/facebook.mjs). Until it is live one
 // khatma video a day goes out, just to notice the moment it changes; the scene videos and the other times wait, or they would be spent on nobody.
 const hidden = new Set();
-if (!dry && !process.env.MOCK_BUFFER && active.some(([n]) => n === 'facebook') && FB.publicControl) {
+if (!process.env.MOCK_BUFFER && active.some(([n]) => n === 'facebook') && FB.publicControl) {
   const st = state.platforms.facebook, out = [...st.scheduled, ...(st.specials || []), ...(st.scenes || [])].filter((x) => x.ok).sort((a, b) => b.dueAt.localeCompare(a.dueAt)).slice(0, 2);
   const seen = await reelsPublic(out.map((x) => x.postId), FB.publicControl);
   if (seen === true && !st.publicSince) { st.publicSince = new Date(now).toISOString(); console.log('facebook: visitors can see our reels now, back to the full rhythm'); }
