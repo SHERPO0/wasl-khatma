@@ -100,3 +100,5 @@ npm run preview        # Remotion Studio
 - لقطات المشاهد: [Pexels](https://www.pexels.com/license/) (الرابط الأصلي لكل لقطة في `data/scenes/scenes.json`)، ولقطة فيديو الضحى من Envato برخصتها. اللقطات الخام مشفّرة ومش منشورة.
 - Remotion: مجاني للأفراد والشركات اللي فيها 3 أشخاص أو أقل.
 - أرشيف التصميم الأول (فيديو لكل آية) في [Releases](https://github.com/SHERPO0/wasl-khatma/releases).
+
+[سياسة الخصوصية](PRIVACY.md) · [شروط الاستخدام](TERMS.md)
