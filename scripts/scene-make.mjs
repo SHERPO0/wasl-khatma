@@ -26,11 +26,11 @@ const bare = (s) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0
 const LEARN = readLearning().factors || {};
 const MAX_S = 24; // seconds of recitation
 
-/** how many finished videos some platform has not posted yet */
+/** how many finished videos the platform that is furthest ahead still has: one that is behind (YouTube) must not pass its backlog for stock */
 function waiting() {
   const st = JSON.parse(fs.readFileSync('state/publish.json', 'utf8')).platforms, on = (cfg.campaign?.platforms || []).filter((p) => cfg.platforms[p]?.enabled && !cfg.platforms[p].maxPer24h);
   const used = (p, id) => (st[p]?.scenes || []).some((x) => x.id === id && !x.failed);
-  return cat.items.filter((s) => onShelf(s) && on.some((p) => !used(p, s.id))).length;
+  return Math.min(...on.map((p) => cat.items.filter((s) => onShelf(s) && !used(p, s.id)).length));
 }
 
 // ── choosing ───────────────────────────────────────────────────────────────────────────────────────
