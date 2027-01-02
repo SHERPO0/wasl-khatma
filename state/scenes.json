@@ -463,6 +463,28 @@
    "lead": "لحظة يتنفّس فيها الصباح 🌅",
    "made": "2027-01-01T19:28",
    "run": "53187461412"
+  },
+  {
+   "id": "023",
+   "file": "023-55-6-acacia-moon.mp4",
+   "ayah": "55-6",
+   "range": "55:6",
+   "ayat": [
+    "55:6"
+   ],
+   "from": 0,
+   "to": 2,
+   "mood": "night",
+   "reciter": "tablawi",
+   "scene": "acacia",
+   "look": "moon",
+   "open": "quick",
+   "seconds": 7.57,
+   "cover": 7.17,
+   "contrast": 0.68,
+   "lead": "حتى النجم والشجر… 🌿",
+   "made": "2027-01-02T14:43",
+   "run": "53312194123"
   }
  ]
 }
