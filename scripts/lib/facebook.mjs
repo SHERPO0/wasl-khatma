@@ -81,7 +81,7 @@ export async function accessUntil(token) {
 // signed in would: its page has the video or it has not.
 const VISITOR = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'accept-language': 'en-US,en;q=0.9',
   'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1' };
-async function visitorSees(videoId) {
+export async function visitorSees(videoId) {
   try {
     const r = await fetch(`https://www.facebook.com/watch/?v=${videoId}`, { headers: VISITOR, signal: AbortSignal.timeout(20000) }), t = await r.text();
     if (!r.ok || /\/login/.test(r.url)) return null;

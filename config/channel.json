@@ -431,11 +431,11 @@
           },
           {
             "range": "18:4-18:6",
-            "time": "08:00"
+            "time": "11:00"
           },
           {
             "range": "18:7-18:10",
-            "time": "08:00"
+            "time": "15:00"
           }
         ],
         "ytTitle": "أوائل سورة الكهف | جمعة مباركة",
@@ -451,8 +451,10 @@
           "#يوم_الجمعة",
           "#تلاوة"
         ],
-        "rotate": true,
-        "note": "One video each Friday morning before the prayer, the three parts take turns by week (rotate). Three in one day did badly on 25 December: 55, 53 and 0 views on TikTok where every other post of that week got about 350, and the weakest video of its week on YouTube. To go back to all three: remove rotate and give them their own times (08:00, 11:00, 15:00)."
+        "rotate": [
+          "instagram"
+        ],
+        "note": "The three parts every Friday at 08:00, 11:00 and 15:00. Instagram takes one video a day in all, so there the parts take turns by week (rotate). On 1 January 2027 they were cut to one a week everywhere, on the strength of one weak Friday (25 December: 55, 53 and 0 views on TikTok); the numbers of 1 January then came in at 347, 363 and 278, the same as any other post, so the three came back the next morning."
       }
     ]
   },

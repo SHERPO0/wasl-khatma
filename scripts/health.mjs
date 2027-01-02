@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { loadConfig } from './lib/config.mjs';
 import { account, gql } from './lib/buffer.mjs';
 import { youtubeReady, youtubeChannel, recentUploads } from './lib/youtube.mjs';
-import { reelsPublic, reelViews } from './lib/facebook.mjs';
+import { reelsPublic, reelViews, visitorSees } from './lib/facebook.mjs';
 
 const cfg = loadConfig(), token = process.env.FB_PAGE_TOKEN, fb = cfg.platforms.facebook;
 const show = async (label, f) => { try { console.log(label, JSON.stringify(await f())); } catch (e) { console.log(label, '✖', String(e.message).slice(0, 260)); } };
@@ -17,6 +17,7 @@ if (token) {
   await show('facebook, the newest five:', async () => (await reelViews(fb.pageId, token, 5)).map((r) => [r.at, r.views, r.likes, r.comments]));
   const out = ['scheduled', 'specials', 'scenes'].flatMap((k) => state.facebook[k] || []).filter((x) => x.ok).sort((a, b) => b.dueAt.localeCompare(a.dueAt)).slice(0, 3);
   await show('facebook, can a visitor see what we post?', async () => ({ true: 'yes', false: 'NO: the Meta app is not live', null: 'could not be told' })[await reelsPublic(out.map((x) => x.postId), fb.publicControl)]);
+  await show('facebook, older reels a visitor can see:', async () => { const old = (await reelViews(fb.pageId, token, 200)).slice(5), some = old.filter((_, i) => i % Math.ceil(old.length / 15) === 0), seen = await Promise.all(some.map((r) => visitorSees(r.id))); return `${seen.filter((x) => x === true).length} of ${some.length}`; });
 }
 if (youtubeReady()) {
   await show('youtube:', () => youtubeChannel(cfg.platforms.youtube.channelId));

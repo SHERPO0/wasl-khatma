@@ -19,13 +19,13 @@ export function specialsOn(cfg, date, platform) {
   for (const s of cfg.specials?.items || []) {
     if (s.enabled === false || (s.date ? s.date !== date : s.weekday !== weekday)) continue;
     // youtube: { post: 0, time: "daily" } — a platform that takes one video per 24 hours gets this one, at its usual daily time
-    const only = s[platform];
+    const only = s[platform], turns = s.rotate?.includes(platform); // rotate: [platforms] that take one part a week, the parts in turn (the others take them all)
     s.posts.forEach((p, k) => {
-      if (only ? only.post !== k : s.rotate && weekOf(date) % s.posts.length !== k) return; // rotate: one part a week, the parts take turns
+      if (only ? only.post !== k : turns && weekOf(date) % s.posts.length !== k) return;
       const time = only ? (only.time === 'daily' ? cfg.platforms[platform].times[0] : only.time) : p.time;
       const [untilTime, plus] = s.until.split('+'); // "04:00+1" = 4 am the next day
       const until = zonedToUtcIso(addDays(date, plus ? Number(plus) : 0), untilTime, tz);
-      out.push({ id: `${s.id}-${date}-${k + 1}`, special: s, post: p, k, date, time, single: Boolean(only || s.rotate) || s.posts.length === 1, dueAt: zonedToUtcIso(date, time, tz), until });
+      out.push({ id: `${s.id}-${date}-${k + 1}`, special: s, post: p, k, date, time, single: Boolean(only || turns) || s.posts.length === 1, dueAt: zonedToUtcIso(date, time, tz), until });
     });
   }
   return out;
