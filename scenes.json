@@ -1,0 +1,490 @@
+{
+ "items": [
+  {
+   "id": "001",
+   "file": "scene-duha-5.mp4",
+   "range": "93:5",
+   "ayat": [
+    "93:5"
+   ],
+   "from": 0,
+   "to": 3,
+   "reciter": "minshawi-murattal",
+   "scene": "climber",
+   "look": "dawn",
+   "seconds": 8.3,
+   "cover": 7.2,
+   "lead": "تابع النور الصغير على الجبل… بدأ يصعد في عزّ الليل، ووصل القمّة مع أول ضوء 🤍",
+   "ayah": "93-5",
+   "mood": "dawn"
+  },
+  {
+   "id": "002",
+   "file": "002-26-62-moonsea-moon.mp4",
+   "ayah": "26-62",
+   "range": "26:62",
+   "ayat": [
+    "26:62"
+   ],
+   "from": 0,
+   "to": 5,
+   "mood": "sea",
+   "reciter": "abdulbasit-murattal",
+   "scene": "moonsea",
+   "look": "moon",
+   "seconds": 8.13,
+   "cover": 7.73,
+   "contrast": 0.59,
+   "lead": "البحر أمامه والعدوّ خلفه… فقال كلمةً واحدة، وانفتح الطريق 🌊",
+   "made": "2026-12-27T19:44",
+   "run": "52161451329"
+  },
+  {
+   "id": "003",
+   "file": "003-94-5-6-desert-storm.mp4",
+   "ayah": "94-5-6",
+   "range": "94:5-94:6",
+   "ayat": [
+    "94:5",
+    "94:6"
+   ],
+   "from": 0,
+   "to": 3,
+   "mood": "storm",
+   "reciter": "tablawi",
+   "scene": "desert",
+   "look": "storm",
+   "seconds": 14.37,
+   "cover": 13.97,
+   "contrast": 0.42,
+   "lead": "وعدٌ من الله تكرّر مرّتين… ابعتها لحد محتاج يسمعها 🤍",
+   "made": "2026-12-27T19:45",
+   "run": "52161451329"
+  },
+  {
+   "id": "004",
+   "file": "004-13-28-lake-emerald.mp4",
+   "ayah": "13-28",
+   "range": "13:28",
+   "ayat": [
+    "13:28"
+   ],
+   "from": 6,
+   "to": 10,
+   "mood": "calm",
+   "reciter": "minshawi-murattal",
+   "scene": "lake",
+   "look": "emerald",
+   "seconds": 8.27,
+   "cover": 7.87,
+   "contrast": 0.61,
+   "lead": "خُد نَفَس… واسمعها بهدوء 🤍",
+   "made": "2026-12-27T19:46",
+   "run": "52161451329"
+  },
+  {
+   "id": "005",
+   "file": "005-50-16-tree-crimson.mp4",
+   "ayah": "50-16",
+   "range": "50:16",
+   "ayat": [
+    "50:16"
+   ],
+   "from": 8,
+   "to": 13,
+   "mood": "night",
+   "reciter": "husary",
+   "scene": "tree",
+   "look": "crimson",
+   "seconds": 10.7,
+   "cover": 10.3,
+   "contrast": 0.71,
+   "lead": "أقرب إليك ممّا تتخيّل 🤍",
+   "made": "2026-12-27T19:48",
+   "run": "52161451329"
+  },
+  {
+   "id": "006",
+   "file": "006-2-286-cloudsea-rose.mp4",
+   "ayah": "2-286",
+   "range": "2:286",
+   "ayat": [
+    "2:286"
+   ],
+   "from": 0,
+   "to": 5,
+   "mood": "calm",
+   "reciter": "abdulbasit-murattal",
+   "scene": "cloudsea",
+   "look": "rose",
+   "seconds": 8.5,
+   "cover": 8.1,
+   "contrast": 0.57,
+   "lead": "لو حاسس إن الحِمل تقيل… الآية دي ليك 🤍",
+   "made": "2026-12-27T19:53",
+   "run": "52162495796"
+  },
+  {
+   "id": "007",
+   "file": "007-39-10-dune-amber.mp4",
+   "ayah": "39-10",
+   "range": "39:10",
+   "ayat": [
+    "39:10"
+   ],
+   "from": 15,
+   "to": 20,
+   "mood": "desert",
+   "reciter": "tablawi",
+   "scene": "dune",
+   "look": "amber",
+   "seconds": 11.83,
+   "cover": 11.43,
+   "contrast": 0.46,
+   "lead": "كلّ أجرٍ له حساب… إلا أجر الصابرين 🤍",
+   "made": "2026-12-27T19:54",
+   "run": "52162495796"
+  },
+  {
+   "id": "008",
+   "file": "008-40-60-acacia-violet.mp4",
+   "ayah": "40-60",
+   "range": "40:60",
+   "ayat": [
+    "40:60"
+   ],
+   "from": 0,
+   "to": 4,
+   "mood": "night",
+   "reciter": "minshawi-murattal",
+   "scene": "acacia",
+   "look": "violet",
+   "seconds": 8.4,
+   "cover": 8,
+   "contrast": 0.69,
+   "lead": "ارفع إيدك وادعي دلوقتي… الباب مفتوح 🤲",
+   "made": "2026-12-27T19:55",
+   "run": "52162495796"
+  },
+  {
+   "id": "009",
+   "file": "009-65-3-cone-dawn.mp4",
+   "ayah": "65-3",
+   "range": "65:3",
+   "ayat": [
+    "65:3"
+   ],
+   "from": 5,
+   "to": 10,
+   "mood": "dawn",
+   "reciter": "husary",
+   "scene": "cone",
+   "look": "dawn",
+   "seconds": 10.03,
+   "cover": 9.63,
+   "contrast": 0.59,
+   "lead": "سيبها على الله… يكفيك 🤍",
+   "made": "2026-12-27T19:57",
+   "run": "52162495796",
+   "off": true
+  },
+  {
+   "id": "010",
+   "file": "010-15-49-goldsea-amber.mp4",
+   "ayah": "15-49",
+   "range": "15:49",
+   "ayat": [
+    "15:49"
+   ],
+   "from": 0,
+   "to": 5,
+   "mood": "mercy",
+   "reciter": "abdulbasit-murattal",
+   "scene": "goldsea",
+   "look": "amber",
+   "seconds": 11.17,
+   "cover": 10.77,
+   "contrast": 0.54,
+   "lead": "رسالة من ربّك إليك أنت 🤍",
+   "made": "2026-12-27T19:58",
+   "run": "52162495796",
+   "off": true
+  },
+  {
+   "id": "011",
+   "file": "011-40-44-moonrise-crimson.mp4",
+   "ayah": "40-44",
+   "range": "40:44",
+   "ayat": [
+    "40:44"
+   ],
+   "from": 4,
+   "to": 7,
+   "mood": "sea",
+   "reciter": "tablawi",
+   "scene": "moonrise",
+   "look": "crimson",
+   "seconds": 10.33,
+   "cover": 9.93,
+   "contrast": 0.57,
+   "lead": "قُلها وارتاح: وأفوّض أمري إلى الله 🤍",
+   "made": "2026-12-27T19:59",
+   "run": "52162495796"
+  },
+  {
+   "id": "012",
+   "file": "012-3-139-peak-pastel.mp4",
+   "ayah": "3-139",
+   "range": "3:139",
+   "ayat": [
+    "3:139"
+   ],
+   "from": 0,
+   "to": 8,
+   "mood": "dawn",
+   "reciter": "minshawi-murattal",
+   "scene": "peak",
+   "look": "pastel",
+   "seconds": 15.5,
+   "cover": 15.1,
+   "contrast": 0.45,
+   "lead": "لكلّ قلبٍ تعب من المحاولة… ارفع راسك 🤍",
+   "made": "2026-12-27T20:01",
+   "run": "52162495796",
+   "off": true
+  },
+  {
+   "id": "013",
+   "file": "013-20-46-mesa-petrol.mp4",
+   "ayah": "20-46",
+   "range": "20:46",
+   "ayat": [
+    "20:46"
+   ],
+   "from": 0,
+   "to": 6,
+   "mood": "night",
+   "reciter": "husary",
+   "scene": "mesa",
+   "look": "petrol",
+   "seconds": 13.4,
+   "cover": 13,
+   "contrast": 0.5,
+   "lead": "لستَ وحدك… هو معك، يسمع ويرى 🤍",
+   "made": "2026-12-27T20:03",
+   "run": "52162495796"
+  },
+  {
+   "id": "014",
+   "file": "014-27-88-pelmo-storm.mp4",
+   "ayah": "27-88",
+   "range": "27:88",
+   "ayat": [
+    "27:88"
+   ],
+   "from": 0,
+   "to": 7,
+   "mood": "storm",
+   "reciter": "tablawi",
+   "scene": "pelmo",
+   "look": "storm",
+   "seconds": 12.13,
+   "cover": 11.73,
+   "contrast": 0.47,
+   "lead": "انظر إلى الجبال مرّة أخرى… 🤍",
+   "made": "2026-12-27T20:04",
+   "run": "52162495796"
+  },
+  {
+   "id": "015",
+   "file": "015-57-4-massif-moon.mp4",
+   "ayah": "57-4",
+   "range": "57:4",
+   "ayat": [
+    "57:4"
+   ],
+   "from": 27,
+   "to": 31,
+   "mood": "night",
+   "reciter": "minshawi-murattal",
+   "scene": "massif",
+   "look": "moon",
+   "seconds": 7.1,
+   "cover": 6.7,
+   "contrast": 0.73,
+   "lead": "في أيّ مكان أنت فيه الآن 🤍",
+   "made": "2026-12-27T20:05",
+   "run": "52162495796",
+   "off": true
+  },
+  {
+   "id": "016",
+   "file": "016-65-3-cone-dawn.mp4",
+   "ayah": "65-3",
+   "range": "65:3",
+   "ayat": [
+    "65:3"
+   ],
+   "from": 5,
+   "to": 10,
+   "mood": "dawn",
+   "reciter": "husary",
+   "scene": "cone",
+   "look": "dawn",
+   "seconds": 10.03,
+   "cover": 9.63,
+   "contrast": 0.6,
+   "lead": "سيبها على الله… يكفيك 🤍",
+   "made": "2026-12-27T20:38",
+   "run": "52168022841"
+  },
+  {
+   "id": "017",
+   "file": "017-15-49-goldsea-amber.mp4",
+   "ayah": "15-49",
+   "range": "15:49",
+   "ayat": [
+    "15:49"
+   ],
+   "from": 0,
+   "to": 5,
+   "mood": "mercy",
+   "reciter": "abdulbasit-murattal",
+   "scene": "goldsea",
+   "look": "amber",
+   "seconds": 11.17,
+   "cover": 10.77,
+   "contrast": 0.53,
+   "lead": "رسالة من ربّك إليك أنت 🤍",
+   "made": "2026-12-27T20:39",
+   "run": "52168022841"
+  },
+  {
+   "id": "018",
+   "file": "018-3-139-peak-pastel.mp4",
+   "ayah": "3-139",
+   "range": "3:139",
+   "ayat": [
+    "3:139"
+   ],
+   "from": 0,
+   "to": 8,
+   "mood": "dawn",
+   "reciter": "minshawi-murattal",
+   "scene": "peak",
+   "look": "pastel",
+   "seconds": 15.5,
+   "cover": 15.1,
+   "contrast": 0.45,
+   "lead": "لكلّ قلبٍ تعب من المحاولة… ارفع راسك 🤍",
+   "made": "2026-12-27T20:40",
+   "run": "52168022841"
+  },
+  {
+   "id": "019",
+   "file": "019-57-4-massif-moon.mp4",
+   "ayah": "57-4",
+   "range": "57:4",
+   "ayat": [
+    "57:4"
+   ],
+   "from": 27,
+   "to": 31,
+   "mood": "night",
+   "reciter": "minshawi-murattal",
+   "scene": "massif",
+   "look": "moon",
+   "seconds": 7.1,
+   "cover": 6.7,
+   "contrast": 0.69,
+   "lead": "في أيّ مكان أنت فيه الآن 🤍",
+   "made": "2026-12-27T20:41",
+   "run": "52168022841"
+  },
+  {
+   "id": "020",
+   "file": "020-55-60-cliff-petrol.mp4",
+   "ayah": "55-60",
+   "range": "55:60",
+   "ayat": [
+    "55:60"
+   ],
+   "from": 0,
+   "to": 4,
+   "mood": "calm",
+   "reciter": "abdulbasit-murattal",
+   "scene": "cliff",
+   "look": "petrol",
+   "seconds": 8.93,
+   "cover": 8.53,
+   "contrast": 0.67,
+   "lead": "إحسانك لا يضيع عند الله 🤍",
+   "made": "2027-01-01T19:26",
+   "run": "53187461412"
+  },
+  {
+   "id": "021",
+   "file": "021-2-214-cone-rose.mp4",
+   "ayah": "2-214",
+   "range": "2:214",
+   "ayat": [
+    "2:214"
+   ],
+   "from": 25,
+   "to": 29,
+   "mood": "dawn",
+   "reciter": "husary",
+   "scene": "cone",
+   "look": "rose",
+   "seconds": 9.93,
+   "cover": 9.53,
+   "contrast": 0.59,
+   "lead": "اقتربت… اصبر شوية كمان 🤍",
+   "made": "2027-01-01T19:27",
+   "run": "53187461412"
+  },
+  {
+   "id": "022",
+   "file": "022-81-18-lake-pastel.mp4",
+   "ayah": "81-18",
+   "range": "81:18",
+   "ayat": [
+    "81:18"
+   ],
+   "from": 0,
+   "to": 2,
+   "mood": "dawn",
+   "reciter": "minshawi-murattal",
+   "scene": "lake",
+   "look": "pastel",
+   "seconds": 6.57,
+   "cover": 6.17,
+   "contrast": 0.51,
+   "lead": "لحظة يتنفّس فيها الصباح 🌅",
+   "made": "2027-01-01T19:28",
+   "run": "53187461412"
+  },
+  {
+   "id": "023",
+   "file": "023-55-6-acacia-moon.mp4",
+   "ayah": "55-6",
+   "range": "55:6",
+   "ayat": [
+    "55:6"
+   ],
+   "from": 0,
+   "to": 2,
+   "mood": "night",
+   "reciter": "tablawi",
+   "scene": "acacia",
+   "look": "moon",
+   "open": "quick",
+   "seconds": 7.57,
+   "cover": 7.17,
+   "contrast": 0.68,
+   "lead": "حتى النجم والشجر… 🌿",
+   "made": "2027-01-02T14:43",
+   "run": "53312194123"
+  }
+ ]
+}
